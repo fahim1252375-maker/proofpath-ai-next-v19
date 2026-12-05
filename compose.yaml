@@ -1,0 +1,22 @@
+name: proofpath-ai-next
+services:
+  db:
+    image: postgres:17.6-alpine
+    container_name: proofpath-ai-next-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: proofpath
+      POSTGRES_PASSWORD: proofpath_local
+      POSTGRES_DB: proofpath
+    ports:
+      - "127.0.0.1:55439:5432"
+    volumes:
+      - proofpath-ai-next-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofpath -d proofpath"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  proofpath-ai-next-pgdata:
+    name: proofpath-ai-next-pgdata

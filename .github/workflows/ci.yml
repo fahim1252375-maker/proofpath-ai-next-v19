@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: proofpath
+          POSTGRES_PASSWORD: proofpath_test
+          POSTGRES_DB: proofpath_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U proofpath -d proofpath_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://proofpath:proofpath_test@localhost:5432/proofpath_test
+      NODE_ENV: test
+      COOKIE_SECURE: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run build
+      - run: npm run test:server -- --reporter=dot
+      - run: npm audit --omit=dev --audit-level=moderate

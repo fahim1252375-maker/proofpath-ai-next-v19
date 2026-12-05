@@ -1,0 +1,8 @@
+scholarship_key,component,amount,currency,period,coverage,source_url
+korea-gks-u-2027-bd-embassy,airfare,,,,listed as programme benefit; exact cycle amount not captured,https://studyinkorea.go.kr/ko/plan/scholarship.do
+korea-gks-u-2027-bd-embassy,tuition,,,,listed as programme benefit; exact cycle cap/conditions not captured,https://studyinkorea.go.kr/ko/plan/scholarship.do
+korea-gks-u-2027-bd-embassy,stipend,,,,monthly allowance listed; amount omitted pending guideline review,https://studyinkorea.go.kr/ko/plan/scholarship.do
+hungary-stipendium-2026-27-bangladesh,tuition,,,programme,tuition-free education,https://stipendiumhungaricum.hu/about/
+hungary-stipendium-2026-27-bangladesh,stipend,43700,HUF,month,"bachelor, master and one-tier master; contribution to living expenses",https://stipendiumhungaricum.hu/about/
+hungary-stipendium-2026-27-bangladesh,accommodation,40000,HUF,month,dormitory or contribution; source warns contribution may not cover rent,https://stipendiumhungaricum.hu/about/
+hungary-stipendium-2026-27-bangladesh,insurance,65000,HUF,year,supplementary medical insurance up to this amount; public healthcare also described,https://stipendiumhungaricum.hu/about/

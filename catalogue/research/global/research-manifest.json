@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "retrieved_at": "2026-12-05",
+  "status": "research-only; not an importer bundle",
+  "files": [
+    {
+      "path": "programs/official-page-reviews.csv",
+      "sha256": "2da8544138839aca350fe40808097821bb63b999d9ef669cb8aac8b4ca3271fc",
+      "rows": 4
+    },
+    {
+      "path": "scholarships/funding-components-reviewed.csv",
+      "sha256": "d40729cc6adf420b50a04cbaac5a3d577b6aa2116ebeb57e2624b7385030b473",
+      "rows": 7
+    },
+    {
+      "path": "scholarships/official-government-and-bilateral-review.csv",
+      "sha256": "d410c16975f938a6a18f7d1432a0b0b665b33350a87f1afe97297ce7db9b9453",
+      "rows": 4
+    },
+    {
+      "path": "sources/source-register.csv",
+      "sha256": "7539031c925560c819aef5b956536a9a394a85c7a018315334119ec05c392b64",
+      "rows": 12
+    },
+    {
+      "path": "universities/official-programme-page-candidates.csv",
+      "sha256": "a171fb4fa1563a14f3a81d7d337bdd66cfa6da8633d19172dd534606302b4685",
+      "rows": 4
+    }
+  ]
+}

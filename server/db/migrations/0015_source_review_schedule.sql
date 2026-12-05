@@ -1,0 +1,4 @@
+ALTER TABLE university_sources ADD COLUMN next_review_at timestamptz;
+ALTER TABLE scholarship_sources ADD COLUMN next_review_at timestamptz;
+CREATE INDEX university_sources_review_idx ON university_sources(next_review_at,freshness_status);
+CREATE INDEX scholarship_sources_review_idx ON scholarship_sources(next_review_at,freshness_status);

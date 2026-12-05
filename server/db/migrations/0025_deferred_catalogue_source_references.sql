@@ -1,0 +1,28 @@
+-- Keep evidence protected from standalone source deletion while allowing an owning
+-- catalogue parent and its complete dependent graph to be removed atomically.
+ALTER TABLE university_aliases DROP CONSTRAINT university_aliases_source_id_fkey;
+ALTER TABLE university_aliases ADD CONSTRAINT university_aliases_source_id_fkey FOREIGN KEY (source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE university_external_identifiers DROP CONSTRAINT university_external_identifiers_source_id_fkey;
+ALTER TABLE university_external_identifiers ADD CONSTRAINT university_external_identifiers_source_id_fkey FOREIGN KEY (source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE scholarship_cycles DROP CONSTRAINT scholarship_cycles_source_id_fkey;
+ALTER TABLE scholarship_cycles ADD CONSTRAINT scholarship_cycles_source_id_fkey FOREIGN KEY (source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE scholarship_funding_components DROP CONSTRAINT scholarship_funding_components_source_id_fkey;
+ALTER TABLE scholarship_funding_components ADD CONSTRAINT scholarship_funding_components_source_id_fkey FOREIGN KEY (source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_eligibility_rules DROP CONSTRAINT catalogue_eligibility_rules_education_source_id_fkey;
+ALTER TABLE catalogue_eligibility_rules ADD CONSTRAINT catalogue_eligibility_rules_education_source_id_fkey FOREIGN KEY (education_source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_eligibility_rules DROP CONSTRAINT catalogue_eligibility_rules_scholarship_source_id_fkey;
+ALTER TABLE catalogue_eligibility_rules ADD CONSTRAINT catalogue_eligibility_rules_scholarship_source_id_fkey FOREIGN KEY (scholarship_source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE programme_qualification_equivalencies DROP CONSTRAINT programme_qualification_equivalencies_source_id_fkey;
+ALTER TABLE programme_qualification_equivalencies ADD CONSTRAINT programme_qualification_equivalencies_source_id_fkey FOREIGN KEY (source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_application_routes DROP CONSTRAINT catalogue_application_routes_education_source_id_fkey;
+ALTER TABLE catalogue_application_routes ADD CONSTRAINT catalogue_application_routes_education_source_id_fkey FOREIGN KEY (education_source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_application_routes DROP CONSTRAINT catalogue_application_routes_scholarship_source_id_fkey;
+ALTER TABLE catalogue_application_routes ADD CONSTRAINT catalogue_application_routes_scholarship_source_id_fkey FOREIGN KEY (scholarship_source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_application_deadlines DROP CONSTRAINT catalogue_application_deadlines_education_source_id_fkey;
+ALTER TABLE catalogue_application_deadlines ADD CONSTRAINT catalogue_application_deadlines_education_source_id_fkey FOREIGN KEY (education_source_id) REFERENCES university_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE catalogue_application_deadlines DROP CONSTRAINT catalogue_application_deadlines_scholarship_source_id_fkey;
+ALTER TABLE catalogue_application_deadlines ADD CONSTRAINT catalogue_application_deadlines_scholarship_source_id_fkey FOREIGN KEY (scholarship_source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE scholarship_tracks DROP CONSTRAINT scholarship_tracks_source_id_fkey;
+ALTER TABLE scholarship_tracks ADD CONSTRAINT scholarship_tracks_source_id_fkey FOREIGN KEY (source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;
+ALTER TABLE scholarship_track_destinations DROP CONSTRAINT scholarship_track_destinations_source_id_fkey;
+ALTER TABLE scholarship_track_destinations ADD CONSTRAINT scholarship_track_destinations_source_id_fkey FOREIGN KEY (source_id) REFERENCES scholarship_sources(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;

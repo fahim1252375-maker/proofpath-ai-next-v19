@@ -1,0 +1,39 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { asyncRoute, badRequest, query } from '../../lib.js';
+import { requireAuth, requireCsrf, clearSessionCookies } from '../../auth.js';
+const router=Router();router.use(requireAuth);
+router.get('/export',asyncRoute(async(req,res)=>{
+ const id=req.user!.id;
+ const [user,profile,onboarding,goals,subjects,skills,achievements,saved,eligibility,applications,tasks,notifications,conversations,messages,preferences,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences,pathfinderRecommendations,comparisonItems]=await Promise.all([
+  query`SELECT id,email,role,age_band,terms_accepted_at,created_at FROM users WHERE id=${id}`,
+  query`SELECT * FROM student_profiles WHERE user_id=${id}`,
+  query`SELECT * FROM onboarding_progress WHERE user_id=${id}`,
+  query`SELECT * FROM academic_goals WHERE user_id=${id}`,
+  query`SELECT s.name FROM profile_subjects ps JOIN subjects s ON s.id=ps.subject_id WHERE ps.user_id=${id}`,
+  query`SELECT * FROM skills WHERE user_id=${id}`,
+  query`SELECT * FROM achievements WHERE user_id=${id}`,
+  query`SELECT so.created_at AS saved_at,o.* FROM saved_opportunities so JOIN opportunities o ON o.id=so.opportunity_id WHERE so.user_id=${id}`,
+  query`SELECT * FROM eligibility_results WHERE user_id=${id}`,
+  query`SELECT * FROM applications WHERE user_id=${id}`,
+  query`SELECT * FROM application_tasks WHERE user_id=${id}`,
+  query`SELECT * FROM notifications WHERE user_id=${id}`,
+  query`SELECT * FROM conversations WHERE user_id=${id}`,
+  query`SELECT * FROM messages WHERE user_id=${id}`,
+  query`SELECT timezone,locale,email_notifications,theme FROM user_preferences WHERE user_id=${id}`,
+  query`SELECT * FROM student_cvs WHERE user_id=${id}`,
+  query`SELECT * FROM student_cv_versions WHERE user_id=${id}`,
+  query`SELECT * FROM research_items WHERE user_id=${id} ORDER BY added_at`,
+  query`SELECT * FROM saved_searches WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT * FROM study_budgets WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT i.* FROM study_budget_items i JOIN study_budgets b ON b.id=i.budget_id WHERE b.user_id=${id} ORDER BY i.created_at`,
+  query`SELECT * FROM test_plans WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT s.* FROM test_study_sessions s JOIN test_plans p ON p.id=s.test_plan_id WHERE p.user_id=${id} ORDER BY s.created_at`,
+  query`SELECT * FROM pathfinder_preferences WHERE user_id=${id}`,
+  query`SELECT * FROM pathfinder_recommendations WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT * FROM comparison_items WHERE user_id=${id} ORDER BY created_at`,
+ ]);
+ res.json({exportedAt:new Date().toISOString(),user:user[0],profile:profile[0]??null,onboarding:onboarding[0]??null,goals,subjects,skills,achievements,savedOpportunities:saved,eligibility,applications,tasks,notifications,conversations,messages,preferences:preferences[0]??null,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences:pathfinderPreferences[0]??null,pathfinderRecommendations,comparisonItems});
+}));
+router.delete('/',requireCsrf,asyncRoute(async(req,res)=>{const p=z.object({confirmEmail:z.string().email()}).safeParse(req.body);if(!p.success||p.data.confirmEmail.toLowerCase()!==req.user!.email)throw badRequest('Enter your account email to confirm deletion.');await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'account.deleted','user',${req.user!.id},'{}'::jsonb)`;await query`DELETE FROM users WHERE id=${req.user!.id}`;clearSessionCookies(res);res.status(204).end();}));
+export default router;

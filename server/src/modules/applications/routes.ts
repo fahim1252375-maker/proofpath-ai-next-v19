@@ -1,0 +1,9 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
+import { requireAuth, requireCsrf } from '../../auth.js';
+const router=Router();router.use(requireAuth);
+router.get('/',asyncRoute(async(req,res)=>{const rows=await query`SELECT a.*,o.title AS opportunity_title,o.deadline,org.name AS organization_name FROM applications a JOIN opportunities o ON o.id=a.opportunity_id LEFT JOIN organizations org ON org.id=o.organization_id WHERE a.user_id=${req.user!.id} ORDER BY a.updated_at DESC`;res.json({applications:rows});}));
+router.post('/',requireCsrf,asyncRoute(async(req,res)=>{const p=z.object({opportunityId:z.string().uuid(),notes:z.string().max(4000).optional()}).safeParse(req.body);if(!p.success)throw badRequest('Select a valid opportunity.');const opp=await query`SELECT id FROM opportunities WHERE id=${p.data.opportunityId} AND status='published'`;if(!opp.length)throw notFound('Opportunity not found');const rows=await query`INSERT INTO applications(user_id,opportunity_id,notes) VALUES(${req.user!.id},${p.data.opportunityId},${p.data.notes??''}) ON CONFLICT(user_id,opportunity_id) DO UPDATE SET updated_at=now() RETURNING *`;res.status(201).json({application:rows[0]});}));
+router.patch('/:id',requireCsrf,asyncRoute(async(req,res)=>{const id=requireUuid(req.params.id);const p=z.object({status:z.enum(['researching','preparing','submitted','withdrawn','decided']),notes:z.string().max(4000).optional()}).safeParse(req.body);if(!p.success)throw badRequest('Invalid application update.');const rows=await query`UPDATE applications SET status=${p.data.status},notes=${p.data.notes??''},updated_at=now() WHERE id=${id} AND user_id=${req.user!.id} RETURNING *`;if(!rows.length)throw notFound('Application not found');res.json({application:rows[0]});}));
+export default router;
