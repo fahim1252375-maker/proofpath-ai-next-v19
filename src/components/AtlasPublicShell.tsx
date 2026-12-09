@@ -1,0 +1,17 @@
+import { useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+
+export function AtlasBrand({ compact = false }: { compact?: boolean }) {
+  return <Link to="/" className="atlas-public-brand"><span className="atlas-public-mark">P</span><span><strong>PROOFPATH</strong>{!compact && <small>ATLAS · GLOBAL EDUCATION INTELLIGENCE</small>}</span></Link>;
+}
+
+export function AtlasPublicHeader() {
+  const [open, setOpen] = useState(false); const location = useLocation();
+  const links = [['Journey', '#journey'], ['Platform', '#platform'], ['Resources', '/resources'], ['Trust', '#trust']];
+  return <header className="atlas-public-header"><AtlasBrand/><nav className={`atlas-public-nav ${open ? 'is-open' : ''}`} aria-label="Public navigation">{links.map(([label, href]) => href.startsWith('#') ? location.pathname === '/' ? <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a> : <Link key={label} to={`/${href}`} onClick={() => setOpen(false)}>{label}</Link> : <Link key={label} to={href} onClick={() => setOpen(false)}>{label}</Link>)}</nav><div className="atlas-public-actions"><Link className="atlas-public-signin" to="/login">Sign in</Link><Link className="atlas-public-cta atlas-public-cta-small" to="/register">Start your path <ArrowUpRight size={14}/></Link><button type="button" className="atlas-public-menu" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? <X size={19}/> : <Menu size={19}/>}</button></div></header>;
+}
+
+export function AtlasPublicFooter() {
+  return <footer className="atlas-public-footer"><div><AtlasBrand/><p>Research with context. Plan with care.</p></div><div className="atlas-footer-links"><div><small>EXPLORE</small><Link to="/resources">Official resources</Link><a href="/#journey">Student journey</a><a href="/#trust">Trust & evidence</a></div><div><small>ACCOUNT</small><Link to="/login">Sign in</Link><Link to="/register">Create account</Link><Link to="/privacy">Privacy notice</Link></div><div><small>DOCUMENTATION</small><Link to="/docs">Product docs</Link><Link to="/docs/data">Data lifecycle</Link><Link to="/contact">Contact</Link></div></div><div className="atlas-footer-bottom"><span>© 2026 ProofPath AI · Atlas foundation</span><span>No admission or funding guarantees.</span></div></footer>;
+}

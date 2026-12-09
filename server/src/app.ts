@@ -15,7 +15,8 @@ import opportunitiesRouter, { adminOpportunityRouter } from './modules/opportuni
 import applicationsRouter from './modules/applications/routes.js';
 import tasksRouter from './modules/tasks/routes.js';
 import notificationsRouter from './modules/notifications/routes.js';
-import copilotRouter from './modules/copilot/routes.js';
+import copilotRouter, { adminCopilotRouter } from './modules/copilot/routes.js';
+import groundedCopilotRouter from './modules/copilot/grounded-routes.js';
 import compareRouter from './modules/compare/routes.js';
 import contactRouter, { adminContactRouter } from './modules/contact/routes.js';
 import educationRouter, { adminEducationRouter } from './modules/education/routes.js';
@@ -27,7 +28,20 @@ import pathfinderRouter from './modules/pathfinder/routes.js';
 import adminRequirementsRouter from './modules/admin-requirements/routes.js';
 import catalogueOperationsRouter from './modules/catalogue-operations/routes.js';
 import catalogueRecordRouter from './modules/catalogue-operations/record-routes.js';
+import catalogueReviewRouter from './modules/catalogue-review/routes.js';
 import cvStudioRouter from './modules/cv-studio/routes.js';
+import currenciesRouter from './modules/currencies/routes.js';
+import intelligenceRouter, { adminIntelligenceRouter } from './modules/intelligence/routes.js';
+import documentsRouter from './modules/documents/routes.js';
+import writingRouter from './modules/writing/routes.js';
+import readinessRouter from './modules/readiness/routes.js';
+import catalogueGatesRouter from './modules/catalogue-gates/routes.js';
+import completionRouter from './modules/completion/routes.js';
+import { emailProviderState } from './modules/auth/email.js';
+import { getAiProviderStatus } from './modules/copilot/provider.js';
+import promptLibraryRouter from './modules/prompts/routes.js';
+import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-lifecycle/routes.js';
+import { responseCompression } from './http/compression.js';
 
 export function createApp(){
  const app=express();
@@ -35,7 +49,15 @@ export function createApp(){
  const proxyHops=Number(process.env.TRUST_PROXY_HOPS??0);
  if(!Number.isInteger(proxyHops)||proxyHops<0||proxyHops>5)throw new Error('TRUST_PROXY_HOPS must be an integer from 0 to 5');
  app.set('trust proxy',proxyHops);
- app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'}}));
+ // Helmet's upgrade-insecure-requests directive is appropriate behind an HTTPS
+ // reverse proxy, but it upgrades local HTTP asset requests to https://127.0.0.1
+ // in WebKit and breaks loopback validation. Enable it only when the configured
+ // public application origin is explicitly HTTPS; HTTPS staging remains strict,
+ // while local production previews stay testable without weakening other headers.
+ const publicAppUrl=process.env.PUBLIC_APP_URL??'';
+ const publicHttps=publicAppUrl.startsWith('https://');
+ app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'},contentSecurityPolicy:{useDefaults:true,directives:{upgradeInsecureRequests:publicHttps?[]:null}}}));
+ app.use(responseCompression);
  const allowedOrigins=new Set((process.env.CORS_ORIGINS??'').split(',').map(x=>x.trim()).filter(Boolean));
  for(const origin of allowedOrigins){try{if(new URL(origin).origin!==origin)throw new Error();}catch{throw new Error(`Invalid CORS origin: ${origin}`);}}
  app.use((req,res,next)=>{
@@ -47,9 +69,12 @@ export function createApp(){
   }
   next();
  });
- app.use(express.json({limit:'100kb'}));app.use(cookieParser());
+ app.use(express.json({limit:'2mb'}));app.use(cookieParser());
  app.use('/api',optionalAuth);
  app.get('/api/health',asyncRoute(async(_req,res)=>{await db.execute(sql`SELECT 1`);res.json({status:'ok',database:'connected'});}));
+ app.get('/api/health/readiness',asyncRoute(async(_req,res)=>{let database:'connected'|'unavailable'='connected';try{await db.execute(sql`SELECT 1`);}catch{database='unavailable';}const email=emailProviderState();const ai=getAiProviderStatus();res.status(database==='connected'?200:503).json({status:database==='connected'?'ready':'not_ready',database,email:{configured:email.configured,provider:email.provider},ai:{state:ai.state,provider:ai.provider,model:ai.model,liveInvocation:ai.liveInvocation}});}));
+ app.use('/api/docs/prompts', promptLibraryRouter);
+ app.use('/api/data-lifecycle', dataLifecycleRouter);
  app.use('/api/auth',authRouter);
  app.use('/api/profiles',profilesRouter);
  app.use('/api/account',accountsRouter);
@@ -57,8 +82,11 @@ export function createApp(){
  app.use('/api/applications',applicationsRouter);
  app.use('/api/tasks',tasksRouter);
  app.use('/api/notifications',notificationsRouter);
- app.use('/api/copilot',copilotRouter);
+app.use('/api/copilot',groundedCopilotRouter);
+app.use('/api/copilot',copilotRouter);
  app.use('/api/compare',compareRouter);
+ app.use('/api/currencies',currenciesRouter);
+ app.use('/api/intelligence',intelligenceRouter);
  app.use('/api/contact',contactRouter);
  app.use('/api/education',educationRouter);
  app.use('/api/scholarships',scholarshipsRouter);
@@ -67,12 +95,19 @@ export function createApp(){
  app.use('/api/research',researchRouter);
  app.use('/api/pathfinder',pathfinderRouter);
  app.use('/api/cvs',cvStudioRouter);
+ app.use('/api/documents',documentsRouter);
+ app.use('/api/writing',writingRouter);
+ app.use('/api/readiness',readinessRouter);
  app.use('/api/admin/requirements',adminRequirementsRouter);
  app.use('/api/admin/catalogue',catalogueOperationsRouter);
  app.use('/api/admin/catalogue/records',catalogueRecordRouter);
- const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',requireCsrf,adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);app.use('/api/admin',admin);
+ app.use('/api/admin/catalogue-review',catalogueReviewRouter);
+ app.use('/api/admin/data-lifecycle',adminDataLifecycleRouter);
+ app.use('/api/admin/catalogue-gates',catalogueGatesRouter);
+ app.use('/api/admin/completion',completionRouter);
+ const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',requireCsrf,adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);admin.use('/copilot',adminCopilotRouter);admin.use('/intelligence',adminIntelligenceRouter);app.use('/api/admin',admin);
  const staticRoot=join(process.cwd(),'dist');
- if(existsSync(join(staticRoot,'index.html'))){app.use(express.static(staticRoot,{index:false}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api'))return res.sendFile(join(staticRoot,'index.html'));next();});}
+ if(existsSync(join(staticRoot,'index.html'))){app.use(express.static(staticRoot,{index:false,setHeaders:(res,filePath)=>{if(/(?:-|\.)[A-Za-z0-9_-]{8,}\.(?:js|css|map|png|jpg|jpeg|webp|avif|svg|woff2?)$/i.test(filePath)){res.setHeader('Cache-Control','public, max-age=31536000, immutable');}else{res.setHeader('Cache-Control','no-cache');}}}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api')){res.setHeader('Cache-Control','no-cache');return res.sendFile(join(staticRoot,'index.html'));}next();});}
  app.use((_req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Resource not found.'}}));
  app.use((err:unknown,_req:express.Request,res:express.Response,_next:express.NextFunction)=>{const e=err as {status?:number;message?:string;code?:string};const status=e.status&&e.status>=400&&e.status<600?e.status:500;const message=status===500?'An unexpected server error occurred.':(e.message??'Request failed.');if(status===500)console.error(err);res.status(status).json({error:{code:status===500?'INTERNAL_ERROR':e.code??'REQUEST_ERROR',message}});});
  return app;

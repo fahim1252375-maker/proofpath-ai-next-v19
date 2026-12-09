@@ -1,0 +1,36 @@
+name: proofpath-ai-local-api
+
+services:
+  api:
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3001
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env.local or the shell environment}
+      COOKIE_SECURE: "false"
+      TRUST_PROXY_HOPS: "0"
+    command: ["npm", "run", "start:server"]
+    user: node
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3001:3001"
+    networks:
+      - proofpath_existing
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+networks:
+  proofpath_existing:
+    external: true
+    name: proofpath-ai-next_default

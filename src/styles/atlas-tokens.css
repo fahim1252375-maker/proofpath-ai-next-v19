@@ -1,0 +1,98 @@
+/* ProofPath Atlas — Midnight Atlas design tokens. Legacy variables are mapped below so existing modules remain compatible. */
+:root {
+  color-scheme: light;
+  --pp-midnight: #101d2d;
+  --pp-atlantic: #20384a;
+  --pp-porcelain: #f5f2ea;
+  --pp-white: #ffffff;
+  --pp-jade: #176b62;
+  --pp-jade-soft: #dde9e5;
+  --pp-champagne: #c8a46b;
+  --pp-champagne-soft: #f3e9d9;
+  /* 4.5:1+ on porcelain for small navigation and metadata text. */
+  --pp-slate: #4f6070;
+  --pp-border: #dce2dd;
+  --pp-success: #26765e;
+  --pp-warning: #b77b3f;
+  --pp-danger: #b85a54;
+  --pp-info: #49789b;
+  --pp-font-display: 'Manrope', 'DM Sans', sans-serif;
+  --pp-font-body: 'DM Sans', Inter, system-ui, sans-serif;
+  --pp-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+  --pp-radius-sm: 8px;
+  --pp-radius-md: 14px;
+  --pp-radius-lg: 22px;
+  --pp-shadow-sm: 0 8px 24px rgba(16, 29, 45, .08);
+  --pp-shadow-md: 0 20px 60px rgba(16, 29, 45, .12);
+  --pp-space-1: 4px;
+  --pp-space-2: 8px;
+  --pp-space-3: 12px;
+  --pp-space-4: 16px;
+  --pp-space-5: 24px;
+  --pp-space-6: 32px;
+  --pp-space-7: 48px;
+  --pp-space-8: 64px;
+  --pp-space-9: 96px;
+
+  /* Compatibility map for older shared components. */
+  --bg: var(--pp-porcelain);
+  --surface: var(--pp-white);
+  --surface2: #f0f2ef;
+  --surface3: #e7ece8;
+  --line: var(--pp-border);
+  --line2: #c7d1cc;
+  --lime: var(--pp-jade);
+  --lime2: #20857a;
+  --text: var(--pp-midnight);
+  --muted: var(--pp-slate);
+  --dim: #81909f;
+  --sans: var(--pp-font-body);
+  --display: var(--pp-font-display);
+  --mono: var(--pp-font-mono);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --pp-porcelain: #0c1725;
+  --pp-white: #142437;
+  --pp-atlantic: #1b3045;
+  --pp-jade-soft: #1e403d;
+  --pp-slate: #bac6d1;
+  --pp-border: #2d4052;
+  --pp-shadow-sm: 0 8px 24px rgba(0, 0, 0, .22);
+  --pp-shadow-md: 0 20px 60px rgba(0, 0, 0, .28);
+  --bg: var(--pp-porcelain);
+  --surface: var(--pp-white);
+  --surface2: var(--pp-atlantic);
+  --surface3: #20384a;
+  --line: var(--pp-border);
+  --line2: #41576a;
+  --lime: #79c8b8;
+  --lime2: #9addcc;
+  --text: #f5f3ed;
+  --muted: #bac6d1;
+  --dim: #8fa0af;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system'] {
+    color-scheme: dark;
+    --pp-porcelain: #0c1725;
+    --pp-white: #142437;
+    --pp-atlantic: #1b3045;
+    --pp-jade-soft: #1e403d;
+    --pp-slate: #bac6d1;
+    --pp-border: #2d4052;
+    --bg: var(--pp-porcelain);
+    --surface: var(--pp-white);
+    --surface2: var(--pp-atlantic);
+    --surface3: #20384a;
+    --line: var(--pp-border);
+    --line2: #41576a;
+    --lime: #79c8b8;
+    --lime2: #9addcc;
+    --text: #f5f3ed;
+    --muted: #bac6d1;
+    --dim: #8fa0af;
+  }
+}

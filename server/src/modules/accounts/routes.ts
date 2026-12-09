@@ -33,7 +33,17 @@ router.get('/export',asyncRoute(async(req,res)=>{
   query`SELECT * FROM pathfinder_recommendations WHERE user_id=${id} ORDER BY created_at`,
   query`SELECT * FROM comparison_items WHERE user_id=${id} ORDER BY created_at`,
  ]);
- res.json({exportedAt:new Date().toISOString(),user:user[0],profile:profile[0]??null,onboarding:onboarding[0]??null,goals,subjects,skills,achievements,savedOpportunities:saved,eligibility,applications,tasks,notifications,conversations,messages,preferences:preferences[0]??null,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences:pathfinderPreferences[0]??null,pathfinderRecommendations,comparisonItems});
+ const [documents,documentVersions,extractions,writings,writingVersions,applicationDocuments,applicationEvents,readiness]=await Promise.all([
+  query`SELECT id,file_name,category,mime_type,size_bytes,sha256,expires_at,deleted_at,created_at,updated_at FROM student_documents WHERE user_id=${id}`,
+  query`SELECT v.id,v.document_id,v.file_name,v.mime_type,v.size_bytes,v.sha256,v.created_at FROM student_document_versions v WHERE v.user_id=${id}`,
+  query`SELECT e.id,e.document_id,e.provider,e.status,e.fields,e.confidence,e.uncertainties,e.provenance,e.confirmed_at,e.created_at FROM document_extractions e WHERE e.user_id=${id}`,
+  query`SELECT * FROM writing_documents WHERE user_id=${id}`,
+  query`SELECT * FROM writing_versions WHERE user_id=${id}`,
+  query`SELECT * FROM application_documents WHERE user_id=${id}`,
+  query`SELECT * FROM application_events WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT * FROM readiness_assessments WHERE user_id=${id} ORDER BY created_at DESC`,
+ ]);
+ res.json({exportedAt:new Date().toISOString(),user:user[0],profile:profile[0]??null,onboarding:onboarding[0]??null,goals,subjects,skills,achievements,savedOpportunities:saved,eligibility,applications,tasks,notifications,conversations,messages,preferences:preferences[0]??null,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences:pathfinderPreferences[0]??null,pathfinderRecommendations,comparisonItems,documents,documentVersions,extractions,writings,writingVersions,applicationDocuments,applicationEvents,readiness});
 }));
 router.delete('/',requireCsrf,asyncRoute(async(req,res)=>{const p=z.object({confirmEmail:z.string().email()}).safeParse(req.body);if(!p.success||p.data.confirmEmail.toLowerCase()!==req.user!.email)throw badRequest('Enter your account email to confirm deletion.');await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'account.deleted','user',${req.user!.id},'{}'::jsonb)`;await query`DELETE FROM users WHERE id=${req.user!.id}`;clearSessionCookies(res);res.status(204).end();}));
 export default router;

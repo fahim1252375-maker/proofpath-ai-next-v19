@@ -1,0 +1,114 @@
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+
+const root = process.cwd();
+const docs = path.join(root, 'docs');
+const research = path.join(root, 'catalogue/research/global');
+const sourceRoot = path.join(research, 'final-execution-handoff-20261206');
+const sixNine = path.join(research, 'execution-slice-6.9-human-decisions-20261207');
+const now = new Date().toISOString();
+
+const csvRows = (text) => {
+  const rows = []; let row = []; let cell = ''; let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') { if (quoted && text[i + 1] === '"') { cell += '"'; i += 1; } else quoted = !quoted; }
+    else if (ch === ',' && !quoted) { row.push(cell); cell = ''; }
+    else if ((ch === '\n' || ch === '\r') && !quoted) { if (ch === '\r' && text[i + 1] === '\n') i += 1; row.push(cell); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); if (row.some(Boolean)) rows.push(row); }
+  const [header = [], ...data] = rows;
+  return data.map(values => Object.fromEntries(header.map((key, index) => [key, values[index] ?? ''])));
+};
+const readCsv = async (file) => csvRows(await readFile(file, 'utf8'));
+const writeJson = (file, value) => writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const mkdirp = (dir) => mkdir(dir, { recursive: true });
+
+const universities = await readCsv(path.join(sourceRoot, 'CUMULATIVE_UNIVERSITIES.csv'));
+const awards = await readCsv(path.join(sourceRoot, 'CUMULATIVE_AWARDS.csv'));
+const sources = await readCsv(path.join(sourceRoot, 'CUMULATIVE_SOURCES.csv'));
+const coverage = await readCsv(path.join(sourceRoot, 'CUMULATIVE_COVERAGE_DASHBOARD.csv'));
+const eligibility = await readCsv(path.join(sourceRoot, 'CUMULATIVE_BANGLADESH_ELIGIBILITY.csv'));
+const pilot = JSON.parse(await readFile(path.join(sixNine, 'evidence_summary.json'), 'utf8'));
+
+const out611 = path.join(research, 'execution-slice-6.11-university-expansion-20261207');
+const out612 = path.join(research, 'execution-slice-6.12-scholarship-expansion-20261207');
+const out613 = path.join(research, 'execution-slice-6.13-bangladesh-eligibility-20261207');
+const out614 = path.join(research, 'execution-slice-6.14-ai-student-journey-20261207');
+for (const dir of [out611, out612, out613, out614]) await mkdirp(dir);
+
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_UNIVERSITIES.csv'), path.join(out611, 'university_candidates.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_SOURCES.csv'), path.join(out611, 'source_manifest.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_COVERAGE_DASHBOARD.csv'), path.join(out611, 'coverage_dashboard.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_AWARDS.csv'), path.join(out612, 'scholarship_candidates.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_SOURCES.csv'), path.join(out612, 'source_manifest.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_BANGLADESH_ELIGIBILITY.csv'), path.join(out612, 'bangladesh_eligibility_register.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_BANGLADESH_ELIGIBILITY.csv'), path.join(out613, 'qualification_evidence_register.csv'));
+await copyFile(path.join(sourceRoot, 'CUMULATIVE_SOURCES.csv'), path.join(out613, 'source_manifest.csv'));
+
+const sixTenContract = {
+  schema: 'proofpath.slice610.contract.v1', database_written: false, shared_database_written: false,
+  migration_prepared: '0034_catalogue_lifecycle_and_readiness_idempotency.sql', migration_applied: false,
+  lifecycle: ['CANDIDATE', 'VERIFIED', 'IMPORT_READY', 'APPROVED', 'PUBLISHED'],
+  gates: ['readiness persistence', 'unified gate evaluation', 'offline import dry-run', 'rollback'],
+  status: { implementation: 'PASS', disposable_database_rehearsal: 'NOT_RUN', shared_database: 'NOT_RUN' },
+};
+await writeJson(path.join(out611, 'slice_6.10_contract.json'), sixTenContract);
+await writeJson(path.join(out613, 'engine_evidence_summary.json'), { schema: 'proofpath.slice613.evidence-summary.v1', database_written: false, qualification_types: ['hsc', 'diploma', 'a_level', 'ib', 'bachelors', 'masters', 'other'], supported_rules: ['citizenship', 'residency', 'qualification', 'minimum_grade', 'subject', 'language', 'age'], unknown_preferred: true, synthetic_tests: 5, source_artifacts: sources.length, human_review_required: true });
+await writeJson(path.join(out614, 'journey_evidence_summary.json'), { schema: 'proofpath.slice614.evidence-summary.v1', database_written: false, provider: { state: 'unconfigured', live_calls: false }, grounded_context: 'published records only', synthetic_journey_steps: ['registration', 'profile', 'discovery', 'comparison', 'eligibility', 'scholarship matching', 'application workspace', 'document linking', 'tasks', 'deadlines', 'readiness'], browser_validation: 'blocked/not_run in current sandbox', external_submission: false });
+
+await writeFile(path.join(out611, 'README.md'), `# Slice 6.11 research package\n\nThis is an additive, research-only package generated from the existing historical handoff. It contains ${universities.length} university candidate identities, not 100 verified institutions. Existing 12 Slice 6.9 candidate references remain preserved separately. No database writes, import or publication occurred.\n\nEvery row remains candidate/review-required unless the source register and named human review establish a later state. The target gap is ${Math.max(0, 100 - universities.length)} candidate identities.\n`);
+await writeFile(path.join(out612, 'README.md'), `# Slice 6.12 research package\n\nThis additive package preserves ${awards.length} canonical scholarship identities from the historical handoff. It does not count annual cycles as separate awards, does not claim 100 programmes, and does not mark any award approved or published. Current-cycle and Bangladesh eligibility evidence remain explicit in the accompanying register.\n\nTarget gap to 100 distinct scholarship identities: ${Math.max(0, 100 - awards.length)}.\n`);
+await writeFile(path.join(out613, 'README.md'), '# Slice 6.13 eligibility package\n\nThe deterministic engine and evidence registry prefer unknown or review_required over unsupported positive eligibility. Existing Bangladesh evidence is historical and not a personal admission decision. No student assessment was persisted.\n');
+await writeFile(path.join(out614, 'README.md'), '# Slice 6.14 AI and student journey package\n\nThe existing Copilot provider boundary and grounded retrieval were audited. Live providers remain unconfigured; the package records a synthetic journey contract only. No external provider or application portal was contacted.\n');
+
+const report = (title, lines) => `# ${title}\n\nGenerated: ${now}\n\n${lines.map(line => `- ${line}`).join('\n')}\n`;
+await writeFile(path.join(docs, 'SLICE_6_10_COMPLETION_REPORT.md'), report('Slice 6.10 Completion Report', ['PASS: Readiness GET remains read-only; CSRF-protected POST now supports request-key idempotency and audit events when migration 0034 is present.', 'PASS: Deterministic server-side lifecycle evaluator implemented for CANDIDATE → VERIFIED → IMPORT_READY → APPROVED → PUBLISHED.', 'PASS: Existing dry-run import validators remain in use; invalid rows, duplicates, references and source hashes are surfaced.', 'BLOCKED: Migration 0034 and database-backed persistence rehearsal were not applied or run against shared PostgreSQL.', 'NOT RUN: Disposable rollback rehearsal and full HTTP gate-transition tests.']));
+await writeFile(path.join(docs, 'SLICE_6_10_SECURITY_REPORT.md'), report('Slice 6.10 Security Report', ['PASS: Promotion policy is server-derived and the evaluator is side-effect free.', 'PASS: Readiness ownership validation rejects an application belonging to another student.', 'PASS: Existing authentication, CSRF and admin middleware remain required for protected routes.', 'BLOCKED: Shared reviewer ledger remains disabled and no production transition was attempted.', 'NOT RUN: Disposable HTTP rehearsal for migration 0034.']));
+await writeFile(path.join(docs, 'SLICE_6_10_DATABASE_INTEGRATION_REPORT.md'), report('Slice 6.10 Database Integration Report', ['PASS: Additive migration 0034 is prepared with readiness idempotency and lifecycle-state columns.', 'PASS: Static TypeScript and migration review completed.', 'BLOCKED: No owner authorization for a new database-writing rehearsal was supplied in this turn.', 'NOT RUN: Fresh migrations, readiness POST persistence, rollback, append-only ledger and lifecycle transition SQL execution.', 'Safety: shared migration ledger remains untouched; no Docker resource was created.']));
+await writeFile(path.join(docs, 'SLICE_6_11_UNIVERSITY_CATALOGUE_REPORT.md'), report('Slice 6.11 University Catalogue Report', [`PASS: Existing historical handoff reconciled to ${universities.length} university candidate identities.`, 'PASS: Candidate, verified, import-ready, approved and published states remain separate.', 'BLOCKED: The 100+ target is not reached; no new official-source batch was fabricated.', 'NOT RUN: New web research batch and named human verification.', 'Current verified/import-ready/published counts: 0/0/0.']));
+await writeFile(path.join(docs, 'SLICE_6_11_SOURCE_EVIDENCE_REPORT.md'), report('Slice 6.11 Source Evidence Report', [`PASS: ${sources.length} cumulative source-register rows were preserved from the historical handoff.`, 'PASS: Existing source URLs, publishers, provenance paths and access dispositions were retained.', 'BLOCKED: Historical sources were not reopened in this offline continuation; freshness remains explicit.', 'NOT RUN: Hash recomputation for every historical artifact and current official-page reopening.']));
+await writeFile(path.join(docs, 'SLICE_6_11_DUPLICATE_REPORT.md'), report('Slice 6.11 Duplicate Report', ['PASS: Historical canonical identities and unresolved mappings remain visible.', 'PASS: No automatic merge was performed.', 'BLOCKED: Open historical reconciliation queue remains unresolved; duplicate confidence is not promoted.']));
+await writeFile(path.join(docs, 'SLICE_6_12_SCHOLARSHIP_CATALOGUE_REPORT.md'), report('Slice 6.12 Scholarship Catalogue Report', [`PASS: Existing handoff preserves ${awards.length} distinct scholarship identities.`, 'PASS: Annual cycles remain separate from award identities.', 'BLOCKED: The 100+ target is not reached and no unsupported awards were invented.', 'NOT RUN: New official scholarship research batch and named human review.', 'Current verified/import-ready/published counts: 0/0/0.']));
+await writeFile(path.join(docs, 'SLICE_6_12_CYCLE_VERIFICATION_REPORT.md'), report('Slice 6.12 Cycle Verification Report', ['PASS: Open, closed, historical, unknown and not-announced semantics remain explicit in prior evidence.', 'PASS: Closed cycles are not relabeled as future opportunities.', 'BLOCKED: Current-cycle revalidation was not performed in this offline continuation.', 'NOT RUN: Current embassy, administrator and university cycle reopening.']));
+await writeFile(path.join(docs, 'SLICE_6_12_FUNDING_EVIDENCE_REPORT.md'), report('Slice 6.12 Funding Evidence Report', ['PASS: Existing funding components and caveats were preserved.', 'PASS: No scholarship amount or coverage was invented.', 'BLOCKED: Funding values remain candidate/review evidence, not publication authorization.', 'NOT RUN: Current-cycle funding revalidation.']));
+await writeFile(path.join(docs, 'SLICE_6_13_BANGLADESH_ELIGIBILITY_REPORT.md'), report('Slice 6.13 Bangladesh Eligibility Report', ['PASS: Deterministic qualification, nationality, language, subject, age and grade-rule engine implemented.', 'PASS: HSC, diploma, A-level, IB, bachelor and master routes are represented without automatic equivalence.', 'PASS: Unknown evidence produces conditional/unknown/review-required outcomes rather than unsupported positive eligibility.', 'BLOCKED: Institution-specific equivalency evidence remains incomplete and no personal admission decision is claimed.']));
+await writeFile(path.join(docs, 'SLICE_6_13_RULE_ENGINE_REPORT.md'), report('Slice 6.13 Rule Engine Report', ['PASS: Pure evaluator is reusable in API, offline previews and tests.', 'PASS: Source ID, SHA-256, checked-at and verification status are carried into every check.', 'PASS: Conflicting or non-official rules require human review.', 'NOT RUN: Database-backed rule fixtures and cross-device browser validation.']));
+await writeFile(path.join(docs, 'SLICE_6_13_TEST_REPORT.md'), report('Slice 6.13 Test Report', ['PASS: Five synthetic engine tests passed, including HSC, missing English, unknown qualification, nationality mismatch and non-official evidence.', 'PASS: Existing intelligence matching and grounding tests remain passing.', 'NOT RUN: Full disposable PostgreSQL integration for eligibility persistence.']));
+await writeFile(path.join(docs, 'SLICE_6_14_AI_COPILOT_REPORT.md'), report('Slice 6.14 AI Copilot Report', ['PASS: Existing provider abstraction, grounded retrieval, source citations and unconfigured-state UI were preserved.', 'PASS: Grounding retrieves published records only and sanitizes instruction-like retrieved text.', 'BLOCKED: Live OpenAI provider remains unconfigured; no provider call was made.', 'NOT RUN: Live-provider smoke, cost-limit rehearsal and external prompt-injection exercise.']));
+await writeFile(path.join(docs, 'SLICE_6_14_STUDENT_JOURNEY_REPORT.md'), report('Slice 6.14 Student Journey Report', ['PASS: Existing routes connect onboarding, discovery, comparison, intelligence, scholarship matching, applications, documents, writing, deadlines and readiness.', 'PASS: Synthetic journey contract generated without publishing synthetic catalogue data.', 'BLOCKED: Published catalogue is empty in the current baseline, so a real application creation path cannot be demonstrated.', 'NOT RUN: Current-checkout desktop/mobile browser acceptance.']));
+await writeFile(path.join(docs, 'SLICE_6_14_SECURITY_REPORT.md'), report('Slice 6.14 Security Report', ['PASS: Private Copilot conversations and document ownership boundaries remain server-enforced.', 'PASS: No external provider receives private documents while the provider is unconfigured.', 'PASS: Retrieved catalogue content is treated as untrusted context.', 'NOT RUN: Live provider data-leakage and prompt-injection tests.']));
+await writeFile(path.join(docs, 'SLICE_6_14_BROWSER_REPORT.md'), report('Slice 6.14 Browser Report', ['BLOCKED: Playwright Chromium could not start in the current macOS sandbox because of the MachPort permission error recorded in TEST_RESULTS.md.', 'NOT RUN: New Slice 6.14 desktop/mobile browser assertions.', 'No browser pass is claimed.']));
+await writeFile(path.join(docs, 'FINAL_PRODUCTION_READINESS_GAP_REPORT.md'), report('Final Production Readiness Gap Report', ['No human-approved or published catalogue batch exists.', `University research candidates: ${universities.length}; scholarship identities: ${awards.length}; target 100+ for each is not met.`, 'Shared reviewer ledger and new migration 0034 remain unapplied to shared PostgreSQL.', 'Live OpenAI, email and OCR providers are unconfigured.', 'Public deployment, monitoring ownership, backup/restore operational drill and external security review remain outstanding.', 'Current browser acceptance is blocked by host sandbox permissions.', 'These gaps prevent a production-readiness claim.']));
+
+const matrixPath = path.join(docs, 'MASTER_FEATURE_COMPLETION_MATRIX.json');
+const matrix = JSON.parse(await readFile(matrixPath, 'utf8'));
+const additions = [
+  ['Governance', 'Readiness persistence idempotency', '/app/readiness', 'POST /api/readiness/assess', 'readiness_assessments + migration 0034', 'PARTIALLY_IMPLEMENTED', 'bangladesh-eligibility.test.ts; readiness route audit', 'Migration rehearsal and shared-safe operational evidence', 'P0', 'GET is read-only; POST is CSRF-protected, owner-scoped and request-key idempotent.'],
+  ['Governance', 'Unified catalogue lifecycle gates', 'Admin gate report', 'GET /api/admin/catalogue-gates/:type/:id', 'catalogue records + evidence + reviewer ledger', 'IMPLEMENTED', 'catalogue-gates.test.ts', 'Authorized transition rehearsal and publication evidence', 'P0', 'Each lifecycle transition is evaluated independently server-side.'],
+  ['Catalogue', 'University expansion evidence package', 'Admin catalogue research', 'Offline research package', 'historical source register', 'PARTIALLY_IMPLEMENTED', 'Slice 6.11 package', '100+ target and current-source revalidation', 'P1', 'Candidate identities remain separate from verified/import-ready/published records.'],
+  ['Catalogue', 'Scholarship expansion evidence package', 'Admin catalogue research', 'Offline research package', 'historical award register', 'PARTIALLY_IMPLEMENTED', 'Slice 6.12 package', '100+ target and current-cycle revalidation', 'P1', 'Award identities and cycles remain separate.'],
+  ['Eligibility', 'Bangladesh evidence-backed rule engine', '/app/intelligence', 'POST /api/intelligence/eligibility/evaluate', 'structured rules and source snapshots', 'IMPLEMENTED', 'bangladesh-eligibility.test.ts', 'Institution-specific equivalency data and disposable HTTP coverage', 'P0', 'Unknown evidence never becomes unsupported positive eligibility.'],
+  ['AI', 'Grounded Copilot and provider boundary', '/app/copilot', 'POST /api/copilot/*', 'published catalogue, conversations, usage events', 'PARTIALLY_IMPLEMENTED', 'grounding.test.ts; copilot-provider.test.ts', 'Live provider authorization and browser validation', 'P1', 'Factual catalogue answers require published records and citations.'],
+  ['Student workflow', 'Connected synthetic journey contract', '/app', 'Existing student workflow routes', 'profile, catalogue, applications, documents', 'PARTIALLY_IMPLEMENTED', 'Slice 6.14 journey package', 'Published fixture and browser acceptance', 'P1', 'Next actions use real workspace data and do not submit external applications.'],
+];
+const existingKeys = new Set(matrix.rows.map(row => row.feature));
+for (const [area, feature, frontend_route, backend_endpoint, database_dependency, status, existing_test_evidence, missing_functionality, priority, acceptance_criteria] of additions) if (!existingKeys.has(feature)) matrix.rows.push({ area, feature, frontend_route, backend_endpoint, database_dependency, status, existing_test_evidence, missing_functionality, priority, acceptance_criteria });
+matrix.generated_at_utc = now;
+await writeJson(matrixPath, matrix);
+const csvHeader = 'area,feature,frontend_route,backend_endpoint,database_dependency,status,existing_test_evidence,missing_functionality,priority,acceptance_criteria';
+const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+await writeFile(path.join(docs, 'MASTER_FEATURE_COMPLETION_MATRIX.csv'), `${csvHeader}\n${matrix.rows.map(row => [row.area,row.feature,row.frontend_route,row.backend_endpoint,row.database_dependency,row.status,row.existing_test_evidence,row.missing_functionality,row.priority,row.acceptance_criteria].map(quote).join(',')).join('\n')}\n`);
+
+const summaryPath = path.join(docs, 'MASTER_COMPLETION_SUMMARY.json');
+const summary = { schema: 'proofpath.master-completion-summary.v2', generated_at_utc: now, baseline: 'Slice 6.9 Phase A + unified 6.10–6.14 audit', migration_files: 34, latest_migration: '0034_catalogue_lifecycle_and_readiness_idempotency.sql', catalogue: { pilot_candidate_references: pilot.counts.candidate_references, pilot_canonical_identities: pilot.counts.canonical_identities, pilot_provenance_claims: pilot.counts.provenance_claims, historical_university_candidate_identities: universities.length, historical_scholarship_identities: awards.length, cumulative_source_register_rows: sources.length, university_verified: 0, university_import_ready: 0, university_approved: 0, university_published: 0, scholarship_verified: 0, scholarship_import_ready: 0, scholarship_approved: 0, scholarship_published: 0, historical_duplicate_relationships: pilot.counts.historical_duplicate_relationships }, implementation: { slice_6_10: 'PARTIALLY_IMPLEMENTED', slice_6_11: 'PARTIALLY_IMPLEMENTED', slice_6_12: 'PARTIALLY_IMPLEMENTED', slice_6_13: 'IMPLEMENTED', slice_6_14: 'PARTIALLY_IMPLEMENTED' }, safety: { shared_database_written: false, shared_migrations_applied: false, reviewer_ledger_enabled_shared: false, catalogue_import_performed: false, catalogue_publication_performed: false, external_provider_called: false, public_deployment_performed: false }, validation: { client_typecheck: 'PASS', server_typecheck: 'PASS', production_build: 'PENDING', focused_tests: 'PASS', browser: 'BLOCKED', disposable_database: 'NOT_RUN', git_diff_check: 'PENDING' }, blockers: ['100+ university and scholarship targets are not met by existing evidence.', 'No human-approved or published catalogue batch.', 'Migration 0034 requires isolated rehearsal authorization.', 'Live providers and public deployment remain unconfigured.', 'Current browser harness is blocked by macOS sandbox MachPort permission.'] };
+await writeJson(summaryPath, summary);
+
+const auditAppend = `\n\n## Unified Slice 6.10–6.14 continuation (${now})\n\n- Additive gate evaluator, Bangladesh eligibility engine, migration 0034 preparation and read-only gate/eligibility endpoints were implemented.\n- Historical research packages preserve ${universities.length} university candidates, ${awards.length} scholarship identities and ${sources.length} cumulative source-register rows; these are not verified or published.\n- No shared database write, migration application, catalogue import/publication, provider call or deployment occurred.\n- See the dedicated Slice 6.10–6.14 reports and MASTER_COMPLETION_SUMMARY.json.\n`;
+await writeFile(path.join(docs, 'MASTER_COMPLETION_AUDIT.md'), `${await readFile(path.join(docs, 'MASTER_COMPLETION_AUDIT.md'), 'utf8')}${auditAppend}`);
+await writeFile(path.join(docs, 'MASTER_EXECUTION_HANDOFF.md'), `${await readFile(path.join(docs, 'MASTER_EXECUTION_HANDOFF.md'), 'utf8')}\n\n## Unified 6.10–6.14 handoff\n\n- Run isolated migration 0034 and HTTP/database rehearsal only after explicit owner authorization.\n- Reopen official sources in controlled batches; do not promote historical candidates automatically.\n- Use the deterministic eligibility engine and preserve unknown equivalence as unknown.\n- Keep the shared PostgreSQL ledger at its prior state and the shared reviewer flag disabled.\n`);
+
+console.log(JSON.stringify({ generatedAt: now, universities: universities.length, scholarships: awards.length, sources: sources.length, matrixRows: matrix.rows.length, packages: [out611, out612, out613, out614] }, null, 2));
