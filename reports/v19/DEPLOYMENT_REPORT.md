@@ -9,6 +9,8 @@
 
 ## BLOCKED
 
-No GitHub, Render or Neon connector is available in this workspace. Therefore no service, database, public URL, HTTPS certificate or staging migration was created or verified.
+The local branch is now pushed to the intended private GitHub repository, and Neon read-only verification is complete. Render read-only access works, but Render cannot access the private repository/branch when `create_blueprint` is called (HTTP 400). Therefore no V19 Blueprint, service, public URL, HTTPS certificate or staging migration was created.
 
 The other ChatGPT account should perform the account-scoped deployment only after confirming free-tier eligibility and zero billing risk.
+
+Required Render action: authorize the Render GitHub App for `fahim1252375-maker/proofpath-ai-next-v19` in the Render Dashboard, then rerun Blueprint planning. The plan must be reviewed before approval.

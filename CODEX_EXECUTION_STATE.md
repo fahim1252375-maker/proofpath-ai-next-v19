@@ -360,3 +360,11 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Public verification passed for `/`, `/docs`, `/docs/ai`, `/docs/data`, `/docs/mcp`, `/docs/prompts`, `/api/health`, `/api/health/readiness` and the main JavaScript asset. Health reported `database=connected`; readiness reported AI/email unconfigured.
 - The origin is loopback-only (`127.0.0.1:3025`) and the database is disposable (`127.0.0.1:55550`) with migrations 0001–0035. The existing shared database remains untouched.
 - This is a temporary review link, not a persistent Render/Neon deployment. The MacBook and tunnel process must remain running; no real student documents or personal data should be uploaded. Evidence is `artifacts/v19/public-demo/verification.json` and `reports/v19/TEMPORARY_QUICK_TUNNEL_REPORT.md`.
+
+## V19 connected deployment preflight (2026-12-09)
+
+- Verified local origin `https://github.com/fahim1252375-maker/proofpath-ai-next-v19.git` and pushed commit `789dda94b5b87bd4a04e6fc2f9980d98d4aec187` to `codex/v9-completion-20261208` without force-push.
+- Reproduced and classified all 121 historical Gitleaks findings; 0 confirmed live credentials. The only staged finding is an ordinary API decision-mapping string in `scripts/slice69-generate-review-assets.mjs`.
+- Neon read-only preflight passed for `proofpath-ai-v19-staging` / `v19-staging` / `proofpath_ai_v19` / `proofpath_v19_app`: branch ready, zero user tables, zero migrations, no connection string retrieved.
+- Render read-only workspace/service/Blueprint inspection passed. `render_create_blueprint` returned HTTP 400 because Render cannot access the private repository, branch or `render.yaml`. No Blueprint or service was created; old services were not modified. Render feedback was submitted.
+- Deployment is stopped at the Blueprint access gate. Owner must authorize Render's GitHub App for the private repository, then request a new plan. Reports: `reports/v19/CONNECTED_DEPLOYMENT_PREFLIGHT.md`; machine evidence: `artifacts/v19/connected-preflight.json`.

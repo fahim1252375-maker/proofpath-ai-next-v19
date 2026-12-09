@@ -1,0 +1,45 @@
+{
+  "schema": "proofpath.v19.connected-preflight.v1",
+  "date": "2026-12-09",
+  "git": {
+    "origin": "https://github.com/fahim1252375-maker/proofpath-ai-next-v19.git",
+    "branch": "codex/v9-completion-20261208",
+    "pushedCommit": "789dda94b5b87bd4a04e6fc2f9980d98d4aec187",
+    "forcePush": false
+  },
+  "security": {
+    "gitleaksHistoricalFindings": 121,
+    "confirmedLiveCredentials": 0,
+    "stagedMappingFalsePositives": 1,
+    "secretValuesPrinted": false
+  },
+  "neon": {
+    "projectId": "floral-lab-24779302",
+    "projectName": "proofpath-ai-v19-staging",
+    "subscription": "free_v3",
+    "branchId": "br-raspy-cake-biqrcfhi",
+    "branchName": "v19-staging",
+    "branchState": "ready",
+    "database": "proofpath_ai_v19",
+    "role": "proofpath_v19_app",
+    "userTables": 0,
+    "migrationsApplied": 0,
+    "connectionStringRetrieved": false
+  },
+  "render": {
+    "readOnlyWorkspaceListing": "PASS",
+    "readOnlyServiceListing": "PASS",
+    "readOnlyBlueprintListing": "PASS",
+    "blueprintCreateOrPlan": "BLOCKED",
+    "error": "HTTP 400: repository, branch, or Blueprint file could not be accessed",
+    "serviceCreated": false,
+    "oldServicesModified": false,
+    "billingStatusVerified": false
+  },
+  "deployment": {
+    "url": null,
+    "migrationsAppliedToNeon": false,
+    "publicVerification": "NOT RUN",
+    "approvalGateReached": false
+  }
+}
