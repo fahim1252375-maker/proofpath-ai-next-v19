@@ -52,7 +52,7 @@ export function buildCompletionSnapshot(summary: CompletionSummary, providerConf
   const b = summary.baseline;
   return {
     schema: 'proofpath.completion-dashboard.v1',
-    source: 'docs/SLICE_6_15_MASTER_SUMMARY.json',
+    source: 'server/src/modules/completion/summary.ts',
     generatedAtUtc: summary.generated_at_utc,
     overall: { status: 'REVIEW_READY', label: 'Review ready · not production ready', explanation: 'The repository has a usable product foundation and evidence-backed workflows, but human review, isolated database rehearsal, browser validation and live operations remain gated.' },
     catalogue: [

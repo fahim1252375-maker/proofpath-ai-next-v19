@@ -1,4 +1,4 @@
-import offlineSummary from '../../docs/SLICE_6_15_MASTER_SUMMARY.json';
+import { offlineSummary } from '../../server/src/modules/completion/summary';
 import { buildCompletionSnapshot, type CompletionSummary } from '../../server/src/modules/completion/snapshot';
 import { CompletionDashboard } from './ProjectCompletionPage';
 
