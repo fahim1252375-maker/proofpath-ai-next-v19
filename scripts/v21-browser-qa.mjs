@@ -23,6 +23,7 @@ const routes = [...publicRoutes, ...studentRoutes];
 const runStamp = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-');
 const outputDir = `artifacts/v21/browser-${runStamp}`;
 const checks = [];
+const interactionChecks = [];
 const pageErrors = [];
 const consoleErrors = [];
 const httpErrors = [];
@@ -84,6 +85,24 @@ try {
   await page.getByRole('button', { name: /sign in/i }).click();
   await page.waitForURL('**/app', { timeout: 10000 });
 
+  await page.goto(`${base}/search?q=robotics&country=FI`, { waitUntil: 'domcontentloaded' });
+  await page.getByPlaceholder('Search university, programme or award').waitFor();
+  const degreeOptions = await page.getByLabel('Degree level').locator('option').evaluateAll(options => options.map(option => ({ label: option.textContent?.trim(), value: option.value })));
+  interactionChecks.push({ name: 'degree filter has a single empty choice and supports retained catalogue value', pass: degreeOptions.filter(option => option.value === '').length === 1 && degreeOptions.some(option => option.value === 'undergraduate') });
+  await page.getByRole('navigation', { name: 'Catalogue sections' }).getByRole('link', { name: 'Universities' }).click();
+  await page.waitForURL('**/universities');
+  await page.goBack({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => {
+    const query = document.querySelector('input[placeholder="Search university, programme or award"]')?.value;
+    const country = document.querySelector('input[placeholder="Country code"]')?.value;
+    return query === 'robotics' && country === 'FI';
+  });
+  const restoredFilters = await page.evaluate(() => ({
+    query: document.querySelector('input[placeholder="Search university, programme or award"]')?.value,
+    country: document.querySelector('input[placeholder="Country code"]')?.value,
+  }));
+  interactionChecks.push({ name: 'search filters restore on browser history navigation', pass: restoredFilters.query === 'robotics' && restoredFilters.country === 'FI', restoredFilters });
+
   for (const width of [1440, 390]) {
     for (const route of routes) await visit(route, width, true);
   }
@@ -98,12 +117,12 @@ try {
   }
 
   await mkdir(outputDir, { recursive: true });
-  const report = { schema: 'proofpath.v21.browser-qa.v1', generatedAt: new Date().toISOString(), base, routeCount: routes.length, viewportWidths: [1440, 390], checks, pageErrors, consoleErrors, httpErrors, axePages, syntheticAccountUsed: true, adminAccessBypassed: false };
+  const report = { schema: 'proofpath.v21.browser-qa.v1', generatedAt: new Date().toISOString(), base, routeCount: routes.length, viewportWidths: [1440, 390], checks, interactionChecks, pageErrors, consoleErrors, httpErrors, axePages, syntheticAccountUsed: true, adminAccessBypassed: false };
   await writeFile(`${outputDir}/route-qa.json`, `${JSON.stringify(report, null, 2)}\n`);
   const axeViolations = axePages.reduce((sum, item) => sum + item.violations.length, 0);
   const unexpectedHttpErrors = httpErrors.filter(item => !item.expected);
-  console.log(JSON.stringify({ outputDir, routeCount: routes.length, routeChecks: checks.length, routeFailures: checks.filter(item => item.status !== 'PASS').length, pageErrors: pageErrors.length, consoleErrors: consoleErrors.length, unexpectedHttpErrors: unexpectedHttpErrors.length, axeViolations, syntheticAccountUsed: true }));
-  if (checks.some(item => item.status !== 'PASS') || pageErrors.length || consoleErrors.length || unexpectedHttpErrors.length || axeViolations) process.exitCode = 1;
+  console.log(JSON.stringify({ outputDir, routeCount: routes.length, routeChecks: checks.length, routeFailures: checks.filter(item => item.status !== 'PASS').length, interactionFailures: interactionChecks.filter(item => !item.pass).length, pageErrors: pageErrors.length, consoleErrors: consoleErrors.length, unexpectedHttpErrors: unexpectedHttpErrors.length, axeViolations, syntheticAccountUsed: true }));
+  if (checks.some(item => item.status !== 'PASS') || interactionChecks.some(item => !item.pass) || pageErrors.length || consoleErrors.length || unexpectedHttpErrors.length || axeViolations) process.exitCode = 1;
 } finally {
   await browser.close();
 }

@@ -35,7 +35,7 @@ Date: 2026-12-10 (Asia/Dhaka)
 | RAG evaluation | BLOCKED as expected; source CSV and all three labelled query sets missing; no scores claimed |
 | Dependency audit | PASS; no moderate-or-higher production dependency advisories reported |
 
-Browser requests to deliberately invalid detail UUIDs returned HTTP 400, and the synthetic non-admin account received expected 403 responses from administrator APIs. The route QA records those outcomes as expected authorization/input-validation behavior. No admin-authentication bypass was used. Final machine-readable result: `artifacts/v21/browser-2026-12-10T16-32-19-853Z/route-qa.json`.
+Browser requests to deliberately invalid detail UUIDs returned HTTP 400, and the synthetic non-admin account received expected 403 responses from administrator APIs. The route QA records those outcomes as expected authorization/input-validation behavior. No admin-authentication bypass was used. The latest route and interaction result is `artifacts/v21/browser-2026-12-10T17-12-20-937Z/route-qa.json`.
 
 Gitleaks scanned the checkout. It reported generic-key patterns in deterministic ingestion record IDs, historical candidate-key fields and an existing review-asset script; review of the finding classes showed no credential material. No secret values were copied into this report. `git diff --check` passed.
 
@@ -48,3 +48,7 @@ The original 44-file research ZIP and its external checksum were not found. The 
 ## Deployment and release
 
 Render was inspected read-only. Staging remains live on `526b591d4415182c145719ee207dd865211a666a`, with auto-deploy disabled. No Render setting or deployment was changed. The feature branch is `codex/v21-full-product-20261210`. The reconstructed evidence bundle is `release/proofpath-ai-v21-reconstructed-research-evidence.zip`; its external SHA-256 file is adjacent.
+
+## PR review follow-up
+
+The first GitHub CI runs exposed a timezone-dependent integration assertion for PostgreSQL `DATE`. The test now compares the canonical date string, and its slow application-import test has an explicit timeout. Review also corrected public search filter state restoration during browser history navigation and removed a duplicate degree option while adding the retained `undergraduate` filter value. Final follow-up checks passed: 34 server test files / 154 tests, client/server typechecks, production build, and 66 routes / 134 viewport checks plus filter interaction checks with zero reported failures.

@@ -10,5 +10,5 @@ describe('offline data lifecycle summary route', () => {
     expect(response.body).toMatchObject({ schema: 'proofpath.data-lifecycle.summary.v1', database_written: false, import_performed: false, publication_performed: false });
     expect(response.body.metrics.parsedRowCount).toBeGreaterThan(0);
     expect(response.body).not.toHaveProperty('records');
-  });
+  }, 30_000);
 });

@@ -89,8 +89,17 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
   const [hasMore, setHasMore] = useState(false);
   const [retry, setRetry] = useState(0);
   const global = !kind;
+  const searchParamsKey = params.toString();
   const page = kind ? headings[kind] : { title: 'Global opportunity search', intro: 'Search the reviewed catalogue across universities, academic programmes and scholarships. Results show published records only.', key: 'universities' as const };
   usePageMetadata(page.title, page.intro);
+
+  useEffect(() => {
+    setQ(params.get('q') || '');
+    setCountry(params.get('country') || '');
+    setDegree(params.get('degree') || '');
+    setSubject(params.get('subject') || '');
+    setOffset(0);
+  }, [searchParamsKey]);
 
   useEffect(() => {
     let active = true;
@@ -139,7 +148,7 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
     <section className="public-catalogue-filters" aria-label="Search filters">
       <label className="public-catalogue-search"><Search size={17}/><span className="sr-only">Search reviewed records</span><input value={q} onChange={event => { setQ(event.target.value); updateFilters({ q: event.target.value }); }} placeholder={global ? 'Search university, programme or award' : `Search ${kind === 'programs' ? 'programmes' : kind}`} /></label>
       <label><span className="sr-only">Destination country code</span><input value={country} maxLength={2} onChange={event => { setCountry(event.target.value); updateFilters({ country: event.target.value }); }} placeholder="Country code" /></label>
-      <label><span className="sr-only">Degree level</span><select value={degree} onChange={event => { setDegree(event.target.value); updateFilters({ degree: event.target.value }); }}><option value="">Any degree</option><option>Bachelor</option><option>Master</option><option>Doctorate</option><option>Associate</option><option>Certificate</option><option>Any degree</option></select></label>
+      <label><span className="sr-only">Degree level</span><select value={degree} onChange={event => { setDegree(event.target.value); updateFilters({ degree: event.target.value }); }}><option value="">Any degree</option><option>Bachelor</option><option>Master</option><option>Doctorate</option><option value="undergraduate">Undergraduate</option><option>Associate</option><option>Certificate</option></select></label>
       {(!kind || kind !== 'universities') && <label><span className="sr-only">Subject</span><input value={subject} onChange={event => { setSubject(event.target.value); updateFilters({ subject: event.target.value }); }} placeholder="Subject" /></label>}
     </section>
     {error ? <section className="public-directory-state" role="alert"><h2>Catalogue search is unavailable</h2><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></section>
