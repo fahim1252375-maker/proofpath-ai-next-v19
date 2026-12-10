@@ -23,8 +23,8 @@ export const offlineSummary = {
     unresolved_queue: 52,
   },
   migration: {
-    files: 34,
-    latest: '0034_catalogue_lifecycle_and_readiness_idempotency.sql',
+    files: 35,
+    latest: '0035_persistent_ingestion_staging.sql',
     static_review: 'PASS_WITH_LIMITATIONS',
     applied: false,
     shared_database_written: false,

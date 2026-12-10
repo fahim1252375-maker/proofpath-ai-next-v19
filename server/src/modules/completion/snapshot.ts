@@ -87,7 +87,7 @@ export function buildCompletionSnapshot(summary: CompletionSummary, providerConf
       item('integration-tests', 'Database integration tests', 'NOT_TESTED', 'Full database-backed suite was not run against shared PostgreSQL.', 'Run only in a separately authorized disposable database.'),
       item('browser-tests', 'Desktop and mobile browser tests', 'BLOCKED', 'Supported Chromium runtime/host permission was unavailable.'),
       item('api-health', 'API health and readiness', 'NOT_TESTED', 'The local API was not listening on 127.0.0.1:3001 during this slice.'),
-      item('migration', 'Migration 0034', 'PARTIALLY_IMPLEMENTED', `Static review passed for ${summary.migration.latest}; ${summary.migration.applied ? 'applied in the recorded environment.' : 'not applied in this slice.'}`),
+      item('migration', 'Migration set through 0035', 'PARTIALLY_IMPLEMENTED', `Static review passed for ${summary.migration.latest}; ${summary.migration.applied ? 'applied in the recorded environment.' : 'not applied in this slice.'}`),
       item('email-provider', 'Transactional email', providerConfig.email ? 'IMPLEMENTED' : 'NOT_CONFIGURED', providerConfig.email ? 'A server credential name is configured; live delivery remains unverified.' : 'No live email credential is configured.'),
       item('ai-provider', 'OpenAI provider', providerConfig.ai ? 'IMPLEMENTED' : 'NOT_CONFIGURED', providerConfig.ai ? 'A server credential name is configured; live invocation remains gated.' : 'No live AI credential is configured.'),
       item('ocr-provider', 'OCR provider', providerConfig.ocr ? 'IMPLEMENTED' : 'NOT_CONFIGURED', providerConfig.ocr ? 'A server credential name is configured; live OCR remains gated.' : 'OCR is not configured; manual review is required.'),
