@@ -50,7 +50,7 @@
   },
   "archive": {
     "path": "release/proofpath-ai-v19-final-upload-ready.zip",
-    "sha256": "cbabd7e7ff5e4512a6712b846feb211d4bd9c7313910f4c723eea18cc30c4207",
+    "sha256": "see accompanying release/proofpath-ai-v19-final-upload-ready.zip.sha256",
     "integrity": "PASS",
     "secret_exclusion": "PASS"
   }

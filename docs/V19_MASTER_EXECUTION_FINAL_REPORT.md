@@ -106,6 +106,6 @@ No secrets, password hashes, session tokens, student documents or database conne
 ## Upload-ready archive
 
 - ZIP: `release/proofpath-ai-v19-final-upload-ready.zip`
-- SHA-256: `cbabd7e7ff5e4512a6712b846feb211d4bd9c7313910f4c723eea18cc30c4207`
-- Integrity: `unzip -t` PASS; checksum verification PASS.
+- SHA-256: see the accompanying `release/proofpath-ai-v19-final-upload-ready.zip.sha256` file.
+- Integrity: `unzip -t` PASS; checksum verification PASS at handoff generation.
 - Exclusions verified: environment secrets, `node_modules`, build output, logs, `.DS_Store` and nested ZIP files.
