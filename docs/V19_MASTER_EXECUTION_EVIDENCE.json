@@ -1,0 +1,51 @@
+{
+  "schema": "proofpath.v19.master-execution-evidence.v1",
+  "generated_at": "2026-12-10",
+  "verdict": "PARTIAL",
+  "database_written": false,
+  "import_performed": false,
+  "publication_performed": false,
+  "research": {
+    "universities": 30,
+    "programmes": 25,
+    "scholarships_or_awards": 16,
+    "total_candidates": 71,
+    "unresolved_items": 52,
+    "quality_findings": 161,
+    "verified": 0,
+    "import_ready": 0,
+    "approved": 0,
+    "published": 0,
+    "nus_conflict": "quarantined",
+    "duplicate_relationships": "preserved_pending_human_review"
+  },
+  "database": {
+    "database_name": "proofpath_ai_v19",
+    "migration_count": 35,
+    "latest_migration": "0035_persistent_ingestion_staging.sql",
+    "published_universities": 0,
+    "published_programmes": 0,
+    "published_scholarships": 0,
+    "staged_ingestion_records": 0
+  },
+  "validation": {
+    "client_typecheck": "PASS",
+    "server_typecheck": "PASS",
+    "production_build": "PASS",
+    "research_preview": "PASS",
+    "safe_non_db_tests": "PASS_26_FILES_107_TESTS",
+    "git_diff_check": "PASS",
+    "resend_smoke": "PASS_DELIVERED",
+    "authenticated_browser_qa": "NOT_RUN",
+    "reviewer_ledger_db_run": "BLOCKED_DATABASE_URL_GUARD",
+    "render_deployment": "NOT_RUN",
+    "shared_catalogue_write": "NOT_RUN"
+  },
+  "safety": {
+    "secrets_exposed": false,
+    "shared_database_modified": false,
+    "migrations_executed_by_this_run": false,
+    "catalogue_published": false,
+    "external_paid_provider_called": false
+  }
+}
