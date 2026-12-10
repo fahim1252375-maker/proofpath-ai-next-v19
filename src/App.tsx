@@ -6,6 +6,9 @@ import { AtlasPublicHeader, AtlasPublicFooter } from './components/AtlasPublicSh
 
 const LandingPage=lazy(()=>import('./components/AtlasPublicSite').then(m=>({default:m.AtlasHomePage})));
 const ContactPage=lazy(()=>import('./components/PublicSite').then(m=>({default:m.ContactPage})));
+const PublicCataloguePage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicCataloguePage})));
+const PublicRecordDetail=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicRecordDetail})));
+const PublicAboutPage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicAboutPage})));
 const AuthPage=lazy(()=>import('./components/AtlasAuthPage').then(m=>({default:m.AtlasAuthPage})));
 const OnboardingPage=lazy(()=>import('./components/OnboardingPage').then(m=>({default:m.OnboardingPage})));
 const ResourceCentrePage=lazy(()=>import('./components/ResourceCentrePage').then(m=>({default:m.ResourceCentrePage})));
@@ -75,6 +78,14 @@ function DevelopmentCompletionRoute(){if(!import.meta.env.DEV||!OfflineCompletio
 
 function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/" element={<SuspenseView><LandingPage/></SuspenseView>}/>
+ <Route path="/about" element={<PublicLayout><PublicAboutPage/></PublicLayout>}/>
+ <Route path="/search" element={<PublicLayout><PublicCataloguePage/></PublicLayout>}/>
+ <Route path="/universities" element={<PublicLayout><PublicCataloguePage kind="universities"/></PublicLayout>}/>
+ <Route path="/universities/:id" element={<PublicLayout><PublicRecordDetail kind="universities"/></PublicLayout>}/>
+ <Route path="/programs" element={<PublicLayout><PublicCataloguePage kind="programs"/></PublicLayout>}/>
+ <Route path="/programs/:id" element={<PublicLayout><PublicRecordDetail kind="programs"/></PublicLayout>}/>
+ <Route path="/scholarships" element={<PublicLayout><PublicCataloguePage kind="scholarships"/></PublicLayout>}/>
+ <Route path="/scholarships/:id" element={<PublicLayout><PublicRecordDetail kind="scholarships"/></PublicLayout>}/>
  <Route path="/contact" element={<PublicLayout><ContactPage/></PublicLayout>}/>
  <Route path="/features/:slug" element={<FeatureRoute/>}/>
  <Route path="/login" element={<LoginRedirect mode="login"/>}/>

@@ -1,0 +1,9 @@
+{
+  "database_written": false,
+  "import_performed": false,
+  "publication_performed": false,
+  "valid_rows": 629,
+  "invalid_rows": 0,
+  "duplicate_candidates": 175,
+  "review_required": 546
+}

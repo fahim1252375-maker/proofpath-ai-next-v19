@@ -2,7 +2,13 @@
 
 ProofPath AI is an evidence-led international education research workspace. Its catalogue only exposes records approved through the administrator review workflow. Copilot uses published-only grounded retrieval and deterministic matching; private in-app alerts are available, while email, push and calendar delivery are not configured.
 
-## V20 execution status (2026-12-10)
+## V21 execution status (2026-12-10)
+
+The V21 pass adds a public, published-only catalogue experience for universities, programmes and scholarships, with cross-catalogue search, country/degree/subject filters, detail views, responsive navigation, metadata, and loading/error/empty states. It fixes the offline MCP catalogue loader and the data-lifecycle test's dependency on a missing PDF, adds deterministic blocked-status reporting for unavailable RAG evaluation labels, and makes new ingestion runs write to unique paths so preserved evidence is not overwritten. Production typechecks/build, server tests and the local browser matrix are recorded in the V21 report.
+
+Research reconciliation confirmed that the 71-candidate preview and historical Slice 6.3 workbench are present, along with the historical Slice 6.19 run manifest. The original 44-file handoff ZIP and its checksum are absent. A separate reconstructed evidence ZIP is supplied with an explicit provenance note; it is not represented as the original archive. Candidates remain review-only: the public catalogue is intentionally empty until supported field evidence receives human review and approval. See [V21 source reconciliation](docs/V21_SOURCE_RECONCILIATION.md), [V21 execution report](docs/V21_FULL_EXECUTION_REPORT.md), and [V21 remaining limitations](docs/V21_REMAINING_LIMITATIONS.md).
+
+## V20 execution status (historical, 2026-12-10)
 
 The current V20 completion pass keeps the existing React/Vite frontend, Express API, PostgreSQL schema and authentication boundary intact. Local checks pass (client/server typechecks, production build, 23 focused test files / 100 tests, and deterministic research preview). The existing Singapore staging service is healthy at [proofpath-atlas-staging-onma.onrender.com](https://proofpath-atlas-staging-onma.onrender.com). The public catalogue intentionally contains no published records until the 71 retained research candidates receive field-level evidence and named human decisions; no sample records are used to fill the UI.
 

@@ -430,3 +430,11 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Independently reconciled GitHub HEAD `14929817d63e2eb4f183818e14e5f9c889dfb22c` against the deployed runtime commit `526b591d4415182c145719ee207dd865211a666a`; the difference was documentation-only. V20 evidence and limitations were then added without changing application or migration code.
 - Public staging health/readiness remains HTTP 200; public catalogue endpoints return truthful empty arrays and protected research-review endpoints reject unauthenticated requests with HTTP 401.
 - The 71 retained candidates remain review-required (0 verified/import-ready/approved/published), with 52 unresolved items, 161 quality findings, four duplicate relationships pending human review and the NUS conflict quarantined. No shared Neon write, import, approval, publication, provider call or authentication bypass occurred.
+
+## V21 execution update — 2026-12-10
+
+- Branch `codex/v21-full-product-20261210` is based on audited source commit `9e3efabdbbcddec97845fadbbd0f717bdbc3f302`; expected GitHub branch matched that base. V21 work is kept on the feature branch.
+- Public published-only catalogue routes, search/filter/detail states, responsive navigation and metadata were added. Offline MCP, ingestion, retrieval evaluation and PDF test-fixture defects were corrected without changing research approval states.
+- Safe local checks include TypeScript/build, server suite, disposable PostgreSQL migration rehearsal, Playwright route/accessibility pass and review-only ingestion. See `docs/V21_FULL_EXECUTION_REPORT.md`.
+- Original 71-candidate ZIP/checksum and retrieval labels are unavailable. A derivative evidence package is separately labelled reconstructed; preserved Slice 6.3 files and Slice 6.19 manifest remain unchanged.
+- No shared Neon write, Render modification/deployment, import, approval, publication or provider API call occurred. Render staging remains on ancestor `526b591d4415182c145719ee207dd865211a666a` with auto-deploy off.

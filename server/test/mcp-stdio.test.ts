@@ -12,6 +12,12 @@ describe('offline MCP contract', () => {
     expect((await dispatchMcpMessage({ jsonrpc: '2.0', id: 3, method: 'unknown/method' }))?.error).toMatchObject({ code: -32601 });
     expect((await dispatchMcpMessage({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'search_catalogue', arguments: { query: 'x'.repeat(201) } } }))?.error).toMatchObject({ code: -32602 });
   });
+  it('searches the retained review-only candidate preview without claiming citations or writes', async () => {
+    const response = await dispatchMcpMessage({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'search_catalogue', arguments: { query: 'Aalto University' } } });
+    const payload = JSON.parse((response?.result as any).content[0].text);
+    expect(payload).toMatchObject({ data_source: 'review-only-candidate-preview', database_written: false, publication_performed: false });
+    expect(payload.records[0]).toMatchObject({ canonical_entity_id: 'aalto-university', review_state: 'review_required', import_ready: false, citations_available: false });
+  });
   it('rejects malformed JSON-RPC lines before dispatch', () => {
     expect(() => parseMcpLine('{bad json')).toThrow();
     expect(() => parseMcpLine(JSON.stringify({ jsonrpc: '2.0', method: 7 }))).toThrow('Invalid JSON-RPC request');
