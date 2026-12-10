@@ -126,3 +126,47 @@ export async function loadResearchReviewPacket() {
     candidates,
   };
 }
+
+/**
+ * Build an explicit, non-promoting import plan from the read-only packet.
+ * This is intentionally a report artifact: it never calls the persistence
+ * layer and every candidate remains blocked until the named review gates pass.
+ */
+export function buildResearchImportPlan(packet: Awaited<ReturnType<typeof loadResearchReviewPacket>>) {
+  const records = packet.candidates.map((candidate) => {
+    const blockers = [
+      'Named human reviewer decision is required.',
+      candidate.sources.length === 0 ? 'No associated source row is available.' : '',
+      candidate.fieldEvidence.length === 0 ? 'No field-level evidence is associated.' : '',
+      candidate.qualityFindings.length > 0 ? `${candidate.qualityFindings.length} quality finding(s) require resolution.` : '',
+      candidate.unresolvedItems.length > 0 ? `${candidate.unresolvedItems.length} unresolved research item(s) remain.` : '',
+      candidate.duplicateConflicts.length > 0 ? 'Historical duplicate relationship requires an explicit decision.' : '',
+      candidate.nusConflict ? 'NUS conflict remains quarantined.' : '',
+      candidate.historicalSourcesNotReopened ? 'At least one historical source has not been reopened.' : '',
+    ].filter(Boolean);
+    return {
+      stableKey: candidate.stableKey,
+      recordType: candidate.recordType,
+      canonicalId: candidate.canonicalId,
+      originalResearchIds: candidate.originalResearchIds,
+      currentState: 'CANDIDATE',
+      nextTransition: 'VERIFIED',
+      importReady: false,
+      approved: false,
+      published: false,
+      blockers,
+    };
+  });
+  return {
+    schema: 'proofpath.v19.import-readiness-plan.v1',
+    generatedAt: new Date().toISOString(),
+    database_written: false as const,
+    import_performed: false as const,
+    publication_performed: false as const,
+    authorization_required: true,
+    policy: packet.policy,
+    counts: { ...packet.counts, blocked: records.length },
+    transitions: ['CANDIDATE', 'VERIFIED', 'IMPORT_READY', 'APPROVED', 'PUBLISHED'],
+    records,
+  };
+}

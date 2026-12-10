@@ -47,6 +47,8 @@ The new administrator-only read-only packet joins the generated preview with the
 
 The packet preserves the verified inventory counts: 30 universities, 25 programmes and 16 scholarships/awards (71 total). Each row exposes original research ID, canonical identity, source metadata, field evidence, lineage, quality findings and review signals. Historical sources are marked as not reopened where applicable; the NUS conflict remains quarantined.
 
+The protected `/api/admin/research-review/import-plan` endpoint emits a non-promoting plan for every candidate. The browser review surface also supports local-only decision drafts; a draft requires an exact source reference, a 64-character SHA-256 and an evidence-based rationale. Reviewer identity remains authenticated-session-derived for any future persistence and is never accepted as a self-entered name.
+
 Governance is deliberately non-promoting:
 
 ```text
@@ -70,12 +72,14 @@ Filtered CSV and complete JSON exports are generated in the browser from the rea
 | `npm run typecheck` | PASS |
 | `npm run typecheck:server` | PASS |
 | `npm run build` | PASS |
-| Safe non-DB Vitest suite | PASS — 24 files / 102 tests |
+| Safe non-DB Vitest suite | PASS — 26 files / 107 tests |
 | Slice 6.3 SHA-256 and snapshot verification | PASS |
 | `git diff --check` | PASS |
 | Reviewer-ledger DB integration suite | BLOCKED — deliberate `DATABASE_URL is required` guard; shared DB was not touched |
 | Authenticated admin browser QA on Render | NOT RUN — no owner browser session supplied and this commit is not deployed |
 | Catalogue import/publication | NOT RUN by policy |
+
+Read-only live checks on the current Render service returned HTTP 200 for health, readiness and the three public catalogue endpoints; each catalogue response was empty. An unauthenticated request to the administrator research-review API returned HTTP 401.
 
 The production build still reports the pre-existing large client chunk advisories (`index` approximately 512 kB and `OrbitalAtlas` approximately 552 kB); these are optimization warnings, not build blockers.
 
