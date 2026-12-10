@@ -2,21 +2,19 @@
 
 ## Verdict
 
-**IMPLEMENTED LOCALLY — BLOCKED ON OWNER EMAIL/PROVIDER ACTIONS**
+**IMPLEMENTED LOCALLY — EMAIL/AUTH HARDENED; OWNER-GATED STAGING REMAINS**
 
-Implemented the free-tier Brevo provider, preserved the secure Resend compatibility path, verified the research package, generated a review-only candidate preview, and retained the transactional first-admin bootstrap guard.
+Implemented the free-tier Brevo provider, hardened Resend fallback precedence, added non-secret readiness diagnostics and a persistent CSRF-protected email-verification banner, verified the research package, generated a review-only candidate preview, and retained the transactional first-admin bootstrap guard.
 
-The application is not yet fully operational for authenticated users because Render has no Brevo API key, the owner email is unverified, and no administrator exists. Catalogue records remain unpublished by design.
+The live deployment currently reports Resend configured, but the owner email is unverified and no administrator exists. Catalogue records remain unpublished by design.
 
 ## Remaining owner actions
 
-1. Verify a Brevo sender address and create a Brevo API key.
-2. Add `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM` and related variables in Render’s secure Environment page.
-3. Deploy only after reviewing the intended commit and migration behavior.
-4. Register a synthetic test account and confirm the verification email arrives.
-5. Verify the owner email through the real link.
-6. Run the guarded first-admin bootstrap once, only after confirming the Neon target.
-7. Conduct human evidence review before any catalogue import or publication.
+1. Confirm the current Resend sender and observe one synthetic verification or recovery delivery.
+2. Deploy the local changes only after reviewing the intended commit and migration behavior.
+3. Verify the owner email through the real link.
+4. Run the guarded first-admin bootstrap once, only after confirming the Neon target.
+5. Conduct human evidence review before any catalogue import or publication.
 
 No credentials should be pasted into chat or committed to Git.
 

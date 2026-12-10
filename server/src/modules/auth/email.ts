@@ -1,10 +1,18 @@
-export type EmailProviderState = { configured: boolean; provider: string; message: string };
+export type EmailProviderState = { configured: boolean; provider: string; message: string; missing?: string[] };
 export type EmailDelivery = EmailProviderState & { status: 'sent' | 'not_configured' | 'failed'; messageId?: string; errorCode?: string };
 type EmailMessage = { to: string; subject: string; text: string; html?: string };
 type FetchLike = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
+function firstNonEmpty(...values: Array<string | undefined>) {
+  for (const value of values) {
+    const normalized = value?.trim();
+    if (normalized) return normalized;
+  }
+  return '';
+}
+
 function providerKey(env: NodeJS.ProcessEnv, provider: string) {
-  return (env.EMAIL_API_KEY ?? (provider === 'brevo' ? env.BREVO_API_KEY : provider === 'resend' ? env.RESEND_API_KEY : '') ?? '').trim();
+  return firstNonEmpty(env.EMAIL_API_KEY, provider === 'brevo' ? env.BREVO_API_KEY : provider === 'resend' ? env.RESEND_API_KEY : undefined);
 }
 
 function parseSender(value: string) {
@@ -19,7 +27,13 @@ export function emailProviderState(env: NodeJS.ProcessEnv = process.env): EmailP
   if (provider === 'mailpit' && from) return { configured: true, provider, message: 'Mailpit local SMTP/API testing is configured; messages remain on the local test host.' };
   if (provider === 'brevo' && key && from) return { configured: true, provider, message: 'Brevo transactional email is configured server-side; sender verification and delivery remain deployment-owned.' };
   if (provider === 'resend' && key && from) return { configured: true, provider, message: 'Resend transactional email is configured server-side; delivery remains deployment-owned.' };
-  if (provider && provider !== 'unconfigured') return { configured: false, provider: 'unconfigured', message: `Email provider “${provider}” is declared but credentials or EMAIL_FROM are missing. Delivery remains disabled.` };
+  if (provider && !['brevo', 'resend', 'mailpit', 'unconfigured'].includes(provider)) return { configured: false, provider: 'unconfigured', missing: ['EMAIL_PROVIDER'], message: `Unsupported email provider “${provider}”. Choose resend, brevo or mailpit; delivery remains disabled.` };
+  if (provider && provider !== 'unconfigured') {
+    const missing: string[] = [];
+    if (!key) missing.push(provider === 'brevo' ? 'BREVO_API_KEY' : provider === 'resend' ? 'RESEND_API_KEY or EMAIL_API_KEY' : 'EMAIL_API_KEY');
+    if (!from) missing.push('EMAIL_FROM');
+    return { configured: false, provider: 'unconfigured', missing, message: `Email provider “${provider}” is declared but ${missing.join(' and ') || 'its configuration'} is missing. Delivery remains disabled.` };
+  }
   return { configured: false, provider: 'unconfigured', message: 'Transactional email is not configured in this environment. No verification or recovery token is logged or returned.' };
 }
 

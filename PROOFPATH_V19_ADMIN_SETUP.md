@@ -9,7 +9,7 @@ Current read-only Neon evidence:
 - Database: `proofpath_ai_v19`
 - PostgreSQL: 17.12
 - Migrations: 35, latest `0035_persistent_ingestion_staging.sql`
-- Users: 2 students, 0 administrators
+- Current aggregate: 3 students, 0 administrators (the count changed from the earlier supplied audit; no write was performed by this execution)
 - Owner account: student, email not verified
 
 The bootstrap command was not executed. Do not manually update the database or expose a public promotion endpoint.

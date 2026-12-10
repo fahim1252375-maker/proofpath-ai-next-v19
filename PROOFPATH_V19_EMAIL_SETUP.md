@@ -4,6 +4,8 @@
 
 Brevo is now a first-class server-side provider in `server/src/modules/auth/email.ts`. The existing Resend adapter path remains available for compatibility with the current Render configuration, but new free-tier setup should use Brevo.
 
+Resend configuration now also handles a blank `EMAIL_API_KEY` safely: a whitespace-only generic value no longer masks `RESEND_API_KEY`. The authenticated workspace shows a persistent verification banner with CSRF-protected resend and status-check actions; verification tokens remain server-side only.
+
 Required server variables:
 
 ```text
@@ -49,6 +51,7 @@ Registration, verification resend, password recovery, password reset and passwor
 ## Evidence
 
 - Synthetic Brevo request test: PASS.
+- Synthetic Resend alias and blank-key fallback tests: PASS.
 - Plain-text and HTML payload: PASS.
 - Timeout and transient retry behavior: PASS.
 - Live Brevo delivery: NOT RUN — no Brevo key was supplied and no external send was made.
