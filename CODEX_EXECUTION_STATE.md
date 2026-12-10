@@ -368,3 +368,18 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Neon read-only preflight passed for `proofpath-ai-v19-staging` / `v19-staging` / `proofpath_ai_v19` / `proofpath_v19_app`: branch ready, zero user tables, zero migrations, no connection string retrieved.
 - Render read-only workspace/service/Blueprint inspection passed. `render_create_blueprint` returned HTTP 400 because Render cannot access the private repository, branch or `render.yaml`. No Blueprint or service was created; old services were not modified. Render feedback was submitted.
 - Deployment is stopped at the Blueprint access gate. Owner must authorize Render's GitHub App for the private repository, then request a new plan. Reports: `reports/v19/CONNECTED_DEPLOYMENT_PREFLIGHT.md`; machine evidence: `artifacts/v19/connected-preflight.json`.
+
+## V19 research ingestion and real-platform completion (2026-12-10)
+
+- Audited `catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip`: checksum and all 44 manifest file hashes match; 30 universities, 25 programmes and 16 awards are retained as candidates; 60 original Batch 1 IDs and 52 unresolved items remain preserved; four historical duplicate relationships remain pending; the NUS programme conflict remains quarantined.
+- Added `npm run research:preview`, a deterministic offline preview that emits 71 review-required candidate records with source SHA-256 metadata, lineage and 161 quality findings. It explicitly reports `database_written=false`, `import_performed=false` and `publication_performed=false` under `artifacts/v19/research-ingestion-preview-20261210/`.
+- Added `npm run admin:bootstrap:owner` and `server/src/admin-bootstrap.ts`: an owner-controlled, exact-target, email-verified, zero-admin, row-locked, transactional and audited promotion command. It was not executed and is not an HTTP endpoint.
+- Validation PASS: client/server typechecks, production build, preview generation, focused 6-file/19-test suite and `git diff --check`. Full server run had 25 files/100 tests pass; 8 database-backed suites were blocked by the deliberate missing-`DATABASE_URL` guard.
+- No Neon/Render/Docker mutation, migration, catalogue import/publication, provider call, secret exposure or Git push occurred. Reports are under `docs/V19_*` and `docs/PROOFPATH_V19_RESEARCH_COMPLETION_REPORT.md`.
+
+## V19 free email completion (2026-12-10)
+
+- Added first-class Brevo transactional delivery using the official `/v3/smtp/email` request shape (`api-key`, sender object, `textContent`, `htmlContent`) with bounded timeout/retry handling and accessible HTML/plain-text templates.
+- Preserved the existing Resend compatibility path so the current Render configuration does not silently break. Added `BREVO_API_KEY` and `EMAIL_REPLY_TO` to the sanitized environment example; no provider secret was added.
+- Read-only Render inspection confirms the Singapore Free service is live at commit `e85a97f`; no `BREVO_API_KEY` is configured. Read-only Neon inspection confirms PostgreSQL 17.12, migration ledger 35, zero admins and an unverified owner account.
+- PASS: 23 safe test files / 97 tests, Brevo synthetic request coverage, typechecks, production build and diff check. Live email, authenticated staging QA, admin bootstrap, catalogue publication and Render mutation remain blocked or not run.

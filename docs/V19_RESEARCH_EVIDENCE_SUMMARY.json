@@ -1,0 +1,51 @@
+{
+  "schema": "proofpath.v19.research-evidence-summary.v1",
+  "date": "2026-12-10",
+  "repositoryBranch": "codex/v9-completion-20261208",
+  "zipSha256": "1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec",
+  "manifest": {
+    "fileCount": 44,
+    "hashesPass": true,
+    "zipIntegrityPass": true
+  },
+  "candidateCounts": {
+    "universities": 30,
+    "programmes": 25,
+    "scholarships": 16,
+    "total": 71
+  },
+  "preservation": {
+    "originalBatch1ResearchIds": 60,
+    "unresolvedResearchItems": 52,
+    "historicalDuplicateRelationships": 4,
+    "nusProgrammeConflict": "quarantined"
+  },
+  "preview": {
+    "path": "artifacts/v19/research-ingestion-preview-20261210/candidate_ingestion_preview.json",
+    "qualityFindings": 161,
+    "database_written": false,
+    "import_performed": false,
+    "publication_performed": false,
+    "allRecordsReviewRequired": true,
+    "verifiedRecords": 0,
+    "importReadyRecords": 0,
+    "approvedRecords": 0,
+    "publishedRecords": 0
+  },
+  "validation": {
+    "clientTypecheck": "PASS",
+    "serverTypecheck": "PASS",
+    "productionBuild": "PASS",
+    "focusedTests": "PASS (6 files, 19 tests)",
+    "fullSuite": "BLOCKED (8 database-backed suites require DATABASE_URL; 25 files and 100 tests passed)",
+    "gitDiffCheck": "PASS"
+  },
+  "externalMutation": {
+    "neon": "NOT_RUN",
+    "render": "NOT_RUN",
+    "docker": "NOT_RUN",
+    "providers": "NOT_RUN",
+    "gitPush": "NOT_RUN"
+  },
+  "verdict": "SAFE_LOCAL_FOUNDATION_REVIEW_AND_OWNER_AUTHORIZATION_REQUIRED"
+}
