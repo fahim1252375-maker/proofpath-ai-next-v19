@@ -407,3 +407,10 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - A single synthetic Resend smoke message to the authorized owner mailbox was accepted and later reported `delivered` using `onboarding@resend.dev`; no custom domain exists, so production deliverability remains conditional.
 - Read-only Neon state remains migration ledger 35 with zero published or staged catalogue records. All 71 research candidates remain review-required, with 52 unresolved items, 161 quality findings, preserved duplicates and quarantined NUS conflict.
 - No shared database write, migration, catalogue import/publication, secret exposure or Render mutation occurred. Authenticated browser QA and the reviewer-ledger DB suite remain blocked/not run pending safe credentials/session handling.
+
+## V19 staging deployment verification (2026-12-10)
+
+- Published commits `9c87604` and `ca4531f` normally to `codex/v9-completion-20261208`; the remote branch now points to `ca4531f1547772b0fa38d38aadbe40be379014ef`.
+- Triggered only the existing Render Free Singapore service `proofpath-atlas-staging-onma`; deployment `dep-dcdamu3rjlhs73cl7mig` reached `live`.
+- The deployed service started its existing compiled migration command against the verified 35-migration Neon ledger; no migration SQL changed in the release. Public `/api/health` and `/api/health/readiness` returned HTTP 200, the three catalogue endpoints returned empty arrays, and unauthenticated research review returned HTTP 401.
+- The staging deployment is live, but authenticated admin browser QA, human decisions, shared catalogue import/publication, live OpenAI/OCR and production email-domain verification remain pending.

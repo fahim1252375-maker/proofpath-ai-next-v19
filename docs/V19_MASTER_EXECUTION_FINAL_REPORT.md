@@ -34,7 +34,7 @@ staged ingestion records: 0
 
 The public catalogue is therefore intentionally empty. This is a truthful governance state, not a fallback or fabricated dataset.
 
-Read-only Render verification:
+Read-only Render verification and deployment evidence:
 
 ```text
 service: proofpath-atlas-staging-onma
@@ -43,7 +43,9 @@ plan: Free
 branch: codex/v9-completion-20261208
 health check: /api/health
 auto deploy: disabled
-live commit before this handoff: 54704dc069c1a2b879b7f772675fef582c15e67b
+deployed commit: ca4531f1547772b0fa38d38aadbe40be379014ef
+deploy status: live
+health and readiness after deploy: HTTP 200
 ```
 
 ## Validation matrix
@@ -65,7 +67,7 @@ live commit before this handoff: 54704dc069c1a2b879b7f772675fef582c15e67b
 | Authenticated admin browser QA | NOT RUN | Owner browser session not supplied for this local-only commit |
 | Reviewer-ledger DB integration in this run | BLOCKED | Deliberate `DATABASE_URL` guard prevents accidental shared-DB writes |
 | Shared catalogue import/publication | NOT RUN | Requires exact batch, reviewer decisions and separate owner authorization |
-| Render deployment of this commit | NOT RUN | Auto deploy is disabled; normal push/deploy is a separate external mutation |
+| Render deployment of this commit | PASS | Manual deploy `dep-dcdamu3rjlhs73cl7mig` reached `live`; health/readiness returned HTTP 200 |
 | Live OpenAI/OCR providers | NOT RUN | No paid provider call was made |
 
 ## Governance state
@@ -87,12 +89,11 @@ Historical duplicates were not merged. The NUS conflict remains quarantined. His
 
 ## Remaining owner actions
 
-1. Review and approve the intended Git commit and Render deployment of the read-only review surface.
-2. Open the deployed surface in an authenticated owner/admin browser session and complete the route and responsive checks.
-3. Rehearse the chosen import batch against a disposable PostgreSQL database.
-4. Capture named human decisions and an evidence/hash manifest.
-5. Approve any shared Neon staging write separately; keep publication as a separate authorization.
-6. For production email deliverability, add and verify a custom sending domain. The onboarding sender is suitable only for restricted testing.
+1. Open the deployed surface in an authenticated owner/admin browser session and complete the route and responsive checks.
+2. Rehearse the chosen import batch against a disposable PostgreSQL database.
+3. Capture named human decisions and an evidence/hash manifest.
+4. Approve any shared Neon staging write separately; keep publication as a separate authorization.
+5. For production email deliverability, add and verify a custom sending domain. The onboarding sender is suitable only for restricted testing.
 
 ## Security statement
 
