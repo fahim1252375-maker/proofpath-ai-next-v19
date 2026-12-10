@@ -1,0 +1,58 @@
+[
+  {
+    "issue_id": "D62-001",
+    "candidate_id": "ubc-cs",
+    "canonical_entity_id": "programme:ca:ubc:vancouver:computer-science:bsc",
+    "historical_entity_ids": "ubc-cs|programme: computer science bsc vancouver:CA",
+    "identity_decision": "proposed_link_not_merged",
+    "identity_reason": "Normalized official title, country, campus and URL align with the historical key.",
+    "unresolved_conflicts": "Bangladesh selector output and current degree-specific equivalence remain pending.",
+    "reviewer_decision": "pending",
+    "source_ids": "S62-UBC-CS|S62-UBC-BD",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": ""
+  },
+  {
+    "issue_id": "D62-002",
+    "candidate_id": "utoronto-cs",
+    "canonical_entity_id": "programme:ca:utoronto-scarborough:computer-science:bcs",
+    "historical_entity_ids": "utoronto-cs|programme: computer science utsc admission category:CA",
+    "identity_decision": "proposed_link_not_merged",
+    "identity_reason": "UTSC programme title, country and official admissions route align with the historical key.",
+    "unresolved_conflicts": "Bangladesh diploma/course equivalence remains pending.",
+    "reviewer_decision": "pending",
+    "source_ids": "S62-UTORONTO-CS",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": ""
+  },
+  {
+    "issue_id": "D62-003",
+    "candidate_id": "unsw-cs",
+    "canonical_entity_id": "programme:au:unsw-sydney:bachelor-of-science-computer-science",
+    "historical_entity_ids": "unsw-cs|programme: bachelor of science computer science:AU",
+    "identity_decision": "proposed_link_not_merged",
+    "identity_reason": "Official programme URL, title and country align with the historical key.",
+    "unresolved_conflicts": "2026 indicative facts must not be carried into 2027; Bangladesh mapping remains pending.",
+    "reviewer_decision": "pending",
+    "source_ids": "S62-UNSW-CS|S62-UNSW-ADMISSIONS",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": ""
+  },
+  {
+    "issue_id": "D62-004",
+    "candidate_id": "tum-informatics",
+    "canonical_entity_id": "programme:de:tum:informatics:bsc",
+    "historical_entity_ids": "tum-informatics|programme: informatics b sc:DE",
+    "identity_decision": "proposed_link_not_merged",
+    "identity_reason": "TUM CIT programme title and country align with the historical key.",
+    "unresolved_conflicts": "VPD, direct-entry/Studienkolleg, language and aptitude requirements remain applicant-specific.",
+    "reviewer_decision": "pending",
+    "source_ids": "S62-TUM-HZB|S62-TUM-BD|S62-UNIASSIST-BD",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": ""
+  }
+]

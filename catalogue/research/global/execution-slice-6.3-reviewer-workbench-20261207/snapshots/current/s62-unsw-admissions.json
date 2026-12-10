@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UNSW-ADMISSIONS",
+  "candidate_id": "unsw-cs",
+  "canonical_url": "https://www.unsw.edu.au/study/international-students/admissions-info",
+  "final_url": "https://www.unsw.edu.au/study/international-students/admissions-info",
+  "page_title": "International Student Admissions",
+  "publisher": "UNSW Sydney",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2027 Term 1",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official international admissions webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "International applications are accepted subject to term dates.",
+    "Term 1 2027 offer/document dates are published on the admissions page.",
+    "Applications are processed through the international route."
+  ],
+  "permitted_excerpt": "UNSW lists 2027 international offer and documentation dates by term.",
+  "verification_notes": "The schedule is not a Bangladesh-specific programme admission decision."
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UNIASSIST-BD",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/bd/",
+  "final_url": "https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/bd/",
+  "page_title": "Details country: Bangladesh",
+  "publisher": "uni-assist",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official country document guidance webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "Bangladesh applicants are asked for the school-leaving certificate with subjects and grades.",
+    "University diploma and grading-system evidence are requested if applicable.",
+    "One year of university study may be relevant for some bachelor routes, but the chosen university and applicant background decide the route."
+  ],
+  "permitted_excerpt": "Bangladesh documents include the X+II school-leaving certificate with subjects and grades.",
+  "verification_notes": "uni-assist evaluates documents; the university decides admission. No Bangladesh grade conversion is invented here."
+}

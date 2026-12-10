@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UBC-DEADLINES",
+  "candidate_id": "ubc-cs",
+  "canonical_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+  "final_url": "https://you.ubc.ca/applying-ubc/dates-deadlines/",
+  "page_title": "Dates and deadlines",
+  "publisher": "UBC Undergraduate Programs and Admissions",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2027/28",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official deadline webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "The 2027/28 winter-session application deadline is 15 January 2027.",
+    "International Scholars applicants have a 31 January 2027 document/English checkpoint."
+  ],
+  "permitted_excerpt": "UBC lists 15 January 2027 for Winter Session applications and a 31 January 2027 international-scholar checkpoint.",
+  "verification_notes": "The deadline is for the UBC application route, not a Bangladesh eligibility decision."
+}

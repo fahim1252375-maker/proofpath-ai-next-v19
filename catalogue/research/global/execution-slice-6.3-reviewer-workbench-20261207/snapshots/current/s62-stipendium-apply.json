@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-STIPENDIUM-APPLY",
+  "candidate_id": "stipendium-bd",
+  "canonical_url": "https://stipendiumhungaricum.hu/apply/",
+  "final_url": "https://stipendiumhungaricum.hu/apply/",
+  "page_title": "Apply for Scholarship",
+  "publisher": "Tempus Public Foundation",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": "2026-02-11",
+  "academic_year_or_scholarship_cycle": "current application process",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official application process webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Applicants submit through the Tempus online system and to the responsible Sending Partner.",
+    "Only nominated applicants proceed.",
+    "Partner deadlines and requirements can differ."
+  ],
+  "permitted_excerpt": "Applicants must use the online system and the responsible Sending Partner; only nominated applicants proceed.",
+  "verification_notes": "Bangladesh-specific current nomination instructions require direct partner confirmation."
+}

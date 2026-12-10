@@ -1,0 +1,13 @@
+candidate_id,entity_id,record_type,claim_id,decision,reviewer_id,decision_timestamp,rationale,history_reference
+ubc,university:ca:ubc,university,,,,,,
+ubc-cs,programme:ca:ubc:vancouver:computer-science:bsc,programme,,,,,,
+utoronto,university:ca:utoronto,university,,,,,,
+utoronto-cs,programme:ca:utoronto-scarborough:computer-science:bcs,programme,,,,,,
+unsw-sydney,university:au:unsw-sydney,university,,,,,,
+unsw-cs,programme:au:unsw-sydney:bachelor-of-science-computer-science,programme,,,,,,
+tum,university:de:tum,university,,,,,,
+tum-informatics,programme:de:tum:informatics:bsc,programme,,,,,,
+mext-2027-bd,scholarship:jp:mext-2027-bd,scholarship,,,,,,
+gks-2027-u,scholarship:kr:gks-2027-u,scholarship,,,,,,
+turkiye-bachelors,scholarship:tr:turkiye-bachelors,scholarship,,,,,,
+stipendium-bd,scholarship:hu:stipendium-bd,scholarship,,,,,,

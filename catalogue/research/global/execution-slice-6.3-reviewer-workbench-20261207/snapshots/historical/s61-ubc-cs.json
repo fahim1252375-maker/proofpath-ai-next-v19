@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UBC-CS",
+  "candidate_id": "ubc-cs",
+  "canonical_url": "https://you.ubc.ca/programs/computer-science-vancouver-bsc/",
+  "final_url": "https://you.ubc.ca/programs/computer-science-vancouver-bsc/",
+  "page_title": "Computer Science at UBC's Vancouver campus",
+  "publisher": "UBC Undergraduate Programs and Admissions",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official programme webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "Programme title is Computer Science (BSc).",
+    "Campus is Vancouver.",
+    "The page describes computing topics and links to full programme details."
+  ],
+  "permitted_excerpt": "Computer Science (BSc) is presented for the Vancouver campus.",
+  "verification_notes": "Current fee, deadline, country-selector output and degree-specific Bangladesh evidence were not retained."
+}

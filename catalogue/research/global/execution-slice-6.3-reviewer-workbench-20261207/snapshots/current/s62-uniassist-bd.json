@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UNIASSIST-BD",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/bd/",
+  "final_url": "https://www.uni-assist.de/en/tools/info-country-by-country/details-country/country/bd/",
+  "page_title": "Details country: Bangladesh",
+  "publisher": "uni-assist",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "current guidance",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official credential-assessment webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Bangladesh applicants submit X+II school-leaving certificate with subjects and grades.",
+    "University and grading-system documents may be required.",
+    "The university, not uni-assist, makes the admission decision."
+  ],
+  "permitted_excerpt": "Bangladesh applicants submit the X+II school-leaving certificate with subjects and grades.",
+  "verification_notes": "No automatic grade conversion or direct-entry outcome is asserted."
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TURKIYE-CALENDAR",
+  "candidate_id": "turkiye-bachelors",
+  "canonical_url": "https://www.turkiyeburslari.gov.tr/calendar",
+  "final_url": "https://www.turkiyeburslari.gov.tr/calendar",
+  "page_title": "Application Calendar",
+  "publisher": "Türkiye Scholarships",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "generic recurring calendar; year not established",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official scholarship calendar webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The general calendar shown is January 10–February 20 with results in early August.",
+    "The page does not identify the displayed window as a 2027 cycle in the retained evidence."
+  ],
+  "permitted_excerpt": "The general calendar shows January 10–February 20; the year is not established in the retained excerpt.",
+  "verification_notes": "Treat as recurring/indicative only; never display as a 2027 deadline without a cycle notice."
+}

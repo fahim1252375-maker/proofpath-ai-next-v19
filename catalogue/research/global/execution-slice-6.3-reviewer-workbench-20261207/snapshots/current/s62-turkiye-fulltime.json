@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-TURKIYE-FULLTIME",
+  "candidate_id": "turkiye-bachelors",
+  "canonical_url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+  "final_url": "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+  "page_title": "Full-Time Scholarships",
+  "publisher": "Türkiye Scholarships",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "current full-time programme",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official scholarship coverage webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Full-time bachelor scholarships include placement, stipend, tuition, Turkish language course, accommodation, health insurance and a once-off flight ticket.",
+    "The page shows an undergraduate monthly stipend value, which is cycle-sensitive."
+  ],
+  "permitted_excerpt": "Full-time scholarships list placement, tuition, accommodation, health insurance, language course and flight support.",
+  "verification_notes": "Current 2027 cycle dates and Bangladesh route are not established; stipend amount must be rechecked at cycle publication."
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UNSW-UNIVERSITY",
+  "candidate_id": "unsw-sydney",
+  "canonical_url": "https://www.unsw.edu.au/",
+  "final_url": "https://www.unsw.edu.au/",
+  "page_title": "UNSW Sydney",
+  "publisher": "UNSW Sydney",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official university identity webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The page identifies UNSW Sydney and links to international study and undergraduate admission routes."
+  ],
+  "permitted_excerpt": "UNSW Sydney is identified with undergraduate and international study routes.",
+  "verification_notes": "Identity evidence only."
+}

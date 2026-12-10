@@ -1,0 +1,40 @@
+{
+  "schema": "proofpath.slice63.reviewer-workbench-inventory.v1",
+  "generated_at_utc": "2026-12-07T05:50:05.398Z",
+  "route": "/app/admin/catalogue-review",
+  "data_source": "Slice 6.2 offline research and governance artifacts",
+  "persistence_enabled": false,
+  "counts": {
+    "candidates": 12,
+    "canonical_identities": 8,
+    "pending_reviews": 12,
+    "approved_claims": 0,
+    "rejected_claims": 0,
+    "more_evidence_requests": 0,
+    "import_ready": 0,
+    "published": 0,
+    "evidence_claims": 35,
+    "source_artifacts": 35,
+    "duplicate_reviews": 4,
+    "database_written": false
+  },
+  "scope": {
+    "candidate_entities": [
+      "ubc",
+      "ubc-cs",
+      "utoronto",
+      "utoronto-cs",
+      "unsw-sydney",
+      "unsw-cs",
+      "tum",
+      "tum-informatics",
+      "mext-2027-bd",
+      "gks-2027-u",
+      "turkiye-bachelors",
+      "stipendium-bd"
+    ],
+    "official_source_artifacts": 35,
+    "field_claims": 35,
+    "historical_source_artifacts_preserved": 17
+  }
+}

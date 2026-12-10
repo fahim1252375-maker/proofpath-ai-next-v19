@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TURKIYE-PRIMARY",
+  "candidate_id": "turkiye-bachelors",
+  "canonical_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
+  "final_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
+  "page_title": "Criteria & Scholarship Programs",
+  "publisher": "Presidency for Turks Abroad and Related Communities",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current criteria page; cycle year not established",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official scholarship criteria webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "Türkiye Scholarships includes long-term bachelor programmes.",
+    "The captured criteria state a 70% minimum academic achievement for associate and bachelor candidates.",
+    "The captured criteria state an under-21 age criterion for associate and bachelor programmes."
+  ],
+  "permitted_excerpt": "Long-term bachelor scholarships are listed; the captured criteria state 70% minimum and under-21.",
+  "verification_notes": "The criteria page does not provide a Bangladesh-specific decision or current 2027 opening/closing dates."
+}

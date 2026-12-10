@@ -1,0 +1,21 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TUM-INFORMATICS",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.cit.tum.de/en/cit/studium/studiengaenge/bachelor-informatik/",
+  "final_url": "https://www.cit.tum.de/en/cit/studium/studiengaenge/bachelor-informatik/",
+  "page_title": "Bachelor Informatik",
+  "publisher": "TUM School of Computation, Information and Technology",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official programme webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The page identifies the Bachelor Informatik programme within TUM CIT.",
+    "The page links to programme-specific study plan and aptitude-assessment information."
+  ],
+  "permitted_excerpt": "Bachelor Informatik is listed under TUM School of Computation, Information and Technology.",
+  "verification_notes": "Language, fees, deadlines and Bangladesh-specific entry outcome require separate current programme/application evidence."
+}

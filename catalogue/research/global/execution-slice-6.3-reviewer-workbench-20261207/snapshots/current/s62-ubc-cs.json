@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UBC-CS",
+  "candidate_id": "ubc-cs",
+  "canonical_url": "https://you.ubc.ca/programs/computer-science-vancouver-bsc/",
+  "final_url": "https://you.ubc.ca/programs/computer-science-vancouver-bsc/",
+  "page_title": "Computer Science at UBC's Vancouver campus",
+  "publisher": "UBC Undergraduate Programs and Admissions",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2027/28 target",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official programme webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Computer Science (BSc) is a Vancouver programme.",
+    "The official page lists a four-year Bachelor of Science.",
+    "English competency and Science/Mathematics requirements apply."
+  ],
+  "permitted_excerpt": "Computer Science (BSc), Vancouver, four years; English and Science/Mathematics requirements are shown.",
+  "verification_notes": "Bangladesh selector output and individual equivalence remain unverified."
+}

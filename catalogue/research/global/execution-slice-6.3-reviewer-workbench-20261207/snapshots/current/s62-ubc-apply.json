@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UBC-APPLY",
+  "candidate_id": "ubc-cs",
+  "canonical_url": "https://you.ubc.ca/apply/",
+  "final_url": "https://you.ubc.ca/apply/",
+  "page_title": "Apply now",
+  "publisher": "UBC Undergraduate Programs and Admissions",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2027/28",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official application webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "2027/28 applications are open.",
+    "The international application route uses EducationPlannerBC.",
+    "The international application fee shown is CAD 173.25."
+  ],
+  "permitted_excerpt": "Applications for 2027/28 are open; international applicants apply through EducationPlannerBC.",
+  "verification_notes": "The fee is an application fee, not tuition; applicant-specific deadlines and fee schedules require review."
+}

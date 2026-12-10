@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-TUM-HZB",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.tum.de/en/studies/application/application-info-portal/higher-education-entrance-qualification/international-higher-education-entrance-qualification",
+  "final_url": "https://www.tum.de/en/studies/application/application-info-portal/higher-education-entrance-qualification/international-higher-education-entrance-qualification",
+  "page_title": "International Higher Education Entrance Qualification",
+  "publisher": "Technical University of Munich",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "current guidance",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official admissions guidance webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Foreign school-leaving qualifications are assessed for equivalence.",
+    "Non-equivalent qualifications may require Studienkolleg and an assessment examination.",
+    "International applicants generally require a VPD from uni-assist."
+  ],
+  "permitted_excerpt": "TUM requires foreign-qualification assessment/VPD; non-equivalent qualifications may require Studienkolleg.",
+  "verification_notes": "This is process guidance, not a personal admission decision."
+}

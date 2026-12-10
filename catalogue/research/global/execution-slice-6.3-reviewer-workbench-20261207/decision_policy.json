@@ -1,0 +1,43 @@
+{
+  "schema": "proofpath.slice63.reviewer-decision-policy.v1",
+  "persistence_enabled": false,
+  "persistence_reason": "Slice 6.3 is an offline read-only workbench. Decisions are captured in a downloadable template only; no shared database write is authorized.",
+  "decision_values": [
+    "approve",
+    "reject",
+    "request_more_evidence",
+    "confirm_duplicate",
+    "reject_duplicate"
+  ],
+  "required_for_recorded_decision": [
+    "reviewer_id",
+    "decision_timestamp",
+    "rationale",
+    "claim_or_identity_reference"
+  ],
+  "rules": {
+    "url_only_never_verifies": true,
+    "material_claim_evidence_required": true,
+    "duplicate_resolution_human_only": true,
+    "unsupported_bangladesh_eligibility_stays_pending": true,
+    "import_ready_requires_all_gates": [
+      "all_material_claims_supported",
+      "valid_sha256_hashes",
+      "no_unresolved_conflicts",
+      "bangladesh_assessment_supported_or_not_applicable",
+      "explicit_reviewer_approval",
+      "current_cycle_open_or_explicitly_historical"
+    ],
+    "publication_requires_separate_authorized_decision": true,
+    "closed_cycle_cannot_be_future": true
+  },
+  "lifecycle": [
+    "CANDIDATE",
+    "EVIDENCE_CAPTURED",
+    "VERIFIED",
+    "IMPORT_READY",
+    "HUMAN_REVIEW",
+    "APPROVED",
+    "PUBLISHED"
+  ]
+}

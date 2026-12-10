@@ -24,7 +24,17 @@ router.get('/workbench', asyncRoute(async (_req, res) => {
     readJson('eligibility_review_matrix.json'), readJson('scholarship_review_matrix.json'), readJson('duplicate_review_matrix.json'),
     readJson('reviewer_decision_template.json'), readJson('decision_policy.json'), readJson('validation_results.json')
   ]);
-  res.json({ inventory, queue, evidence, eligibility, scholarships, duplicates, decisions, policy, validation, persistence: { enabled: decisionLedgerEnabled(), reason: decisionLedgerEnabled() ? 'Persistent reviewer decisions are enabled only in an authorized environment.' : 'Offline read-only workbench; no reviewer decision is persisted while REVIEW_DECISION_LEDGER_ENABLED is disabled.' } });
+  res.json({
+    dataset: {
+      id: 'execution-slice-6.3-reviewer-workbench-20261207',
+      label: 'Historical Slice 6.3 reviewer workbench',
+      candidateCount: Number((inventory as { counts?: { candidates?: number } }).counts?.candidates ?? 12),
+      v19Separate: true,
+      note: 'This is the older 12-candidate pilot packet. It is not the V19 71-candidate inventory.'
+    },
+    inventory, queue, evidence, eligibility, scholarships, duplicates, decisions, policy, validation,
+    persistence: { enabled: decisionLedgerEnabled(), reason: decisionLedgerEnabled() ? 'Persistent reviewer decisions are enabled only in an authorized environment.' : 'Offline read-only workbench; no reviewer decision is persisted while REVIEW_DECISION_LEDGER_ENABLED is disabled.' }
+  });
 }));
 
 router.get('/decisions/:referenceType/:referenceId', asyncRoute(async (req, res) => {

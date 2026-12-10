@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-STIPENDIUM-BD",
+  "candidate_id": "stipendium-bd",
+  "canonical_url": "https://stipendiumhungaricum.hu/partners/www.ugc.gov.in/?partner=bangladesh",
+  "final_url": "https://stipendiumhungaricum.hu/partners/www.ugc.gov.in/?partner=bangladesh",
+  "page_title": "Sending Partners and Available Study Programmes — Bangladesh",
+  "publisher": "Tempus Public Foundation",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "current partner scope",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official scholarship partner webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Bangladesh is represented by the Secondary and Higher Education Division.",
+    "The page lists full-degree bachelor studies in any field of interest.",
+    "Eligible fields and scholarship types are controlled by the cooperation agreement."
+  ],
+  "permitted_excerpt": "Bangladesh is a sending partner; full-degree bachelor studies are listed in any field of interest.",
+  "verification_notes": "A current future cycle and the Bangladesh authority’s local deadline still require confirmation."
+}

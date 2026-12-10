@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UTORONTO-CS",
+  "candidate_id": "utoronto-cs",
+  "canonical_url": "https://utsc.utoronto.ca/admissions/programs/computer-science",
+  "final_url": "https://utsc.utoronto.ca/admissions/programs/computer-science",
+  "page_title": "Computer Science",
+  "publisher": "University of Toronto Scarborough Admissions and Student Recruitment",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official programme admissions webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "Degree offered is Bachelor of Computer Science.",
+    "Programme start is Fall 2027 and length is four years.",
+    "International applicants need country-specific diploma evidence and may need English proof.",
+    "The page lists English, Advanced Functions and Calculus and Vectors; the international deadline is January 15, 2027 with a February 1 document deadline."
+  ],
+  "permitted_excerpt": "Bachelor of Computer Science; Fall 2027; four years; international diploma and English evidence are required as applicable.",
+  "verification_notes": "Bangladesh-specific diploma mapping and course-equivalence evidence were not captured; approximate grades are not guaranteed thresholds."
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-UBC-BD",
+  "candidate_id": "ubc-cs",
+  "canonical_url": "https://you.ubc.ca/applying-ubc/requirements/international-high-schools/",
+  "final_url": "https://you.ubc.ca/applying-ubc/requirements/international-high-schools/",
+  "page_title": "International high school students",
+  "publisher": "UBC Undergraduate Programs and Admissions",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "current guidance",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official country-requirements webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "Requirements vary by country, campus and degree.",
+    "English language competency is a separate requirement.",
+    "The country selector supplies grading and degree-specific requirements."
+  ],
+  "permitted_excerpt": "UBC directs applicants to select country, campus and degree for requirements and grading information.",
+  "verification_notes": "The interactive Bangladesh output was not retained; no HSC equivalence is inferred."
+}

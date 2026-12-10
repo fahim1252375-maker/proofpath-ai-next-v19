@@ -469,24 +469,24 @@ export function CatalogueReviewPage() {
   if (loading)
     return (
       <div className="reviewer-workbench page-stack">
-        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE</Eyebrow><h1>Evidence review</h1></div></div>
+        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE · HISTORICAL SLICE 6.3</Eyebrow><h1>Evidence review</h1><p className="reviewer-dataset-note">Older 12-candidate pilot workbench. This packet is separate from the V19 71-candidate research review.</p></div></div>
         <StatePanel
           title="Loading evidence queue"
-          text="Reading the offline Slice 6.3 review packet…"
+          text="Reading the historical Slice 6.3 review packet…"
         />
       </div>
     );
   if (error)
     return (
       <div className="reviewer-workbench page-stack">
-        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE</Eyebrow><h1>Evidence review</h1></div></div>
+        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE · HISTORICAL SLICE 6.3</Eyebrow><h1>Evidence review</h1><p className="reviewer-dataset-note">Older 12-candidate pilot workbench. This packet is separate from the V19 71-candidate research review.</p></div></div>
         <StatePanel title="Reviewer workbench unavailable" text={error} />
       </div>
     );
   if (!data)
     return (
       <div className="reviewer-workbench page-stack">
-        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE</Eyebrow><h1>Evidence review</h1></div></div>
+        <div className="page-heading"><div><Eyebrow>HUMAN REVIEWER WORKSPACE · HISTORICAL SLICE 6.3</Eyebrow><h1>Evidence review</h1><p className="reviewer-dataset-note">Older 12-candidate pilot workbench. This packet is separate from the V19 71-candidate research review.</p></div></div>
         <StatePanel
           title="No review packet"
           text="No offline evidence packet was found."
@@ -502,7 +502,7 @@ export function CatalogueReviewPage() {
     <div className="reviewer-workbench page-stack">
       <div className="reviewer-heading">
         <div>
-          <Eyebrow>HUMAN REVIEWER WORKSPACE</Eyebrow>
+          <Eyebrow>HUMAN REVIEWER WORKSPACE · HISTORICAL SLICE 6.3</Eyebrow>
           <h1>Evidence before catalogue promotion</h1>
           <p>
             Review actual claims, source artifacts, Bangladesh assessments and

@@ -1,0 +1,128 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parseCsv } from '../data-lifecycle/pipeline.js';
+import { loadVerifiedSnapshotHashes } from '../catalogue-review/source-integrity.js';
+
+export const researchPreviewRoot = path.resolve(process.cwd(), 'research-preview');
+export const researchHandoffRoot = path.resolve(process.cwd(), 'research-handoff');
+export const historicalWorkbenchRoot = path.resolve(process.cwd(), 'catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207');
+
+const json = async <T>(file: string) => JSON.parse(await readFile(file, 'utf8')) as T;
+const csv = async (file: string) => parseCsv(await readFile(file, 'utf8'));
+const text = (value: unknown) => String(value ?? '').trim();
+const list = (value: unknown) => Array.isArray(value) ? value.map(text).filter(Boolean) : text(value).split(/[;|]/).map((item) => item.trim()).filter(Boolean);
+
+type PreviewRecord = {
+  stableKey: string;
+  recordType: 'university' | 'programme' | 'scholarship';
+  raw: Record<string, unknown>;
+  normalized: Record<string, unknown>;
+  reviewState: string;
+  originalResearchIds: string[];
+  canonicalId: string;
+};
+type Preview = {
+  schema: string;
+  generatedAt: string;
+  sourceZip: string;
+  manifestVerification: { fileCount: number; hashesPass: boolean; failures: unknown[]; zipSha256: string; suppliedZipSha256: string };
+  database_written: false;
+  import_performed: false;
+  publication_performed: false;
+  reviewOnly: true;
+  recordCounts: { universities: number; programmes: number; scholarships: number; total: number };
+  records: PreviewRecord[];
+  qualityFindings: Array<Record<string, unknown>>;
+  lineage: Array<Record<string, unknown>>;
+  sourceArtifacts: Array<Record<string, unknown>>;
+  nusProgrammeConflict: Record<string, unknown>;
+};
+type SourceRow = Record<string, string> & { source_id: string };
+type EvidenceRow = Record<string, string>;
+
+async function verifySha256Sums() {
+  const raw = await readFile(path.join(historicalWorkbenchRoot, 'SHA256SUMS.txt'), 'utf8');
+  const failures: string[] = [];
+  let listed = 0;
+  for (const line of raw.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
+    const match = line.match(/^([a-f0-9]{64})\s{2}(.+)$/);
+    if (!match) { failures.push(`invalid checksum line: ${line.slice(0, 120)}`); continue; }
+    listed += 1;
+    const target = path.resolve(historicalWorkbenchRoot, match[2]);
+    if (target !== historicalWorkbenchRoot && !target.startsWith(`${historicalWorkbenchRoot}${path.sep}`)) { failures.push(`checksum path escapes packet: ${match[2]}`); continue; }
+    try {
+      const actual = createHash('sha256').update(await readFile(target)).digest('hex');
+      if (actual !== match[1]) failures.push(match[2]);
+    } catch { failures.push(match[2]); }
+  }
+  return { listed, verified: listed - failures.length, failures, allPass: listed > 0 && failures.length === 0 };
+}
+
+export async function loadResearchReviewPacket() {
+  const preview = await json<Preview>(path.join(researchPreviewRoot, 'candidate_ingestion_preview.json'));
+  const [sources, fieldEvidence, unresolved, duplicates, nusConflicts, snapshotManifest, sha256sums, verifiedSnapshots] = await Promise.all([
+    csv(path.join(researchHandoffRoot, 'CUMULATIVE_SOURCES.csv')) as Promise<SourceRow[]>,
+    csv(path.join(researchHandoffRoot, 'CUMULATIVE_FIELD_EVIDENCE.csv')) as Promise<EvidenceRow[]>,
+    csv(path.join(researchHandoffRoot, 'BATCH1_UNRESOLVED_QUEUE.csv')),
+    csv(path.join(researchHandoffRoot, 'BATCH1_DUPLICATE_RESOLUTION.csv')),
+    csv(path.join(researchHandoffRoot, 'NUS_CONFLICT_RECONCILIATION.csv')),
+    json<{ files?: Array<Record<string, unknown>> }>(path.join(historicalWorkbenchRoot, 'snapshot_hash_manifest.json')),
+    verifySha256Sums(),
+    loadVerifiedSnapshotHashes(historicalWorkbenchRoot),
+  ]);
+  const sourceById = new Map(sources.map((row) => [row.source_id, row]));
+  const candidates = preview.records.map((record) => {
+    const normalized = record.normalized;
+    const originalIds = new Set(record.originalResearchIds);
+    const directSourceIds = new Set(list(normalized.sourceIds));
+    const evidence = fieldEvidence.filter((row) => row.entity_id === record.canonicalId || row.entity_id === text(normalized.canonical_id) || originalIds.has(row.entity_id) || directSourceIds.has(row.source_id));
+    const sourceIds = [...new Set([...directSourceIds, ...evidence.map((row) => row.source_id).filter(Boolean)])];
+    const sourceRows = sourceIds.map((id) => sourceById.get(id)).filter((row): row is SourceRow => Boolean(row));
+    const historicalSourcesNotReopened = sourceRows.some((row) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`));
+    const unresolvedItems = unresolved.filter((row) => originalIds.has(row.original_research_id));
+    const duplicateConflicts = duplicates.filter((row) => originalIds.has(row.original_research_id));
+    const nus = nusConflicts.filter((row) => row.record_id === record.canonicalId || row.record_id === text(normalized.canonical_id) || originalIds.has(row.record_id));
+    return {
+      stableKey: record.stableKey,
+      recordType: record.recordType,
+      canonicalId: record.canonicalId,
+      displayName: text(normalized.display_name || normalized.official_title || normalized.title || normalized.canonical_award_name || normalized.canonical_id),
+      countryCode: text(normalized.country_code),
+      parentId: text(normalized.parent_id),
+      originalResearchIds: record.originalResearchIds,
+      reviewState: 'review_required',
+      verificationStatus: 'not_verified',
+      importReady: false,
+      publicStatus: 'unpublished',
+      historicalSourcesNotReopened,
+      sourceIds,
+      sources: sourceRows,
+      fieldEvidence: evidence,
+      lineage: preview.lineage.filter((row) => row.stableKey === record.stableKey),
+      qualityFindings: preview.qualityFindings.filter((row) => row.stableKey === record.stableKey),
+      unresolvedItems,
+      duplicateConflicts,
+      nusConflict: nus[0] ?? null,
+    };
+  });
+  const historicalSources = sources.filter((row) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`)).length;
+  return {
+    scope: 'v19-research-review',
+    title: 'ProofPath V19 research review',
+    datasetLabel: 'V19 offline candidate ingestion preview',
+    readOnly: true,
+    database_written: false as const,
+    import_performed: false as const,
+    publication_performed: false as const,
+    persistence: { enabled: false, reason: 'This surface is read-only; reviewer decisions and catalogue imports are not written.' },
+    policy: { allCandidatesReviewRequired: true, automaticVerification: false, automaticImport: false, automaticApproval: false, automaticPublication: false, duplicateMerge: false, nusConflictResolution: false },
+    counts: { ...preview.recordCounts, reviewRequired: candidates.length, verified: 0, importReady: 0, approved: 0, published: 0, qualityFindings: preview.qualityFindings.length, lineageRows: preview.lineage.length, sourceRows: sources.length, fieldEvidenceRows: fieldEvidence.length, unresolvedItems: unresolved.length, historicalDuplicateRelationships: duplicates.filter((row) => row.mapping_status === 'unresolved_historical_reconciliation' || row.duplicate_resolution === 'unresolved_historical_reconciliation').length, nusConflicts: nusConflicts.length, historicalSourcesNotReopened: historicalSources },
+    provenance: { generatedAt: preview.generatedAt, sourceZip: preview.sourceZip, manifestVerification: preview.manifestVerification, sourceArtifacts: preview.sourceArtifacts, previewFiles: ['research-preview/candidate_ingestion_preview.json', 'research-preview/candidate_ingestion_preview.csv'], handoffFiles: ['research-handoff/CUMULATIVE_SOURCES.csv', 'research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv', 'research-handoff/BATCH1_UNRESOLVED_QUEUE.csv', 'research-handoff/BATCH1_DUPLICATE_RESOLUTION.csv', 'research-handoff/NUS_CONFLICT_RECONCILIATION.csv'] },
+    historicalSlice63: { label: 'Historical Slice 6.3 reviewer workbench', candidateCount: 12, packagePath: 'catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207', sha256sums, snapshotManifestFiles: snapshotManifest.files?.length ?? 0, verifiedSnapshotHashes: verifiedSnapshots.size, integrityPass: sha256sums.allPass && verifiedSnapshots.size === (snapshotManifest.files?.length ?? 0), persistenceEnabled: false },
+    unresolved,
+    duplicateConflicts: duplicates,
+    nusConflicts,
+    candidates,
+  };
+}

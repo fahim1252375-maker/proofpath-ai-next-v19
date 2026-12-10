@@ -1,0 +1,20 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UTORONTO-UNIVERSITY",
+  "candidate_id": "utoronto",
+  "canonical_url": "https://www.utoronto.ca/",
+  "final_url": "https://www.utoronto.ca/",
+  "page_title": "Welcome to University of Toronto",
+  "publisher": "University of Toronto",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official university identity webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The page identifies the University of Toronto and links to Scarborough campus and undergraduate admissions."
+  ],
+  "permitted_excerpt": "Welcome to University of Toronto; Scarborough is listed as a campus.",
+  "verification_notes": "Identity evidence only; no Bangladesh equivalency claim retained."
+}

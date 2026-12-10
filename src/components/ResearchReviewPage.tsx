@@ -1,0 +1,93 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Download, ExternalLink, FileCheck2, History, LockKeyhole, Search, ShieldAlert } from 'lucide-react';
+import { api } from '../lib/api';
+import { Button, Card, Eyebrow, StatePanel } from './ui';
+
+type Source = Record<string, string> & { source_id: string };
+type Candidate = {
+  stableKey: string;
+  recordType: 'university' | 'programme' | 'scholarship';
+  canonicalId: string;
+  displayName: string;
+  countryCode: string;
+  parentId: string;
+  originalResearchIds: string[];
+  reviewState: string;
+  verificationStatus: string;
+  importReady: boolean;
+  publicStatus: string;
+  historicalSourcesNotReopened: boolean;
+  sourceIds: string[];
+  sources: Source[];
+  fieldEvidence: Array<Record<string, string>>;
+  lineage: Array<Record<string, string>>;
+  qualityFindings: Array<Record<string, string>>;
+  unresolvedItems: Array<Record<string, string>>;
+  duplicateConflicts: Array<Record<string, string>>;
+  nusConflict: Record<string, string> | null;
+};
+type Packet = {
+  title: string;
+  datasetLabel: string;
+  readOnly: boolean;
+  database_written: false;
+  import_performed: false;
+  publication_performed: false;
+  persistence: { enabled: boolean; reason: string };
+  policy: Record<string, boolean>;
+  counts: Record<string, number>;
+  provenance: { generatedAt: string; sourceZip: string; manifestVerification: { hashesPass: boolean; fileCount: number }; previewFiles: string[]; handoffFiles: string[] };
+  historicalSlice63: { label: string; candidateCount: number; sha256sums: { allPass: boolean; listed: number; verified: number; failures: string[] }; snapshotManifestFiles: number; verifiedSnapshotHashes: number; integrityPass: boolean };
+  unresolved: Array<Record<string, string>>;
+  duplicateConflicts: Array<Record<string, string>>;
+  nusConflicts: Array<Record<string, string>>;
+  candidates: Candidate[];
+};
+
+const csvEscape = (value: unknown) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+function downloadCsv(candidates: Candidate[]) {
+  const columns = ['stable_key', 'record_type', 'canonical_id', 'display_name', 'country_code', 'original_research_ids', 'review_state', 'verification_status', 'import_ready', 'public_status', 'historical_sources_not_reopened', 'source_ids', 'quality_findings', 'unresolved_items', 'duplicate_conflicts', 'nus_quarantined'];
+  const rows = candidates.map((candidate) => [candidate.stableKey, candidate.recordType, candidate.canonicalId, candidate.displayName, candidate.countryCode, candidate.originalResearchIds.join('|'), candidate.reviewState, candidate.verificationStatus, String(candidate.importReady), candidate.publicStatus, String(candidate.historicalSourcesNotReopened), candidate.sourceIds.join('|'), String(candidate.qualityFindings.length), String(candidate.unresolvedItems.length), String(candidate.duplicateConflicts.length), String(Boolean(candidate.nusConflict))]);
+  const body = [columns.join(','), ...rows.map((row) => row.map(csvEscape).join(','))].join('\n');
+  const url = URL.createObjectURL(new Blob([`${body}\n`], { type: 'text/csv;charset=utf-8' }));
+  const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'proofpath-v19-research-review.csv'; anchor.click(); URL.revokeObjectURL(url);
+}
+function downloadJson(packet: Packet) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(packet, null, 2)], { type: 'application/json;charset=utf-8' }));
+  const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'proofpath-v19-research-review-packet.json'; anchor.click(); URL.revokeObjectURL(url);
+}
+const label = (value: string) => value.replaceAll('_', ' ');
+
+function CandidateDetail({ candidate }: { candidate: Candidate }) {
+  return <div className="research-review-detail">
+    <div className="research-review-detail-heading"><div><Eyebrow>{candidate.recordType} · {candidate.countryCode || 'country unknown'}</Eyebrow><h2>{candidate.displayName || candidate.canonicalId}</h2><small>{candidate.canonicalId}</small></div><span className="research-review-status">REVIEW REQUIRED</span></div>
+    <div className="research-review-tags"><span>Verification: {label(candidate.verificationStatus)}</span><span>Import-ready: no</span><span>Public: unpublished</span>{candidate.historicalSourcesNotReopened && <span><History size={12}/> Historical sources not reopened</span>}{candidate.nusConflict && <span className="research-review-danger">NUS conflict quarantined</span>}</div>
+    <section><Eyebrow>IDENTITY PRESERVATION</Eyebrow><p>Canonical identity: <b>{candidate.canonicalId}</b></p><p>Original research IDs: <b>{candidate.originalResearchIds.length ? candidate.originalResearchIds.join(', ') : 'none matched in the preserved Batch 1 mapping'}</b></p></section>
+    <section><Eyebrow>SOURCE EVIDENCE · {candidate.sources.length}</Eyebrow>{candidate.sources.length ? candidate.sources.map((source) => <article className="research-review-source" key={source.source_id}><div><b>{source.publisher || 'Publisher not stated'}</b><small>{source.page_title || source.source_id} · {source.source_id}</small><small>{source.reconciliation_access_status || source.last_v3_access_status || 'access status not stated'}</small></div><a href={source.canonical_url} target="_blank" rel="noreferrer">Open source <ExternalLink size={12}/></a></article>) : <p className="research-review-muted">No source row was directly associated with this candidate in the retained handoff; missing evidence stays visible as unknown.</p>}</section>
+    <section><Eyebrow>FIELD EVIDENCE · {candidate.fieldEvidence.length}</Eyebrow>{candidate.fieldEvidence.length ? <div className="research-review-evidence-list">{candidate.fieldEvidence.slice(0, 18).map((row, index) => <article key={`${row.source_id}-${row.field_key}-${index}`}><b>{row.field_key || 'field'}</b><span>{row.supporting_claim || row.limitations || 'Claim text not provided.'}</span><small>{row.source_id} · {row.source_status || 'status unknown'}</small></article>)}</div> : <p className="research-review-muted">No field-level evidence row is associated with this candidate.</p>}</section>
+    <section><Eyebrow>QUALITY AND GOVERNANCE</Eyebrow><div className="research-review-findings">{candidate.qualityFindings.slice(0, 10).map((finding, index) => <span key={`${finding.code}-${index}`}>{finding.code}: {finding.message}</span>)}{candidate.unresolvedItems.map((item, index) => <span key={`u-${item.original_research_id}-${index}`}>Unresolved {item.original_research_id}: {item.unresolved_item}</span>)}{candidate.duplicateConflicts.map((item, index) => <span key={`d-${item.original_research_id}-${index}`}>Duplicate relationship {item.original_research_id}: {item.duplicate_resolution}</span>)}{candidate.nusConflict && <span>NUS quarantine: {candidate.nusConflict.reason || 'manifest and disk evidence conflict; no automatic resolution'}</span>}</div></section>
+    <section><Eyebrow>LINEAGE · {candidate.lineage.length} rows</Eyebrow><p className="research-review-muted">Lineage is retained for audit; this interface does not create a verification, import, approval or publication decision.</p></section>
+  </div>;
+}
+
+export function ResearchReviewPage() {
+  const [packet, setPacket] = useState<Packet | null>(null);
+  const [query, setQuery] = useState('');
+  const [type, setType] = useState('all');
+  const [status, setStatus] = useState('all');
+  const [selectedKey, setSelectedKey] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => { let active = true; void api<Packet>('/admin/research-review/packet').then((value) => { if (active) { setPacket(value); setSelectedKey(value.candidates[0]?.stableKey ?? ''); } }).catch((cause) => active && setError(cause instanceof Error ? cause.message : 'Could not load the V19 research review packet.')).finally(() => active && setLoading(false)); return () => { active = false; }; }, []);
+  const filtered = useMemo(() => (packet?.candidates ?? []).filter((candidate) => { const haystack = `${candidate.displayName} ${candidate.canonicalId} ${candidate.countryCode} ${candidate.originalResearchIds.join(' ')}`.toLowerCase(); return (!query || haystack.includes(query.toLowerCase())) && (type === 'all' || candidate.recordType === type) && (status === 'all' || (status === 'historical' ? candidate.historicalSourcesNotReopened : status === 'unresolved' ? candidate.unresolvedItems.length > 0 : status === 'conflict' ? candidate.duplicateConflicts.length > 0 || Boolean(candidate.nusConflict) : candidate.reviewState === status)); }), [packet, query, type, status]);
+  const selected = filtered.find((candidate) => candidate.stableKey === selectedKey) ?? filtered[0];
+  if (loading) return <main className="page-content research-review-page"><StatePanel tone="loading" title="Loading V19 research review" text="Reading the source-linked 71-candidate offline packet…" /></main>;
+  if (error || !packet) return <main className="page-content research-review-page"><StatePanel tone="error" title="V19 research review unavailable" text={error || 'No research review packet was returned.'} /></main>;
+  return <main className="page-content research-review-page">
+    <div className="page-heading research-review-heading"><div><Eyebrow>ADMINISTRATION · V19 RESEARCH REVIEW</Eyebrow><h1>Review the evidence before promotion.</h1><p>Separate, administrator-only, read-only review surface for the 71-candidate V19 research preview. Historical sources, unresolved items and conflicts remain visible; no record can be verified, imported, approved or published here.</p></div><div className="research-review-actions"><Button variant="secondary" onClick={() => downloadCsv(filtered)}><Download size={14}/> Export filtered CSV</Button><Button variant="ghost" onClick={() => downloadJson(packet)}><Download size={14}/> Export packet JSON</Button></div></div>
+    <div className="research-review-safety" role="status"><ShieldAlert size={17}/><div><b>Read-only governance boundary.</b><span>database_written=false · import_performed=false · publication_performed=false · REVIEW_DECISION_LEDGER_ENABLED is not changed by this surface.</span></div><LockKeyhole size={15}/></div>
+    <section className="research-review-metrics" aria-label="V19 research counts">{[['Universities', packet.counts.universities], ['Programmes', packet.counts.programmes], ['Scholarships / awards', packet.counts.scholarships], ['Review required', packet.counts.reviewRequired], ['Quality findings', packet.counts.qualityFindings], ['Lineage rows', packet.counts.lineageRows]].map(([name, value]) => <Card key={String(name)}><Eyebrow>{String(name)}</Eyebrow><strong>{Number(value)}</strong><small>V19 offline packet</small></Card>)}</section>
+    <Card className="research-review-provenance"><div className="card-heading"><div><Eyebrow>PROVENANCE AND INTEGRITY</Eyebrow><h2>{packet.datasetLabel}</h2></div><FileCheck2 size={17}/></div><div className="research-review-provenance-grid"><span>Preview manifest: {packet.provenance.manifestVerification.hashesPass ? 'PASS' : 'FAIL'} · {packet.provenance.manifestVerification.fileCount} files</span><span>Slice 6.3 SHA-256SUMS: {packet.historicalSlice63.sha256sums.allPass ? 'PASS' : 'FAIL'} · {packet.historicalSlice63.sha256sums.verified}/{packet.historicalSlice63.sha256sums.listed}</span><span>Slice 6.3 snapshot manifest: {packet.historicalSlice63.integrityPass ? 'PASS' : 'FAIL'} · {packet.historicalSlice63.verifiedSnapshotHashes}/{packet.historicalSlice63.snapshotManifestFiles}</span><span>Historical sources not reopened: {packet.counts.historicalSourcesNotReopened}</span><span>Unresolved research items: {packet.counts.unresolvedItems}</span><span>NUS conflicts quarantined: {packet.counts.nusConflicts}</span></div></Card>
+    <div className="research-review-layout"><Card className="research-review-queue"><div className="card-heading"><div><Eyebrow>CANDIDATE QUEUE · {filtered.length} OF {packet.candidates.length}</Eyebrow><h2>Every record remains review-required</h2></div><Search size={16}/></div><div className="research-review-controls"><label><span>Search</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, canonical ID or research ID"/></label><label><span>Type</span><select value={type} onChange={(event) => setType(event.target.value)}><option value="all">All types</option><option value="university">Universities</option><option value="programme">Programmes</option><option value="scholarship">Scholarships / awards</option></select></label><label><span>Review signal</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All records</option><option value="review_required">Review required</option><option value="historical">Historical not reopened</option><option value="unresolved">Unresolved evidence</option><option value="conflict">Duplicate / NUS conflict</option></select></label></div><div className="research-review-table-wrap"><table><thead><tr><th>Candidate</th><th>Type</th><th>Country</th><th>Evidence</th><th>Status</th></tr></thead><tbody>{filtered.map((candidate) => <tr key={candidate.stableKey} className={candidate.stableKey === selected?.stableKey ? 'selected' : ''} onClick={() => setSelectedKey(candidate.stableKey)} tabIndex={0} onKeyDown={(event) => event.key === 'Enter' && setSelectedKey(candidate.stableKey)}><td><b>{candidate.displayName || candidate.canonicalId}</b><small>{candidate.canonicalId}</small></td><td>{candidate.recordType}</td><td>{candidate.countryCode || '—'}</td><td>{candidate.sources.length} sources · {candidate.fieldEvidence.length} fields</td><td><span className="research-review-status">review required</span>{candidate.nusConflict && <small className="research-review-danger">NUS quarantined</small>}</td></tr>)}</tbody></table>{!filtered.length && <p className="research-review-muted">No candidates match the current filter.</p>}</div></Card><Card className="research-review-detail-card">{selected ? <CandidateDetail candidate={selected}/> : <StatePanel title="Select a candidate" text="Choose a review row to inspect evidence and lineage."/>}</Card></div>
+  </main>;
+}

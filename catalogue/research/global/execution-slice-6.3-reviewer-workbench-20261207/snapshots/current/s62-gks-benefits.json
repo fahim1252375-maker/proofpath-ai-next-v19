@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-GKS-BENEFITS",
+  "candidate_id": "gks-2027-u",
+  "canonical_url": "https://was4.studyinkorea.go.kr/ko/plan/scholarship.do?tab=gks-tab1",
+  "final_url": "https://was4.studyinkorea.go.kr/ko/plan/scholarship.do?tab=gks-tab1",
+  "page_title": "GKS Scholarship Benefits",
+  "publisher": "Study in Korea / NIIED",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "general GKS guidance",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official government scholarship guidance webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "GKS undergraduate support generally includes airfare, Korean-language training, tuition and monthly allowances.",
+    "Bachelor support is described as language training plus degree study."
+  ],
+  "permitted_excerpt": "GKS guidance lists airfare, language training fees, tuition and monthly allowances.",
+  "verification_notes": "General benefits are not substituted for 2027 guideline amounts or Bangladesh-specific conditions."
+}

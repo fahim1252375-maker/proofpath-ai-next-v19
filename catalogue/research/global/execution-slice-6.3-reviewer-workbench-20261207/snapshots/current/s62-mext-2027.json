@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-MEXT-2027",
+  "candidate_id": "mext-2027-bd",
+  "canonical_url": "https://www.bd.emb-japan.go.jp/itpr_en/scholarshipnotice.html",
+  "final_url": "https://www.bd.emb-japan.go.jp/itpr_en/scholarshipnotice.html",
+  "page_title": "MEXT Scholarship Application (Embassy recommendation)",
+  "publisher": "Embassy of Japan in Bangladesh",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2027",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official embassy scholarship notice",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "The 2027 undergraduate application is closed.",
+    "The notice states Bangladeshi citizenship, age 17–25 and high-school diploma or higher.",
+    "The route includes Ministry of Education submission and examinations."
+  ],
+  "permitted_excerpt": "MEXT 2027 undergraduate application is closed; Bangladeshi citizenship and age 17–25 are stated.",
+  "verification_notes": "Funding amounts and applicant-specific academic/field screening require the cycle guideline."
+}

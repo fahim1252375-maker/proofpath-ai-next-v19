@@ -1,0 +1,302 @@
+{
+  "schema": "proofpath.slice63.reviewer-queue.v1",
+  "generated_at_utc": "2026-12-07T05:50:05.398Z",
+  "queue_status": "read_only_review_required",
+  "rows": [
+    {
+      "candidate_id": "ubc",
+      "entity_id": "university:ca:ubc",
+      "record_type": "university",
+      "institution": "University of British Columbia",
+      "programme_or_scholarship": "University of British Columbia",
+      "country_code": "CA",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 0,
+      "source_count": 0,
+      "conflict_count": 0,
+      "bangladesh_state": "not_applicable",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [],
+      "source_ids": [],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "ubc-cs",
+      "entity_id": "programme:ca:ubc:vancouver:computer-science:bsc",
+      "record_type": "programme",
+      "institution": "University of British Columbia",
+      "programme_or_scholarship": "Computer Science (BSc, Vancouver)",
+      "country_code": "CA",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 5,
+      "source_count": 3,
+      "conflict_count": 2,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "pending",
+      "missing_evidence": [
+        "applicant_country_eligibility"
+      ],
+      "source_ids": [
+        "S62-UBC-CS",
+        "S62-UBC-DEADLINES",
+        "S62-UBC-BD"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "utoronto",
+      "entity_id": "university:ca:utoronto",
+      "record_type": "university",
+      "institution": "University of Toronto Scarborough",
+      "programme_or_scholarship": "University of Toronto Scarborough",
+      "country_code": "CA",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 0,
+      "source_count": 0,
+      "conflict_count": 0,
+      "bangladesh_state": "not_applicable",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [],
+      "source_ids": [],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "utoronto-cs",
+      "entity_id": "programme:ca:utoronto-scarborough:computer-science:bcs",
+      "record_type": "programme",
+      "institution": "University of Toronto Scarborough",
+      "programme_or_scholarship": "Computer Science (UTSC admission category)",
+      "country_code": "CA",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 5,
+      "source_count": 1,
+      "conflict_count": 2,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "pending",
+      "missing_evidence": [
+        "applicant_country_eligibility"
+      ],
+      "source_ids": [
+        "S62-UTORONTO-CS"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "unsw-sydney",
+      "entity_id": "university:au:unsw-sydney",
+      "record_type": "university",
+      "institution": "University of New South Wales (UNSW Sydney)",
+      "programme_or_scholarship": "University of New South Wales (UNSW Sydney)",
+      "country_code": "AU",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 0,
+      "source_count": 0,
+      "conflict_count": 0,
+      "bangladesh_state": "not_applicable",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [],
+      "source_ids": [],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "unsw-cs",
+      "entity_id": "programme:au:unsw-sydney:bachelor-of-science-computer-science",
+      "record_type": "programme",
+      "institution": "University of New South Wales (UNSW Sydney)",
+      "programme_or_scholarship": "Bachelor of Science (Computer Science)",
+      "country_code": "AU",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 5,
+      "source_count": 2,
+      "conflict_count": 3,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "pending",
+      "missing_evidence": [
+        "applicant_country_eligibility"
+      ],
+      "source_ids": [
+        "S62-UNSW-CS",
+        "S62-UNSW-ADMISSIONS"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "tum",
+      "entity_id": "university:de:tum",
+      "record_type": "university",
+      "institution": "Technical University of Munich",
+      "programme_or_scholarship": "Technical University of Munich",
+      "country_code": "DE",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 0,
+      "source_count": 0,
+      "conflict_count": 0,
+      "bangladesh_state": "not_applicable",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [],
+      "source_ids": [],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "tum-informatics",
+      "entity_id": "programme:de:tum:informatics:bsc",
+      "record_type": "programme",
+      "institution": "Technical University of Munich",
+      "programme_or_scholarship": "Informatics, B.Sc.",
+      "country_code": "DE",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 4,
+      "source_count": 3,
+      "conflict_count": 2,
+      "bangladesh_state": "conditional",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "pending",
+      "missing_evidence": [],
+      "source_ids": [
+        "S62-TUM-HZB",
+        "S62-TUM-BD",
+        "S62-UNIASSIST-BD"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "mext-2027-bd",
+      "entity_id": "scholarship:jp:mext-2027-bd",
+      "record_type": "scholarship",
+      "institution": null,
+      "programme_or_scholarship": "Japanese Government MEXT Scholarship — Undergraduate (Embassy Recommendation)",
+      "country_code": "JP",
+      "current_cycle": "2027",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 4,
+      "source_count": 1,
+      "conflict_count": 1,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [
+        "funding"
+      ],
+      "source_ids": [
+        "S62-MEXT-2027"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "gks-2027-u",
+      "entity_id": "scholarship:kr:gks-2027-u",
+      "record_type": "scholarship",
+      "institution": null,
+      "programme_or_scholarship": "2027 Global Korea Scholarship for Undergraduate Degrees",
+      "country_code": "KR",
+      "current_cycle": "2027",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 3,
+      "source_count": 2,
+      "conflict_count": 2,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [
+        "funding_scope",
+        "bangladesh_route"
+      ],
+      "source_ids": [
+        "S62-GKS-2027-NOTICE",
+        "S62-GKS-BENEFITS"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "turkiye-bachelors",
+      "entity_id": "scholarship:tr:turkiye-bachelors",
+      "record_type": "scholarship",
+      "institution": null,
+      "programme_or_scholarship": "Türkiye Scholarships — Full-Time Undergraduate Programme",
+      "country_code": "TR",
+      "current_cycle": "2027 target",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 4,
+      "source_count": 2,
+      "conflict_count": 2,
+      "bangladesh_state": "review_required",
+      "cycle_state": "current_or_target_pending",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [
+        "funding_scope",
+        "cycle_status"
+      ],
+      "source_ids": [
+        "S62-TURKIYE-CRITERIA",
+        "S62-TURKIYE-FULLTIME"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    },
+    {
+      "candidate_id": "stipendium-bd",
+      "entity_id": "scholarship:hu:stipendium-bd",
+      "record_type": "scholarship",
+      "institution": null,
+      "programme_or_scholarship": "Stipendium Hungaricum — Bangladesh Sending Partner",
+      "country_code": "HU",
+      "current_cycle": "2027/28 not established; 2026/27 closed evidence retained",
+      "review_status": "review_required",
+      "evidence_status": "evidence_captured",
+      "claim_count": 5,
+      "source_count": 3,
+      "conflict_count": 3,
+      "bangladesh_state": "conditional",
+      "cycle_state": "closed_historical",
+      "duplicate_review": "not_applicable",
+      "missing_evidence": [
+        "historical_cycle",
+        "historical_funding",
+        "future_cycle"
+      ],
+      "source_ids": [
+        "S62-STIPENDIUM-BD",
+        "S62-STIPENDIUM-CALL-2026-27",
+        "S62-STIPENDIUM-APPLY"
+      ],
+      "import_ready": false,
+      "publication": "unauthorized"
+    }
+  ]
+}

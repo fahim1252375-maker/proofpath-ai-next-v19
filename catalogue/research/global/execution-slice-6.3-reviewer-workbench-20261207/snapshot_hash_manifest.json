@@ -1,0 +1,216 @@
+{
+  "schema": "proofpath.snapshot-hash-manifest.v2",
+  "generated_at_utc": "2026-12-07T05:31:32.170Z",
+  "files": [
+    {
+      "source_id": "S61-UBC-UNIVERSITY",
+      "artifact_path": "snapshots/historical/s61-ubc-university.json",
+      "sha256": "9053a9a4fcb4e43a3ae6cee87f9ed7f827abaa28ee98d521d2552bc934e33486",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UBC-CS",
+      "artifact_path": "snapshots/historical/s61-ubc-cs.json",
+      "sha256": "950d51edb6fb0d56f806b633a27468e3b1fb61e5ffd9387d35692f5293641a98",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UBC-BD-REQUIREMENTS",
+      "artifact_path": "snapshots/historical/s61-ubc-bd-requirements.json",
+      "sha256": "63d1e59ef0553b01ebc2cdf2a58a65c22b039566ba47a210ba8b4f295ed82c60",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UTORONTO-UNIVERSITY",
+      "artifact_path": "snapshots/historical/s61-utoronto-university.json",
+      "sha256": "7a82216640cb93b5fd76a9fdb4d61539ed2ebbfc5b754f561d37d7584ff1401b",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UTORONTO-CS",
+      "artifact_path": "snapshots/historical/s61-utoronto-cs.json",
+      "sha256": "1f727848ac679ed4c7e5260c250eb3d2f2f3eae9de6a217c4d0fdd218f70d788",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UNSW-UNIVERSITY",
+      "artifact_path": "snapshots/historical/s61-unsw-university.json",
+      "sha256": "842b78c2e66b7f90b240e1d7a8fa45895fd09119d40449cec042b8aab4472b4f",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UNSW-CS",
+      "artifact_path": "snapshots/historical/s61-unsw-cs.json",
+      "sha256": "94d8bbe08d456d8d6e78ffaa14148757559090147737d1f21e032b93bb21b2f5",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TUM-UNIVERSITY",
+      "artifact_path": "snapshots/historical/s61-tum-university.json",
+      "sha256": "cdae2d2df0725296ce380cce34aa603f7d02386e7c32dec4361b05aea56ab72a",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TUM-INFORMATICS",
+      "artifact_path": "snapshots/historical/s61-tum-informatics.json",
+      "sha256": "b3f38d6f365c1573ee9498b97c8aa1c10aac2155a6a956074eff54e45814611d",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TUM-HZB",
+      "artifact_path": "snapshots/historical/s61-tum-hzb.json",
+      "sha256": "528a086dab12792306a70f8bce3f668e03cb6111ce0352d90c68e6b0c52204ff",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TUM-BD",
+      "artifact_path": "snapshots/historical/s61-tum-bd.json",
+      "sha256": "4244fa66523bf32b81fcc64bb7601b3626780de85eab193c46a92926dbd83c56",
+      "historical": true
+    },
+    {
+      "source_id": "S61-UNIASSIST-BD",
+      "artifact_path": "snapshots/historical/s61-uniassist-bd.json",
+      "sha256": "eddb44cef1aa0633a0da18c279448e6e8ba37506f77cbec2475a7734007395b3",
+      "historical": true
+    },
+    {
+      "source_id": "S61-MEXT-2027-BD",
+      "artifact_path": "snapshots/historical/s61-mext-2027-bd.json",
+      "sha256": "511545f09b7d5dedfe2e951103360afc7b028e27b4fb5fedc277b9ef6630c3eb",
+      "historical": true
+    },
+    {
+      "source_id": "S61-GKS-2027-U",
+      "artifact_path": "snapshots/historical/s61-gks-2027-u.json",
+      "sha256": "36ca08f0a1f9f9c9005103db7f981be377e7d2bc945fba8db0bc42e2364b6793",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TURKIYE-PRIMARY",
+      "artifact_path": "snapshots/historical/s61-turkiye-primary.json",
+      "sha256": "71456c671d53b88ae79d86f5e874e7b4ed5d4e9e2fcac84b01a7b4e614a8ed53",
+      "historical": true
+    },
+    {
+      "source_id": "S61-TURKIYE-CALENDAR",
+      "artifact_path": "snapshots/historical/s61-turkiye-calendar.json",
+      "sha256": "4182018e90930fe456b73c43ddc4629bfa26b49a97013931e15f127e95b5178b",
+      "historical": true
+    },
+    {
+      "source_id": "S61-STIPENDIUM-BD",
+      "artifact_path": "snapshots/historical/s61-stipendium-bd.json",
+      "sha256": "eb03b97bd108362adcd1e608717af1130f53fdc8db47481a431f59bab3837dd8",
+      "historical": true
+    },
+    {
+      "source_id": "S62-UBC-CS",
+      "artifact_path": "snapshots/current/s62-ubc-cs.json",
+      "sha256": "d245b15fef2530d14d833d0305017f881f022e4199ba83c39220bcd039fb2e92",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UBC-APPLY",
+      "artifact_path": "snapshots/current/s62-ubc-apply.json",
+      "sha256": "369776ae65153d56bb108197684d8511e777b9dfdd12645a3a57fe28949c7993",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UBC-DEADLINES",
+      "artifact_path": "snapshots/current/s62-ubc-deadlines.json",
+      "sha256": "bbd96655d35edf62ebcd827c1227cf87d1292bb4571092d1d41a658d36488c71",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UBC-BD",
+      "artifact_path": "snapshots/current/s62-ubc-bd.json",
+      "sha256": "33737865b6a1f2ed89ace6b9ef56d7f15047f20e68a072bba2bc6e5f986680e3",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UTORONTO-CS",
+      "artifact_path": "snapshots/current/s62-utoronto-cs.json",
+      "sha256": "db16697aac4f2680f785e3c992995be3c1502080f55548c65dc2122e12a126c6",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UNSW-CS",
+      "artifact_path": "snapshots/current/s62-unsw-cs.json",
+      "sha256": "5b38c122b216c52d55e5b7c4f91bedc53196e76354ef36114a696a7906f7cf2e",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UNSW-ADMISSIONS",
+      "artifact_path": "snapshots/current/s62-unsw-admissions.json",
+      "sha256": "d8289b5c2e5fc3ab2b489ff070124f3d3d43fb5ee2ce92996746263d03c3c510",
+      "historical": false
+    },
+    {
+      "source_id": "S62-TUM-HZB",
+      "artifact_path": "snapshots/current/s62-tum-hzb.json",
+      "sha256": "f4f9518dbbb05f0c616cb6e1c00fdf2fc3fd313d84a9458e16a90698d355d39a",
+      "historical": false
+    },
+    {
+      "source_id": "S62-TUM-BD",
+      "artifact_path": "snapshots/current/s62-tum-bd.json",
+      "sha256": "e01b7314f927429a54df34ddc611453aa76b30ffcefe714d807b54bab8cf8c4d",
+      "historical": false
+    },
+    {
+      "source_id": "S62-UNIASSIST-BD",
+      "artifact_path": "snapshots/current/s62-uniassist-bd.json",
+      "sha256": "871bb4b82453d31fa8b137b6a78d6744992e786792c12597aebec4037b55c786",
+      "historical": false
+    },
+    {
+      "source_id": "S62-MEXT-2027",
+      "artifact_path": "snapshots/current/s62-mext-2027.json",
+      "sha256": "3ea34c28ead2102700cb7b5f4f46e5d5ffbb6fdbcf7f72e8d38f55861cff4003",
+      "historical": false
+    },
+    {
+      "source_id": "S62-GKS-2027-NOTICE",
+      "artifact_path": "snapshots/current/s62-gks-2027-notice.json",
+      "sha256": "9404ab5be83edef943a83e16b25ed4ea25cf4d7c47af940eb9e81b03cc42b088",
+      "historical": false
+    },
+    {
+      "source_id": "S62-GKS-BENEFITS",
+      "artifact_path": "snapshots/current/s62-gks-benefits.json",
+      "sha256": "73d70c2dbe937b5e6b323ec124ffcfcfc82add4658f58ce702697a7fbd1fbc64",
+      "historical": false
+    },
+    {
+      "source_id": "S62-TURKIYE-CRITERIA",
+      "artifact_path": "snapshots/current/s62-turkiye-criteria.json",
+      "sha256": "682d1f8a68cf1557eb9dd94c109fa5dbbe8d7633913b0be0a163d1ba28b46b49",
+      "historical": false
+    },
+    {
+      "source_id": "S62-TURKIYE-FULLTIME",
+      "artifact_path": "snapshots/current/s62-turkiye-fulltime.json",
+      "sha256": "0fe84fa25ae7048ead8032562f1f8c73024096639f531a1dc593a969314c6607",
+      "historical": false
+    },
+    {
+      "source_id": "S62-STIPENDIUM-BD",
+      "artifact_path": "snapshots/current/s62-stipendium-bd.json",
+      "sha256": "76e0eec4b2c8b801ce717dc695acfe1eaf2554df83d347a5f4061f28ca151bcf",
+      "historical": false
+    },
+    {
+      "source_id": "S62-STIPENDIUM-CALL-2026-27",
+      "artifact_path": "snapshots/current/s62-stipendium-call-2026-27.json",
+      "sha256": "541a7dd4a03e88a9378a53ee84caadd8f14833d53861b29043d47d7ac9e6f177",
+      "historical": false
+    },
+    {
+      "source_id": "S62-STIPENDIUM-APPLY",
+      "artifact_path": "snapshots/current/s62-stipendium-apply.json",
+      "sha256": "366f43108592adf423143df66d000098e4d5edb634571332c22c668a956f464b",
+      "historical": false
+    }
+  ]
+}

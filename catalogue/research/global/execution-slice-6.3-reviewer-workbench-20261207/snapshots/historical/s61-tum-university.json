@@ -1,0 +1,20 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TUM-UNIVERSITY",
+  "candidate_id": "tum",
+  "canonical_url": "https://www.tum.de/",
+  "final_url": "https://www.tum.de/",
+  "page_title": "The Entrepreneurial University - TUM",
+  "publisher": "Technical University of Munich",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official university identity webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The page identifies the Technical University of Munich and links to bachelor programmes."
+  ],
+  "permitted_excerpt": "Technische Universität München is identified and bachelor programmes are listed.",
+  "verification_notes": "Identity evidence only."
+}

@@ -57,6 +57,7 @@ const DocumentVaultPage=lazy(()=>import('./components/ApplicationStudio').then(m
 const WritingStudioPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.WritingStudioPage})));
 const ReadinessPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ReadinessPage})));
 const ProjectCompletionPage=lazy(()=>import('./components/ProjectCompletionPage').then(m=>({default:m.ProjectCompletionPage})));
+const ResearchReviewPage=lazy(()=>import('./components/ResearchReviewPage').then(m=>({default:m.ResearchReviewPage})));
 const PromptLibraryPage=lazy(()=>import('./components/PromptLibraryPage').then(m=>({default:m.PromptLibraryPage})));
 const DataLifecyclePage=lazy(()=>import('./components/DataLifecyclePage').then(m=>({default:m.DataLifecyclePage})));
 const TechnicalDocsPage=lazy(()=>import('./components/TechnicalDocsPage').then(m=>({default:m.TechnicalDocsPage})));
@@ -130,6 +131,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="admin/catalogue-ops" element={<CatalogueOperationsPage/>}/>
   <Route path="admin/catalogue-review" element={<CatalogueReviewPage/>}/>
   <Route path="admin/completion" element={<ProjectCompletionPage/>}/>
+  <Route path="admin/research-review" element={<ResearchReviewPage/>}/>
   <Route path="admin/scholarships" element={<AdminScholarshipPage/>}/>
   <Route path="help" element={<SimpleModulePage title="Help center" eyebrow="SUPPORT" text="Account support and security information."/>}/>
   <Route path="*" element={<Navigate to="/app" replace/>}/>

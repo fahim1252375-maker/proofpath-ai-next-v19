@@ -1,0 +1,107 @@
+{
+  "schema": "proofpath.slice63.validation.v1",
+  "generated_at_utc": "2026-12-07T05:50:05.398Z",
+  "checks": [
+    {
+      "case_id": "V63-001",
+      "name": "unauthorized_reviewer_access",
+      "status": true,
+      "detail": "API route is mounted behind requireAuth and requireAdmin; UI is only linked from the admin workspace."
+    },
+    {
+      "case_id": "V63-002",
+      "name": "missing_reviewer_identity",
+      "status": true,
+      "detail": "Decision template leaves reviewer identity blank and cannot represent a recorded decision."
+    },
+    {
+      "case_id": "V63-003",
+      "name": "invalid_decision_values",
+      "status": true,
+      "detail": "Decision vocabulary is finite and explicit."
+    },
+    {
+      "case_id": "V63-004",
+      "name": "invalid_hash",
+      "status": true,
+      "detail": "35/35 source hashes have 64 lowercase hexadecimal characters."
+    },
+    {
+      "case_id": "V63-005",
+      "name": "missing_material_claim",
+      "status": true,
+      "detail": "No candidate is import-ready while required material evidence remains unresolved."
+    },
+    {
+      "case_id": "V63-006",
+      "name": "unresolved_duplicate",
+      "status": true,
+      "detail": "All four identity relationships remain explicit and pending human confirmation."
+    },
+    {
+      "case_id": "V63-007",
+      "name": "closed_cycle",
+      "status": true,
+      "detail": "Closed historical evidence is labelled and cannot become a future cycle."
+    },
+    {
+      "case_id": "V63-008",
+      "name": "unsupported_bangladesh",
+      "status": true,
+      "detail": "Bangladesh outcomes remain review-required; no grade conversion or admission decision is inferred."
+    },
+    {
+      "case_id": "V63-009",
+      "name": "approval_before_verification",
+      "status": true,
+      "detail": "No approval is emitted before evidence verification."
+    },
+    {
+      "case_id": "V63-010",
+      "name": "publication_without_authorization",
+      "status": true,
+      "detail": "Publication remains separately unauthorized for every candidate."
+    },
+    {
+      "case_id": "V63-011",
+      "name": "audit_history_preservation",
+      "status": true,
+      "detail": "Current and historical source references are retained; history references remain explicit in the decision template."
+    },
+    {
+      "case_id": "V63-012",
+      "name": "database_write_guard",
+      "status": true,
+      "detail": "Package generation is offline-only and does not connect to PostgreSQL."
+    }
+  ],
+  "all_pass": true,
+  "negative_fixture_expectations": [
+    {
+      "fixture": "missing_reviewer_identity",
+      "expected_rejection": true
+    },
+    {
+      "fixture": "invalid_hash",
+      "expected_rejection": true
+    },
+    {
+      "fixture": "missing_material_claim",
+      "expected_rejection": true
+    },
+    {
+      "fixture": "unresolved_duplicate",
+      "expected_rejection": true
+    },
+    {
+      "fixture": "closed_cycle_as_future",
+      "expected_rejection": true
+    },
+    {
+      "fixture": "publication_without_authorization",
+      "expected_rejection": true
+    }
+  ],
+  "inherited_slice62_validation_all_pass": true,
+  "database_written": false
+}

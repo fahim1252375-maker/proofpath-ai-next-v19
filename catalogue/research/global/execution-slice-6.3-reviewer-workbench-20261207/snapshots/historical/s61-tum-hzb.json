@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TUM-HZB",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.tum.de/en/studies/application/application-info-portal/higher-education-entrance-qualification/international-higher-education-entrance-qualification",
+  "final_url": "https://www.tum.de/en/studies/application/application-info-portal/higher-education-entrance-qualification/international-higher-education-entrance-qualification",
+  "page_title": "International Higher Education Entrance Qualification",
+  "publisher": "Technical University of Munich",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official admissions guidance webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "Foreign school-leaving qualifications are assessed for equivalence to German university entrance qualification.",
+    "Applicants without direct equivalence may need Studienkolleg and an assessment examination.",
+    "International applicants generally need a VPD from uni-assist before applying to TUM."
+  ],
+  "permitted_excerpt": "TUM requires a foreign-qualification assessment/VPD; non-equivalent qualifications may require Studienkolleg.",
+  "verification_notes": "This is general guidance; it does not decide the individual Bangladesh applicant route."
+}

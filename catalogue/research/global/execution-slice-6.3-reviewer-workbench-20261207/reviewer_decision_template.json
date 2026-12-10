@@ -1,0 +1,134 @@
+[
+  {
+    "candidate_id": "ubc",
+    "entity_id": "university:ca:ubc",
+    "record_type": "university",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "ubc-cs",
+    "entity_id": "programme:ca:ubc:vancouver:computer-science:bsc",
+    "record_type": "programme",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "utoronto",
+    "entity_id": "university:ca:utoronto",
+    "record_type": "university",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "utoronto-cs",
+    "entity_id": "programme:ca:utoronto-scarborough:computer-science:bcs",
+    "record_type": "programme",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "unsw-sydney",
+    "entity_id": "university:au:unsw-sydney",
+    "record_type": "university",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "unsw-cs",
+    "entity_id": "programme:au:unsw-sydney:bachelor-of-science-computer-science",
+    "record_type": "programme",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "tum",
+    "entity_id": "university:de:tum",
+    "record_type": "university",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "tum-informatics",
+    "entity_id": "programme:de:tum:informatics:bsc",
+    "record_type": "programme",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "mext-2027-bd",
+    "entity_id": "scholarship:jp:mext-2027-bd",
+    "record_type": "scholarship",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "gks-2027-u",
+    "entity_id": "scholarship:kr:gks-2027-u",
+    "record_type": "scholarship",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "turkiye-bachelors",
+    "entity_id": "scholarship:tr:turkiye-bachelors",
+    "record_type": "scholarship",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  },
+  {
+    "candidate_id": "stipendium-bd",
+    "entity_id": "scholarship:hu:stipendium-bd",
+    "record_type": "scholarship",
+    "claim_id": "",
+    "decision": "",
+    "reviewer_id": "",
+    "decision_timestamp": "",
+    "rationale": "",
+    "history_reference": ""
+  }
+]

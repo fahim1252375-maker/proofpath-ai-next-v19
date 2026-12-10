@@ -1,0 +1,22 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-GKS-2027-NOTICE",
+  "candidate_id": "gks-2027-u",
+  "canonical_url": "https://www.studyinkorea.go.kr/en/plan/gksNoticeRead.do?bbsId=BBSMSTR_000000000461&nttId=4522",
+  "final_url": "https://www.studyinkorea.go.kr/en/plan/gksNoticeRead.do?bbsId=BBSMSTR_000000000461&nttId=4522",
+  "page_title": "2027 Global Korea Scholarship for Undergraduate Degrees",
+  "publisher": "GKS Team / National Institute for International Education",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": "2026-09-09",
+  "academic_year_or_scholarship_cycle": "2027",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official government scholarship notice",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "The 2027 GKS-U notice publishes application guidelines and forms.",
+    "Deadlines, required documents and eligible departments are in attached files."
+  ],
+  "permitted_excerpt": "The 2027 GKS-U notice directs applicants to the attached guidelines and university information files.",
+  "verification_notes": "Bangladesh track and attachment-level values were not fully extracted."
+}

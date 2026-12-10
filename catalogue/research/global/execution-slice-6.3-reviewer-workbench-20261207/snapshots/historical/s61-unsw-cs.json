@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UNSW-CS",
+  "candidate_id": "unsw-cs",
+  "canonical_url": "https://www.unsw.edu.au/study/undergraduate/bachelor-of-computer-science?studentType=International",
+  "final_url": "https://www.unsw.edu.au/study/undergraduate/bachelor-of-computer-science?studentType=International",
+  "page_title": "Bachelor of Science (Computer Science)",
+  "publisher": "UNSW Sydney",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official programme webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The programme is Bachelor of Science (Computer Science).",
+    "Commencing terms are 1, 2 and 3; duration is listed as three years.",
+    "Delivery is face-to-face and campus is Kensington.",
+    "The page labels the 2026 selection rank and fee figures as indicative, not guaranteed."
+  ],
+  "permitted_excerpt": "Three-year Bachelor of Science (Computer Science), face-to-face at Kensington, with Terms 1, 2 and 3.",
+  "verification_notes": "Bangladesh qualification conversion, 2027 fee and current selection rank were not captured; 2026 figures are not future guarantees."
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "proofpath.source-snapshot.v2",
+  "source_id": "S62-STIPENDIUM-CALL-2026-27",
+  "candidate_id": "stipendium-bd",
+  "canonical_url": "https://stipendiumhungaricum.hu/wp-content/uploads/2025/10/BA_MA_OTM_Call_for_Applications_2026_27.pdf",
+  "final_url": "https://stipendiumhungaricum.hu/wp-content/uploads/2025/10/BA_MA_OTM_Call_for_Applications_2026_27.pdf",
+  "page_title": "Call for Applications 2026/2027",
+  "publisher": "Tempus Public Foundation",
+  "retrieved_at_utc": "2026-12-07T05:31:32.170Z",
+  "publication_update_date": null,
+  "academic_year_or_scholarship_cycle": "2026/27",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official scholarship call PDF metadata/excerpt",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only",
+  "relevant_claims": [
+    "The call covers bachelor programmes.",
+    "Tuition-free education, stipend, accommodation contribution and medical insurance are described.",
+    "The 2026/27 application deadline was 15 January 2026 at 2 p.m. CET."
+  ],
+  "permitted_excerpt": "The 2026/27 call covers bachelor programmes and states a 15 January 2026 deadline.",
+  "verification_notes": "This is a closed historical cycle; it cannot be displayed as a future deadline."
+}

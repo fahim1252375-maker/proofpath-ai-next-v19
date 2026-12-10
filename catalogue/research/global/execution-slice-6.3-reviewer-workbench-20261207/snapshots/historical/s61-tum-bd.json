@@ -1,0 +1,21 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-TUM-BD",
+  "candidate_id": "tum-informatics",
+  "canonical_url": "https://www.tum.de/en/studies/application/application-info-portal/special-conditions-for-certain-countries",
+  "final_url": "https://www.tum.de/en/studies/application/application-info-portal/special-conditions-for-certain-countries",
+  "page_title": "Special Conditions for Certain Countries - Bangladesh",
+  "publisher": "Technical University of Munich",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_search_excerpt",
+  "http_status": null,
+  "source_document_type": "official country-specific admissions guidance webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "For Bangladesh, bachelor and master applicants need a VPD via uni-assist in addition to the TUM application.",
+    "The page notes programme-specific tests may apply."
+  ],
+  "permitted_excerpt": "Bangladesh applicants need a VPD via uni-assist in addition to applying to TUM.",
+  "verification_notes": "The page does not establish direct entry, language outcome or a personal eligibility decision."
+}

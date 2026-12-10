@@ -1,0 +1,20 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-UBC-UNIVERSITY",
+  "candidate_id": "ubc",
+  "canonical_url": "https://www.ubc.ca/",
+  "final_url": "https://www.ubc.ca/",
+  "page_title": "The University of British Columbia",
+  "publisher": "The University of British Columbia",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "current page; academic year not stated",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official university identity webpage",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The page identifies The University of British Columbia."
+  ],
+  "permitted_excerpt": "The University of British Columbia",
+  "verification_notes": "Identity evidence only; no programme, fee, deadline or Bangladesh claims retained."
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "proofpath.source-snapshot.v1",
+  "source_id": "S61-GKS-2027-U",
+  "candidate_id": "gks-2027-u",
+  "canonical_url": "https://www.studyinkorea.go.kr/en/plan/gksNoticeRead.do?bbsId=BBSMSTR_000000000461&nttId=4522",
+  "final_url": "https://www.studyinkorea.go.kr/en/plan/gksNoticeRead.do?bbsId=BBSMSTR_000000000461&nttId=4522",
+  "page_title": "2027 Global Korea Scholarship for Undergraduate Degrees",
+  "publisher": "GKS Team / National Institute for International Education",
+  "retrieved_at_utc": "2026-12-07T05:10:11.418Z",
+  "academic_year_or_scholarship_cycle": "2027",
+  "retrieval_method": "web_open",
+  "http_status": 200,
+  "source_document_type": "official government scholarship notice",
+  "retention_policy": "metadata_and_short_permitted_excerpt_only; no full-page copy retained",
+  "relevant_claims": [
+    "The notice announces the 2027 GKS undergraduate guidelines.",
+    "It directs applicants to attached application guidelines and university information files for deadlines, documents and eligible departments."
+  ],
+  "permitted_excerpt": "The 2027 GKS-U notice links application guidelines, forms and university information files.",
+  "verification_notes": "The attached country-specific Bangladesh route, dates and funding fields were not extracted in this slice."
+}
