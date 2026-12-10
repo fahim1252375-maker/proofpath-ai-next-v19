@@ -58,9 +58,10 @@ plan: Free
 branch: codex/v9-completion-20261208
 health check: /api/health
 auto deploy: disabled
-deployed commit: recorded after the final source commit in the handoff below
+deployed commit: 9779691a05f90120c2e270234ee5edb0580960a6
 deploy status: live
-health and readiness after deploy: HTTP 200
+deploy id: dep-dcdbb2e1egvs73bc2vbg
+health and readiness after deploy: HTTP 200 (`/api/health`, `/api/health/readiness`)
 ```
 
 ## Validation matrix
@@ -83,7 +84,7 @@ health and readiness after deploy: HTTP 200
 | Reviewer-ledger DB integration without an explicit isolated URL | BLOCKED | The repository test command intentionally refuses to start without `DATABASE_URL`; this guard prevented accidental shared-DB writes. The authorized disposable rehearsal below is PASS. |
 | Shared catalogue import/publication | NOT RUN | Requires exact batch, reviewer decisions and separate owner authorization |
 | Reviewer-ledger disposable DB + HTTP rehearsal | PASS | Fresh isolated PostgreSQL; migrations 0001–0035; 34 files / 153 tests; enabled and disabled HTTP assertions passed; resources torn down |
-| Render deployment of the final source commit | PASS | Existing Singapore Free service manually deployed after normal push; deployment id and commit are recorded in the final handoff |
+| Render deployment of the final source commit | PASS | Existing Singapore Free service deployment `dep-dcdbb2e1egvs73bc2vbg` reached `live` for commit `9779691a05f90120c2e270234ee5edb0580960a6`; health/readiness returned HTTP 200 |
 | Live OpenAI/OCR providers | NOT RUN | No paid provider call was made |
 
 ## Governance state
