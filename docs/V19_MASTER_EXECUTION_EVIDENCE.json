@@ -31,8 +31,8 @@
   "deployment": {
     "service": "proofpath-atlas-staging-onma",
     "region": "Singapore",
-    "commit": "9779691a05f90120c2e270234ee5edb0580960a6",
-    "deploy_id": "dep-dcdbb2e1egvs73bc2vbg",
+    "commit": "526b591d4415182c145719ee207dd865211a666a",
+    "deploy_id": "dep-dcdbc7e8bjmc73a1aas0",
     "status": "live",
     "health_http": 200,
     "readiness_http": 200,
@@ -51,7 +51,7 @@
     "reviewer_ledger_db_run": "PASS_DISPOSABLE_34_FILES_153_TESTS_ENABLED_AND_DISABLED_HTTP",
     "reviewer_ledger_enabled_http": "PASS_3_DECISIONS_3_AUDIT_EVENTS_APPEND_ONLY_FK_RATE_LIMIT_CSRF",
     "reviewer_ledger_disabled_http": "PASS_503_ZERO_DECISIONS_ZERO_AUDIT_EVENTS",
-    "render_deployment": "PASS_LIVE_9779691A_DEP_DCDBB2E1EGVS73BC2VBG",
+    "render_deployment": "PASS_LIVE_526B591D_DEP_DCDBC7E8BJMC73A1AAS0",
     "shared_catalogue_write": "NOT_RUN",
     "authenticated_student_and_admin_browser_qa": "BLOCKED_NO_AUTHENTICATED_OWNER_SESSION"
   },
