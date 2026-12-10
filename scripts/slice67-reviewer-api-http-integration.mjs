@@ -16,6 +16,7 @@ const password = process.env.SLICE67_TEST_PASSWORD;
 if (!password) throw new Error('SLICE67_TEST_PASSWORD is required for the isolated test runner');
 const claimId = 'S62-C001';
 const entityId = 'programme:ca:ubc:vancouver:computer-science:bsc';
+const sourceId = 'S62-UBC-CS';
 const evidenceSha256 = 'd245b15fef2530d14d833d0305017f881f022e4199ba83c39220bcd039fb2e92';
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
@@ -81,7 +82,7 @@ try {
   assert(timelineBefore.status === (expectedFlag ? 200 : 503), 'Feature-flag GET behavior did not match the isolated configuration');
   const beforeCounts = await pool.query(`SELECT (SELECT count(*) FROM reviewer_decision_ledger)::int AS decisions, (SELECT count(*) FROM audit_events WHERE action='catalogue.reviewer_decision')::int AS audit_events`);
 
-  const decision = { referenceType: 'claim', referenceId: claimId, entityId, decisionType: 'REQUEST_MORE_EVIDENCE', rationale: 'Synthetic reviewer requested the missing country-selector evidence.', evidenceSha256, reviewerId: studentId, auditMetadata: { fixture: 'slice67' } };
+  const decision = { referenceType: 'claim', referenceId: claimId, entityId, sourceId, decisionType: 'REQUEST_MORE_EVIDENCE', rationale: 'Synthetic reviewer requested the missing country-selector evidence.', evidenceSha256, reviewerId: studentId, auditMetadata: { fixture: 'slice67' } };
   const missingCsrf = await http(adminJar, '/api/admin/catalogue-review/decisions', { method: 'POST', body: decision });
   assert(missingCsrf.status === 403, `Mutation without CSRF expected 403, got ${missingCsrf.status}`);
   const post = await http(adminJar, '/api/admin/catalogue-review/decisions', { method: 'POST', headers: { 'x-csrf-token': csrf(adminJar) }, body: decision });
@@ -108,7 +109,7 @@ try {
     assert(unknownClaim.status === 400, `Unknown claim expected 400, got ${unknownClaim.status}`);
     const entityMismatch = await http(adminJar, '/api/admin/catalogue-review/decisions', { method: 'POST', headers: { 'x-csrf-token': csrf(adminJar) }, body: { ...decision, entityId: 'programme:synthetic:mismatch', rationale: 'Synthetic entity mismatch rejection.' } });
     assert(entityMismatch.status === 400, `Entity mismatch expected 400, got ${entityMismatch.status}`);
-    const duplicate = await http(adminJar, '/api/admin/catalogue-review/decisions', { method: 'POST', headers: { 'x-csrf-token': csrf(adminJar) }, body: { referenceType: 'duplicate', referenceId: 'D62-001', entityId, decisionType: 'CONFIRM_DUPLICATE', rationale: 'Synthetic duplicate relationship confirmation.', evidenceSha256, auditMetadata: { fixture: 'slice67' } } });
+    const duplicate = await http(adminJar, '/api/admin/catalogue-review/decisions', { method: 'POST', headers: { 'x-csrf-token': csrf(adminJar) }, body: { referenceType: 'duplicate', referenceId: 'D62-001', entityId, sourceId, decisionType: 'CONFIRM_DUPLICATE', rationale: 'Synthetic duplicate relationship confirmation.', evidenceSha256, auditMetadata: { fixture: 'slice67' } } });
     assert(duplicate.status === 201, `Duplicate relationship decision expected 201, got ${duplicate.status}`);
     const studentPost = await http(studentJar, '/api/admin/catalogue-review/decisions', { method: 'POST', headers: { 'x-csrf-token': csrf(studentJar) }, body: decision });
     assert(studentPost.status === 403, `Student mutation expected 403, got ${studentPost.status}`);

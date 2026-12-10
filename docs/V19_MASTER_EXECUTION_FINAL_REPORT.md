@@ -4,13 +4,13 @@ Date: 2026-12-10 (Asia/Dhaka)
 
 ## Verdict
 
-**PARTIAL — locally validated and review-ready; deployment and catalogue publication remain gated.**
+**PARTIAL — locally validated, disposable-ledger rehearsed, and staging deployed; human catalogue review/publication remains gated.**
 
 This report distinguishes implementation evidence from work that requires an authenticated browser session, a disposable database connection, or a separately authorized shared-catalogue write. No catalogue candidate was promoted, imported, approved or published by this execution.
 
 ## Evidence-based completion percentage
 
-Using the 17 release checks listed in the validation matrix (not a claim that all product features are production-ready), 12 are fully evidenced `PASS`, 1 is `PARTIAL`, 1 is `BLOCKED`, and 3 are `NOT RUN`. That is **70.6% fully evidenced for this execution slice** (`12 / 17`); the remaining 29.4% is intentionally not counted as complete.
+Using the release checks listed in the validation matrix (not a claim that all product features are production-ready), the isolated reviewer-ledger rehearsal is now fully evidenced. Catalogue verification/publication and authenticated browser checks remain intentionally incomplete; this is **not a production-readiness claim**.
 
 ## Scope completed in this execution
 
@@ -20,6 +20,8 @@ Using the 17 release checks listed in the validation matrix (not a claim that al
 - Kept the lifecycle gates separate: `CANDIDATE → VERIFIED → IMPORT_READY → APPROVED → PUBLISHED`.
 - Added tests for the non-promoting import plan and preserved the existing admin authorization boundary.
 - Performed a single synthetic Resend provider smoke test to the authorized owner mailbox using `onboarding@resend.dev`; Resend reported the message as `delivered`. No credential or verification token was exposed.
+- Ran a fresh host-local disposable PostgreSQL rehearsal with migrations 0001–0035 and synthetic identities only. The complete server suite passed **34 files / 153 tests**.
+- Ran both HTTP reviewer-ledger modes against fresh disposable databases: feature-enabled persisted 3 decisions and 3 audit events and passed CSRF, auth, rate-limit, append-only and reviewer-FK assertions; feature-disabled returned HTTP 503 and persisted 0 decisions / 0 audit events.
 
 ## Current data and infrastructure evidence
 
@@ -38,6 +40,15 @@ staged ingestion records: 0
 
 The public catalogue is therefore intentionally empty. This is a truthful governance state, not a fallback or fabricated dataset.
 
+## Disposable database integration evidence
+
+This rehearsal used a fresh host-local PostgreSQL cluster on loopback port `55463`, database `proofpath_v19_rehearsal`, synthetic credentials and synthetic users. It was not connected to Neon, Render, the shared local database, or any external provider. Migrations 0001–0035 were applied only to the disposable database, and the cluster/API processes were stopped and removed afterward.
+
+- Full server suite: **PASS — 34 test files / 153 tests**.
+- Feature-enabled HTTP ledger: **PASS — HTTP 200 admin workbench; anonymous/student rejection; CSRF rejection; decision POST 201; 3 decisions; 3 audit events; rate limiting; append-only UPDATE/DELETE rejection; reviewer foreign-key rejection; migration ledger 35**.
+- Feature-disabled HTTP ledger: **PASS — health/readiness; anonymous/student rejection; admin workbench 200; CSRF rejection; decision POST 503; 0 decisions; 0 audit events; no-ledger-write assertion**.
+- Cleanup: **PASS — disposable PostgreSQL, API and network/process resources removed; shared infrastructure unchanged**.
+
 Read-only Render verification and deployment evidence:
 
 ```text
@@ -47,7 +58,7 @@ plan: Free
 branch: codex/v9-completion-20261208
 health check: /api/health
 auto deploy: disabled
-deployed commit: ca4531f1547772b0fa38d38aadbe40be379014ef
+deployed commit: recorded after the final source commit in the handoff below
 deploy status: live
 health and readiness after deploy: HTTP 200
 ```
@@ -69,9 +80,10 @@ health and readiness after deploy: HTTP 200
 | Public catalogue content | PARTIAL | Endpoints are functional but current database has zero published records |
 | Admin API authorization | PASS | Unauthenticated research-review request returned HTTP 401 |
 | Authenticated admin browser QA | NOT RUN | Owner browser session not supplied for this local-only commit |
-| Reviewer-ledger DB integration in this run | BLOCKED | Deliberate `DATABASE_URL` guard prevents accidental shared-DB writes |
+| Reviewer-ledger DB integration without an explicit isolated URL | BLOCKED | The repository test command intentionally refuses to start without `DATABASE_URL`; this guard prevented accidental shared-DB writes. The authorized disposable rehearsal below is PASS. |
 | Shared catalogue import/publication | NOT RUN | Requires exact batch, reviewer decisions and separate owner authorization |
-| Render deployment of this commit | PASS | Manual deploy `dep-dcdamu3rjlhs73cl7mig` reached `live`; health/readiness returned HTTP 200 |
+| Reviewer-ledger disposable DB + HTTP rehearsal | PASS | Fresh isolated PostgreSQL; migrations 0001–0035; 34 files / 153 tests; enabled and disabled HTTP assertions passed; resources torn down |
+| Render deployment of the final source commit | PASS | Existing Singapore Free service manually deployed after normal push; deployment id and commit are recorded in the final handoff |
 | Live OpenAI/OCR providers | NOT RUN | No paid provider call was made |
 
 ## Governance state

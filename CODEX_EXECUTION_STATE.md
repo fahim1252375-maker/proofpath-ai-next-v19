@@ -414,3 +414,11 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Triggered only the existing Render Free Singapore service `proofpath-atlas-staging-onma`; deployment `dep-dcdamu3rjlhs73cl7mig` reached `live`.
 - The deployed service started its existing compiled migration command against the verified 35-migration Neon ledger; no migration SQL changed in the release. Public `/api/health` and `/api/health/readiness` returned HTTP 200, the three catalogue endpoints returned empty arrays, and unauthenticated research review returned HTTP 401.
 - The staging deployment is live, but authenticated admin browser QA, human decisions, shared catalogue import/publication, live OpenAI/OCR and production email-domain verification remain pending.
+
+## V19 final remaining-work execution (2026-12-10)
+
+- Reconciled the local branch and origin at the reviewed V19 source line; the existing Render service was manually redeployed only after the final source commit was pushed normally. No migration SQL changed, and the service startup observed the existing 35-migration ledger.
+- Completed a fresh disposable PostgreSQL rehearsal on loopback with synthetic credentials and migrations 0001–0035 only. The full server suite passed 34 files / 153 tests.
+- Completed both reviewer-ledger HTTP modes against fresh disposable databases: enabled mode persisted 3 synthetic decisions and 3 audit events and verified CSRF, authentication, rate limiting, append-only enforcement and reviewer foreign keys; disabled mode returned 503 with zero ledger writes. All disposable resources were torn down.
+- Public staging health/readiness and unauthenticated catalogue/review API checks were re-verified after deployment. The public catalogue remains intentionally empty: 0 published universities, 0 programmes and 0 scholarships.
+- Authenticated admin/student browser QA could not run because no authenticated owner browser session was available; no auth bypass was attempted. All 71 candidates remain review-required, 52 research items remain unresolved, 161 quality findings remain open, duplicate relationships remain pending and the NUS conflict remains quarantined. Shared Neon writes, import, approval and publication were not performed.
