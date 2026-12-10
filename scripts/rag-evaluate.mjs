@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { parseCsv } from '../server/src/modules/data-lifecycle/pipeline.ts';
 import { evaluateSeparatedRetrieval, retrieveLexical, retrieveLexicalBaseline } from '../server/src/modules/data-lifecycle/retrieval.ts';
@@ -9,6 +10,37 @@ const evaluationDir = 'catalogue/research/global/execution-slice-6.20-rag-evalua
 const goldenPath = `${evaluationDir}/golden_queries.json`;
 const heldoutPath = `${evaluationDir}/heldout_queries.json`;
 const developmentPath = 'catalogue/research/global/execution-slice-6.23-evidence-calibration-20261207/development_calibration_queries.json';
+const requiredInputs = [source, goldenPath, heldoutPath, developmentPath];
+const missingInputs = (await Promise.all(requiredInputs.map(async file => {
+  try { await access(path.join(root, file)); return null; } catch { return file; }
+}))).filter(Boolean);
+if (missingInputs.length) {
+  const previewPath = path.join(root, 'research-preview/candidate_ingestion_preview.json');
+  const previewBytes = await readFile(previewPath);
+  const preview = JSON.parse(previewBytes.toString('utf8'));
+  const runStamp = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-');
+  const outputRelative = `catalogue/research/global/execution-slice-v21-rag-evaluation-${runStamp}`;
+  const outputDir = path.join(root, outputRelative);
+  await mkdir(outputDir);
+  const status = {
+    schema: 'proofpath.rag.evaluation-status.v1',
+    status: 'BLOCKED_MISSING_RETRIEVAL_DATASET_OR_LABELS',
+    generatedAt: new Date().toISOString(),
+    candidatePreview: 'research-preview/candidate_ingestion_preview.json',
+    candidatePreviewSha256: createHash('sha256').update(previewBytes).digest('hex'),
+    candidateCount: preview.recordCounts?.total ?? preview.records?.length ?? 0,
+    missingInputs,
+    reason: 'The original Slice 6.2 catalogue CSV and versioned golden, held-out, and development query labels are absent. Candidate records are review-only and cannot substitute for evaluation labels.',
+    scores: null,
+    database_written: false,
+    import_performed: false,
+    publication_performed: false,
+  };
+  await writeFile(path.join(outputDir, 'evaluation_status.json'), `${JSON.stringify(status, null, 2)}\n`);
+  await writeFile(path.join(root, 'docs/V21_RAG_EVALUATION_REPORT.md'), `# V21 Retrieval Evaluation Status\n\n**BLOCKED — evaluation labels and the original retrieval CSV are unavailable.**\n\nThe surviving review-only preview contains ${status.candidateCount} candidate records (${status.candidatePreviewSha256}). It is not used to create evaluation labels or claim retrieval accuracy. The original Slice 6.2 CSV, golden query set, held-out query set, and development calibration set are missing.\n\nNo query scores were generated, no database was written, and no records were imported or published. Status artifact: \`${outputRelative}/evaluation_status.json\`.\n`);
+  console.log(JSON.stringify(status));
+  process.exit(0);
+}
 const records = parseCsv(await readFile(path.join(root, source), 'utf8'));
 const golden = JSON.parse(await readFile(path.join(root, goldenPath), 'utf8'));
 const heldout = JSON.parse(await readFile(path.join(root, heldoutPath), 'utf8'));

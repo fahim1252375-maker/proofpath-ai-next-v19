@@ -22,11 +22,11 @@ export type IngestionRun = {
 };
 
 export const DEFAULT_INPUTS = [
-  'catalogue/research/global/execution-slice-6.2-catalogue-governance-20261207/catalogue_research.csv',
+  'research-preview/candidate_ingestion_preview.csv',
+  'research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv',
+  'research-handoff/CUMULATIVE_SOURCES.csv',
   'catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv',
-  'catalogue/research/global/coverage-completion-tranche5a-20261205/data/canonical-entity-registry.csv',
-  'catalogue/research/global/coverage-completion-tranche5a-20261205/data/canonical-award-registry.csv',
-  'catalogue/research/global/execution-slice-6.15-preflight-20261207/machine_readable_summary.json',
+  'catalogue/research/phase2g-tranche-001/universities.csv',
 ];
 
 export function sha256(content: Buffer | string) {

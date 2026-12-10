@@ -1,0 +1,4055 @@
+[
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 2,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 2,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 3,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 3,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 4,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 4,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 5,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 5,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 6,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 6,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 7,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 7,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 8,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 8,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 9,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 9,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 10,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 10,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 11,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 11,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 12,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 12,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 13,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 13,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 14,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 14,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 15,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 15,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 16,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 16,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 17,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 17,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 18,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 18,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 19,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 19,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 20,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 20,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 21,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 21,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 22,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 22,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 23,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 23,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 24,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 24,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 25,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 25,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 26,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 26,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 27,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 27,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 28,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 28,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 29,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 29,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 30,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 30,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 31,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 31,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 32,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 32,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 33,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 33,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 34,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 34,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 35,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 35,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 36,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 36,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 37,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 37,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 38,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 38,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 39,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 39,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 40,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 40,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 41,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 41,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 42,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 42,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 43,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 43,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 44,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 44,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 45,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 45,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 46,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 46,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 47,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 47,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 48,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 48,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 49,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 49,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 50,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 50,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 51,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 51,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 52,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 52,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 53,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 53,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 54,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 54,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 55,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 55,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 56,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 56,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 57,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 57,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 58,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 58,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 59,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 59,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 60,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 60,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 61,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 61,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 62,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 62,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 63,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 63,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 64,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 64,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 65,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 65,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 66,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 66,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 67,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 67,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 68,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 68,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 69,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 69,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 70,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 70,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 71,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 71,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 72,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-preview/candidate_ingestion_preview.csv",
+    "rowNumber": 72,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 103,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 104,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 106,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 108,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 109,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 110,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 111,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 112,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 113,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 114,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 115,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 116,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 117,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 125,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 127,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 128,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 129,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 130,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 131,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 132,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 133,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 136,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 137,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 138,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 139,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 140,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 141,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 142,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 143,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 144,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 145,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 146,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 148,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 150,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 151,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 152,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 153,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 154,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 155,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 156,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 157,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 188,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 193,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 194,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 195,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 196,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 197,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 198,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 199,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 200,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 201,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 202,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 203,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 204,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 205,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 206,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 207,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 208,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 209,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 210,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 211,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 212,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 213,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 214,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 215,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 216,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 217,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 218,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 219,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 220,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 221,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 221,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 222,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 223,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 224,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 225,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 225,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 226,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 227,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 227,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 228,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 229,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 230,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 231,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 231,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 232,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 232,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 233,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 234,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 235,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 236,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 237,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 238,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 239,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 240,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 241,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 242,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 243,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 244,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 245,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 246,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 247,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 248,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 249,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 250,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 251,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 252,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 253,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 254,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 255,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 256,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 257,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 257,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 258,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 259,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 260,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 261,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 261,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 262,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 263,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 263,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 264,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 265,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 266,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 267,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 267,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 268,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 268,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 269,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 270,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 271,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 272,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 272,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 273,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 274,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 275,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 276,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 277,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 278,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 279,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 280,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 280,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 281,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 282,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 283,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 284,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 285,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 286,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 287,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 288,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 288,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 95,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 136,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 141,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 142,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 143,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 144,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 145,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 146,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 147,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 169,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 173,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 175,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 192,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 2,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 3,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 4,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 5,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 6,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 7,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 8,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 9,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 10,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 11,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 12,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 13,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 14,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 15,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 16,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 17,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 18,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 19,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 20,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 21,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 22,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 23,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 24,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 25,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 26,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 27,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 28,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 29,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 30,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 31,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 32,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 33,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 34,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 35,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "HUMAN_REVIEW_REQUIRED",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 36,
+    "message": "Record contains pending, unknown or review-required evidence."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 2,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 3,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 4,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 5,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 6,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 7,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 8,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 9,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 10,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 11,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 12,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 13,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 14,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 15,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 16,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 17,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 18,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 19,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 20,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 21,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 22,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 23,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 24,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 25,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 26,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 27,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 28,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 29,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 30,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "GENERATED_RECORD_KEY",
+    "sourceFile": "catalogue/research/phase2g-tranche-001/universities.csv",
+    "rowNumber": 31,
+    "field": "_ingestion_record_key",
+    "message": "A deterministic ingestion key was assigned because the source row has no stable source identifier; human identity review remains required."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 26,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:2."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 28,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:17."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 30,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:12."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 32,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:3."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 34,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:4."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 36,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:20."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 38,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:5."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 40,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:6."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 42,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 44,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:8."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 46,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:11."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 48,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:9."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 50,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:10."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 52,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:14."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 54,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:15."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 56,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:13."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 58,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:18."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 60,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:16."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 62,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:21."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 64,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:19."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 66,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:25."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 68,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:23."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 70,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:24."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 90,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:84."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 92,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:85."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 118,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:98."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 119,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:98."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 120,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:98."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 121,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:98."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 122,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:101."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 123,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:102."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 124,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:105."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 126,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:107."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 134,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:99."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv",
+    "rowNumber": 135,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:100."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 2,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:73."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 4,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:88."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 6,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:20."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 8,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:24."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 9,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:23."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 10,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:96."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 11,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:80."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 12,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:13."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 13,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:69."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 15,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:45."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 16,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:93."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 17,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:86."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 19,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:37."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 20,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:15."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 21,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:3."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 23,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:31."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 24,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:33."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 25,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:91."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 26,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:95."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 27,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:89."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 28,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:85."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 29,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:21."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 30,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:51."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 31,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:94."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 32,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:83."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 34,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:12."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 35,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:41."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 37,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:87."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 39,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:55."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 40,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 42,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:53."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 43,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:22."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 44,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:4."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 45,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:10."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 46,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:57."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 47,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:79."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 48,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:97."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 49,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:81."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 50,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:67."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 52,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:43."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 53,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:16."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 54,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:17."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 55,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:63."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 56,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:14."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 59,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:47."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 60,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:35."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 61,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:29."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 62,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:2."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 63,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:72."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 64,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:5."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 65,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:6."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 66,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:9."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 67,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:76."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 68,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:74."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 69,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:49."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 70,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:71."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 71,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:8."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 72,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:27."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 73,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:61."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 74,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:18."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 76,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:75."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 77,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:84."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 80,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:78."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 81,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:19."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 83,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:39."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 85,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:11."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 87,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:59."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 88,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:25."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 89,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:65."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 91,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:82."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 94,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:77."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 96,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:98."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 97,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:99."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 98,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:100."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 99,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:101."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 100,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:102."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 101,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:105."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 102,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:107."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 103,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:147."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 104,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:149."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 106,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:158."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 107,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:159."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 108,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:160."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 109,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:161."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 110,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:162."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 111,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:163."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 112,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:164."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 113,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:165."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 114,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:166."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 115,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:167."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 116,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:168."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 117,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:169."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 118,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:170."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 119,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:171."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 120,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:172."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 121,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:173."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 122,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:174."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 123,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:175."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 124,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:176."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 125,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:177."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 126,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:178."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 127,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:179."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 128,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:180."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 129,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:181."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 130,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:182."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 131,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:183."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 132,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:184."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 133,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:185."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 134,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:186."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 135,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:187."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 136,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:188."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 137,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:189."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 138,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:190."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 139,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:191."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 140,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:192."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 141,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:193."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 142,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:194."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 143,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:195."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 144,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:196."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 145,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:197."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 146,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:198."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "research-handoff/CUMULATIVE_SOURCES.csv",
+    "rowNumber": 147,
+    "message": "Stable identifier duplicates research-handoff/CUMULATIVE_FIELD_EVIDENCE.csv:199."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 3,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:2."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 4,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:2."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 8,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 9,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 10,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 11,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:7."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 13,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:12."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 14,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:12."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 15,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:12."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 19,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:17."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 22,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:21."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 23,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:21."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 24,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:21."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 27,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:25."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 29,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:28."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 31,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:28."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 34,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:33."
+  },
+  {
+    "severity": "review_required",
+    "code": "DUPLICATE_STABLE_ID",
+    "sourceFile": "catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv",
+    "rowNumber": 36,
+    "message": "Stable identifier duplicates catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207/evidence_review_matrix.csv:32."
+  }
+]

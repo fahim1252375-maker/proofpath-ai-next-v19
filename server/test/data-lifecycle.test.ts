@@ -9,6 +9,30 @@ import { parseCsv, parseHtml, readInput, runIngestion, validateRecord } from '..
 
 const execFile = promisify(execFileCallback);
 
+function syntheticTwoPagePdf() {
+  const content = 'BT /F1 12 Tf 40 700 Td (Synthetic ProofPath PDF fixture) Tj ET';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << >> /Contents 7 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
+    '<< /Length 0 >>\nstream\n\nendstream',
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xrefOffset = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  return Buffer.from(pdf, 'ascii');
+}
+
 describe('offline data lifecycle pipeline', () => {
   it('parses quoted CSV values and preserves fields', () => {
     expect(parseCsv('candidate_id,source_url\nabc,"https://example.invalid/a,b"')).toEqual([{ candidate_id: 'abc', source_url: 'https://example.invalid/a,b' }]);
@@ -69,11 +93,12 @@ describe('offline data lifecycle pipeline', () => {
     }
   });
 
-  it('extracts page-level text from a synthetic PDF and flags scanned pages', async () => {
-    const pages = await parsePdf(await readFile(path.resolve('artifacts/slice52-browser/synthetic-sop.pdf')));
+  it('extracts page-level text from a self-contained synthetic PDF and flags scanned pages', async () => {
+    const pages = await parsePdf(syntheticTwoPagePdf());
     expect(pages.length).toBeGreaterThan(0);
     expect(pages.every(page => page.page_number > 0 && page.page_count === pages.length)).toBe(true);
     expect(pages.some(page => page.page_text.length > 0)).toBe(true);
+    expect(pages.some(page => page.scanned_pdf_detected)).toBe(true);
   });
 
   it('routes XLSX and PDF inputs through the offline failure-safe boundary', async () => {
