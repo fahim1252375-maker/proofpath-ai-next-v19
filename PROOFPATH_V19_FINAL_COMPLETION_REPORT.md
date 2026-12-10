@@ -23,6 +23,6 @@ No credentials should be pasted into chat or committed to Git.
 ## Upload-ready source package
 
 - `release/proofpath-ai-v19-upload-ready.zip`
-- SHA-256: `be13e9a0e6039170efdb3d9dbd1ace9d4f6279ee78d42de5bbe8a8a39e3375aa`
+- SHA-256: see the adjacent `release/proofpath-ai-v19-upload-ready.zip.sha256` file (generated from the final archive)
 - ZIP integrity: PASS
 - Nested ZIPs, real environment files, logs, keys and `.DS_Store`: excluded
