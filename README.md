@@ -2,6 +2,12 @@
 
 ProofPath AI is an evidence-led international education research workspace. Its catalogue only exposes records approved through the administrator review workflow. Copilot uses published-only grounded retrieval and deterministic matching; private in-app alerts are available, while email, push and calendar delivery are not configured.
 
+## V20 execution status (2026-12-10)
+
+The current V20 completion pass keeps the existing React/Vite frontend, Express API, PostgreSQL schema and authentication boundary intact. Local checks pass (client/server typechecks, production build, 23 focused test files / 100 tests, and deterministic research preview). The existing Singapore staging service is healthy at [proofpath-atlas-staging-onma.onrender.com](https://proofpath-atlas-staging-onma.onrender.com). The public catalogue intentionally contains no published records until the 71 retained research candidates receive field-level evidence and named human decisions; no sample records are used to fill the UI.
+
+The V19/V20 evidence reports distinguish implemented, tested, deployed, blocked and not-run work. Authenticated browser QA requires an owner session; live OpenAI/OCR calls require approved provider credentials; catalogue import, approval and publication require a separate owner authorization for an exact SHA-256 manifest. See [the V20 completion report](docs/V20_FINAL_EXECUTION_REPORT.md) and [remaining limitations](docs/V20_REMAINING_LIMITATIONS.md).
+
 ## Local development
 
 Requirements: Node.js 22, npm, and Docker Compose.

@@ -1,0 +1,64 @@
+{
+  "schema": "proofpath.v20.final-execution-evidence.v1",
+  "generated_at": "2026-12-10",
+  "verdict": "PARTIAL",
+  "repository": {
+    "branch": "codex/v9-completion-20261208",
+    "github_head": "14929817d63e2eb4f183818e14e5f9c889dfb22c",
+    "render_runtime_commit": "526b591d4415182c145719ee207dd865211a666a",
+    "github_render_difference": "documentation_only"
+  },
+  "deployment": {
+    "service": "proofpath-atlas-staging-onma",
+    "region": "Singapore",
+    "deploy_id": "dep-dcdbc7e8bjmc73a1aas0",
+    "status": "live",
+    "health_http": 200,
+    "readiness_http": 200,
+    "catalogue_endpoints": "200_empty_arrays",
+    "protected_admin_endpoint_without_session": 401
+  },
+  "research": {
+    "university_candidates": 30,
+    "programme_candidates": 25,
+    "scholarship_or_award_candidates": 16,
+    "total_candidates": 71,
+    "unresolved_items": 52,
+    "quality_findings": 161,
+    "verified": 0,
+    "import_ready": 0,
+    "approved": 0,
+    "published": 0,
+    "duplicate_relationships": "4_pending_human_review",
+    "nus_conflict": "quarantined"
+  },
+  "validation": {
+    "client_typecheck": "PASS",
+    "server_typecheck": "PASS",
+    "production_build": "PASS",
+    "safe_test_suite": "PASS_23_FILES_100_TESTS",
+    "full_disposable_server_suite": "PASS_34_FILES_153_TESTS",
+    "disposable_reviewer_http_enabled": "PASS_3_DECISIONS_3_AUDIT_EVENTS",
+    "disposable_reviewer_http_disabled": "PASS_503_ZERO_WRITES",
+    "research_preview": "PASS_DATABASE_WRITTEN_FALSE",
+    "git_diff_check": "PASS",
+    "authenticated_browser_qa": "BLOCKED_NO_OWNER_SESSION",
+    "official_source_closure": "BLOCKED_HUMAN_REVIEW_REQUIRED",
+    "shared_catalogue_write": "NOT_RUN",
+    "live_openai_ocr": "NOT_RUN",
+    "custom_email_domain": "NOT_RUN"
+  },
+  "safety": {
+    "shared_neon_modified": false,
+    "shared_catalogue_written": false,
+    "migrations_changed": false,
+    "secrets_exposed": false,
+    "synthetic_data_only_for_rehearsal": true
+  },
+  "archive": {
+    "path": "release/proofpath-ai-v19-final-upload-ready.zip",
+    "sha256": "see accompanying checksum file",
+    "integrity": "PASS",
+    "secret_exclusion": "PASS"
+  }
+}
