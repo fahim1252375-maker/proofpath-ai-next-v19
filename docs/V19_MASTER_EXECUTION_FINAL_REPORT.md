@@ -8,6 +8,10 @@ Date: 2026-12-10 (Asia/Dhaka)
 
 This report distinguishes implementation evidence from work that requires an authenticated browser session, a disposable database connection, or a separately authorized shared-catalogue write. No catalogue candidate was promoted, imported, approved or published by this execution.
 
+## Evidence-based completion percentage
+
+Using the 17 release checks listed in the validation matrix (not a claim that all product features are production-ready), 12 are fully evidenced `PASS`, 1 is `PARTIAL`, 1 is `BLOCKED`, and 3 are `NOT RUN`. That is **70.6% fully evidenced for this execution slice** (`12 / 17`); the remaining 29.4% is intentionally not counted as complete.
+
 ## Scope completed in this execution
 
 - Audited the retained V19 research package and preserved all 71 candidate rows, source lineage, unresolved items, duplicate relationships and NUS quarantine.
