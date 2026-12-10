@@ -4,7 +4,7 @@ Audit date: 2026-12-10 (Asia/Dhaka)
 
 ## Scope and safety
 
-This audit inspected `catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip` locally. No Neon query, catalogue import, publication, Render mutation, provider call, Git push, or shared-database write was performed.
+This audit inspected `catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip` locally. No Neon query, catalogue import, publication, Render mutation, provider call, or shared-database write was performed during the audit.
 
 ## PASS
 
