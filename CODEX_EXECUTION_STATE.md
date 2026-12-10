@@ -423,3 +423,10 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Public staging health/readiness and unauthenticated catalogue/review API checks were re-verified after deployment. The public catalogue remains intentionally empty: 0 published universities, 0 programmes and 0 scholarships.
 - Authenticated admin/student browser QA could not run because no authenticated owner browser session was available; no auth bypass was attempted. All 71 candidates remain review-required, 52 research items remain unresolved, 161 quality findings remain open, duplicate relationships remain pending and the NUS conflict remains quarantined. Shared Neon writes, import, approval and publication were not performed.
 - Final source commit `526b591d4415182c145719ee207dd865211a666a` is live on Render deployment `dep-dcdbc7e8bjmc73a1aas0`; `/api/health` and `/api/health/readiness` returned HTTP 200, catalogue endpoints returned empty arrays, and protected research-review endpoints returned HTTP 401 without a session.
+
+## V20 final product completion and launch execution (2026-12-10)
+
+- Re-ran safe local validation: client/server typechecks, production build, research preview and the 23-file / 100-test governance/provider/static suite passed. The build retains known large-chunk advisories but completed successfully.
+- Independently reconciled GitHub HEAD `14929817d63e2eb4f183818e14e5f9c889dfb22c` against the deployed runtime commit `526b591d4415182c145719ee207dd865211a666a`; the difference was documentation-only. V20 evidence and limitations were then added without changing application or migration code.
+- Public staging health/readiness remains HTTP 200; public catalogue endpoints return truthful empty arrays and protected research-review endpoints reject unauthenticated requests with HTTP 401.
+- The 71 retained candidates remain review-required (0 verified/import-ready/approved/published), with 52 unresolved items, 161 quality findings, four duplicate relationships pending human review and the NUS conflict quarantined. No shared Neon write, import, approval, publication, provider call or authentication bypass occurred.
