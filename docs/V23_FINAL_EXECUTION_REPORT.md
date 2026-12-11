@@ -7,7 +7,8 @@
 - Source branch: `codex/v23-full-product-20261211`
 - Target branch: `codex/v9-completion-20261208`
 - Target commit reconciled before work: `c5cef293346036289e11f10d054f6883d4fcd51b`
-- Pull request: pending creation after the source branch is pushed; this report will be updated with its URL.
+- Draft pull request: [#3](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/3), into `codex/v9-completion-20261208`. CI started on the initial PR head.
+- Initial implementation/evidence commit: `6b891d6a09de36b1e74c6d13cb4be56ae40baa18`; the documentation follow-up will advance the PR head.
 - Merge commit: none; the V23 PR must receive normal review and merge before the attached execution prompt permits deployment.
 - Final release ZIP: not created. The prompt requires that archive to come from the exact deployed merge commit. A separate PR-review candidate archive will be prepared after the branch is pushed and clearly labeled as non-release.
 
