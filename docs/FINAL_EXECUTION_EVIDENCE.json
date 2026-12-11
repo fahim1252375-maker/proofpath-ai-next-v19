@@ -8,6 +8,13 @@
     "base_commit": "e85334425c85cbc37fde4fb2a616682869bdba02",
     "v22_branch": "codex/v22-master-20261211",
     "v22_implementation_commit": "07c861d51c007780200cd8a516746bf63bfc3117",
+    "pull_request": {
+      "number": 2,
+      "url": "https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/2",
+      "state": "OPEN",
+      "draft": true,
+      "implementation_ci": "PASS_2_VERIFICATION_JOBS"
+    },
     "migration_sql_changed": false
   },
   "deployment": {

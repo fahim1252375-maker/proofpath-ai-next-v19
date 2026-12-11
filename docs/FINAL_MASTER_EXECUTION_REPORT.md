@@ -8,7 +8,7 @@ Result: **PARTIAL**. Safe implementation and local verification are complete; re
 - Repository: `fahim1252375-maker/proofpath-ai-next-v19` (`origin`).
 - Render-connected base branch: `codex/v9-completion-20261208`, commit `e85334425c85cbc37fde4fb2a616682869bdba02`.
 - V22 branch: `codex/v22-master-20261211`, based directly on that commit. Implementation commit: `07c861d51c007780200cd8a516746bf63bfc3117`.
-- V21 PR #1 is merged. GitHub authentication is available. A separate draft V22 PR is prepared from the V22 branch into the base branch.
+- V21 PR #1 is merged. [V22 Draft PR #2](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/2) is open from the V22 branch into the base branch; both GitHub verification jobs passed for implementation commit `07c861d`.
 - Read-only Render reconciliation from the V21 completion confirmed staging was live on `e85334425c85cbc37fde4fb2a616682869bdba02`, with auto-deploy disabled. The health and public catalogue APIs returned HTTP 200; public university, programme and scholarship arrays were empty. No V22 deployment was performed.
 - Older V20/V21 reports still name deployment commit `526b591...`; those historical statements are superseded by the post-merge Render readout. See [source reconciliation](V22_SOURCE_RECONCILIATION.md).
 
