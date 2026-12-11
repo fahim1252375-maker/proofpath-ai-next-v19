@@ -1,6 +1,6 @@
 # ProofPath AI — Codex Execution State
 
-Updated: 2026-12-07 (Asia/Dhaka)
+Updated: 2026-12-11 (Asia/Dhaka)
 
 ## Current target
 
@@ -443,7 +443,7 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 
 ## V23 research review staging bridge — 2026-12-11
 
-**Status: source implementation prepared; deployment and automated verification still pending.**
+**Historical state at initial V23 handoff: the source implementation was prepared; deployment and local automated verification were pending.**
 
 - Recovered the original `final-handoff.zip` from the conversation upload and restored it at `catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip`.
 - Verified all 44 manifest file hashes. ZIP SHA-256: `1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec`.
@@ -456,5 +456,16 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Live Render V22 deployment confirmed: `dep-dcdmk167bikc73es9d7g`, commit `c5cef293346036289e11f10d054f6883d4fcd51b`.
 - Live Neon staging baseline before V23: 35 migrations; 1 verified admin account; 0 university, programme, scholarship or ingestion records. No database writes were made during V23 preparation.
 - University list query plan measured at ~0.048 ms in Neon. The first-request timeout is more likely a Render Free cold start/connection wake-up than a slow SQL query, but a matching request trace is still needed.
-- `npm ci --include=dev` timed out while retrieving dependencies in the execution environment. Build, type-check, automated tests and authenticated browser QA are not yet verified.
-- V23 has not been pushed or deployed; the live site remains V22. See `docs/V23_RESEARCH_REVIEW_STAGING.md` and `docs/V23_FULL_PRODUCT_COMPLETION_STATUS.md`.
+- The first `npm ci --include=dev` attempt timed out. A later `npm ci --include=dev --no-audit --no-fund` succeeded; the subsequent build, full server suite and six-width browser matrix are recorded in the V23 local execution update below.
+- At the initial handoff the V23 branch had not been pushed or deployed. The live site remains V22; subsequent PR status is recorded in the final V23 report.
+
+
+## V23 local execution update — 2026-12-11
+
+- Reconciled V23 source against the Render-connected commit `c5cef293346036289e11f10d054f6883d4fcd51b`; preserved the V22 fixes and historical research artifacts.
+- Added runtime verification for the exact original ZIP, its 44-file embedded manifest, the pinned preview, nine source artifacts, and expected review-only candidate inventory. The verified archive remains authoritative where an old mirror differs.
+- Added administrator + CSRF protected, transaction-safe, idempotent staging to the private ingestion queue. No public catalogue table is written by this flow.
+- Fixed the production SPA fallback for Express 5 and an unnamed mobile workspace-search button after local browser QA exposed them.
+- `npm run build` passed. The PostgreSQL 17.6 server suite passed 37 files / 163 tests. Fresh and repeated migrations passed through 0035 on disposable databases. Dependency audit reported zero vulnerabilities; changed-file Gitleaks scan reported zero findings.
+- The local browser matrix result and limitations are recorded in `docs/V23_FINAL_EXECUTION_REPORT.md`.
+- No shared Neon write or Render deployment occurred. V23 is awaiting normal PR review/merge; a real owner/admin browser session is required before staging the 71 candidates in shared Neon. Candidates remain review-required and unpublished.

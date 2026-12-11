@@ -1,41 +1,34 @@
-# ProofPath AI V23 — Full Product Completion status
+# ProofPath AI V23 — Full product completion status
 
-**Release state: IN PROGRESS — not production-ready.**
+**Executive verdict: PARTIAL.** V23 code is implemented, built, and tested on an isolated PostgreSQL database. The source is not merged or deployed, and the shared review queue has not been staged.
 
-V23 begins from the supplied V22 upload-ready source archive (SHA-256 `88fb672c1c42c793ddc40f3b2979b73311cb1996d775de20099a5def0da4cc67`; archive comment `2707ff99d762320baa1281871928fea5b564c4ed`) and the live V22 deployment. It closes the first major data-governance gap: the original 71-candidate research packet can be staged into a persistent, administrator-only review queue without bypassing verification or publication controls. The live deployment commit is a separate Render merge commit listed below; V23 has not been deployed.
+## Completed
 
-## Completed in the V23 source package
+- Reconciled the supplied V23 package against the current Render-connected source line and preserved the original research evidence.
+- Added pinned archive/preview fingerprints, embedded 44-file manifest verification, source-artifact verification, and an inventory guard for all 71 candidates.
+- Added an administrator-only, CSRF-protected, transaction-safe and idempotent persistence flow for the private research review queue.
+- Added integration coverage for exact candidate/evidence counts, auth and CSRF denial, repeat/concurrent requests, audit actor, catalogue non-write, and rollback.
+- Fixed the Express 5 production SPA fallback discovered during browser QA and an unnamed mobile workspace-search control.
+- Installed dependencies; client/server typechecks and the production build pass; the full server suite passes 37 files / 163 tests.
+- Rehearsed fresh/repeated migrations through 0035 on disposable PostgreSQL 17.6. No V23 migration is required.
+- Dependency audits report zero vulnerabilities. Gitleaks reports zero findings in changed files.
 
-- Recovered the exact original research handoff ZIP and verified its 44 manifest file hashes.
-- Added runtime source-archive SHA-256 verification.
-- Added idempotent, admin-only, CSRF-protected research packet staging.
-- Preserved the 71 candidates, 9 source artifacts, 813 lineage rows and 161 quality findings as review-required data.
-- Added a visible admin action and database staging status.
-- Kept public catalogue writes, approval and publication separate from candidate staging.
-- Added a regression test for the expected packet shape and persistence schema.
+## External release gates
 
-## Not yet completed
+1. **GitHub review and merge:** a draft V23 PR must pass CI and receive a normal review. The attached master prompt explicitly requires review completion and a normal merge before deployment; this chat cannot self-approve or bypass that gate.
+2. **Render staging deployment:** after merge, manually deploy the exact merge commit to the existing Render service; automatic deployment is disabled. This execution made no Render changes.
+3. **Owner-admin browser flow:** no real owner/admin browser session was available. After deployment, an owner/admin must authenticate, stage the packet from the UI, and verify the exact row counts and governance states.
+4. **Final release package:** create and verify the final ZIP only from the deployed merge commit. Until that commit exists, no file is labeled a final release archive.
 
-1. Deploy the V23 source to the existing Render staging service.
-2. Run `npm ci`, production build, type-check, migration tests and all automated tests in CI.
-3. Complete authenticated browser QA for signup, login, admin research review, catalogue operations and all student-facing modules.
-4. Stage the 71-candidate packet from the authenticated admin UI and verify the persisted counts.
-5. Reopen and refresh historical official sources; resolve the 52 unresolved research items, historical duplicate relationships and quarantined NUS conflict.
-6. Record named human reviewer decisions and field-level evidence before any candidate can become verified/import-ready.
-7. Promote only eligible records through the separate catalogue review and approval process.
-8. Populate and validate the public university, programme and scholarship catalogue using current official sources.
-9. Complete production security, accessibility, responsive/mobile, monitoring, backup/restore and operational-readiness checks.
-10. Decide whether the staging service should move off Render Free to avoid cold-start delays; no paid plan change has been made.
+## Live baselines observed read-only
 
-## Current live baseline
+- Render service: `srv-dccp0n59el5s73ckac2g`; current live deployment: `dep-dcdmk167bikc73es9d7g`.
+- Current deployment commit: `c5cef293346036289e11f10d054f6883d4fcd51b`.
+- Neon staging had 35 migrations and zero rows in the public catalogue and ingestion staging tables at the time of read-only inspection.
+- No shared database writes, deployments, candidate approvals, catalogue imports, or publications were made.
 
-- Render staging URL: `https://proofpath-atlas-staging-onma.onrender.com`
-- Live deployment: `dep-dcdmk167bikc73es9d7g`
-- Live commit: `c5cef293346036289e11f10d054f6883d4fcd51b`
-- Neon project: `proofpath-ai-v19-staging`
-- Database: `proofpath_ai_v19`
-- The live deployment remains V22 until the V23 source is pushed and deployed.
+A disposable PostgreSQL backup/restore rehearsal restored a 229,971-byte schema dump with all 35 migration rows and 91 public tables. The local ZAP executable/image was not installed, so DAST was not run; the V23 candidate is not deployed to staging. No physical-device or screen-reader session was available.
 
-## Safety rule
+The public catalogue remains intentionally empty. Historical sources still need current verification, 52 items remain unresolved, four duplicate relationships require human decisions, and the NUS conflict remains quarantined. Live OpenAI/OCR/email delivery, production security review, monitoring, and production backup readiness remain owner/provider-dependent; none was represented as verified here.
 
-Never insert unverified candidates directly into the public catalogue or label them verified for the sake of filling the UI. A zero-result public catalogue is preferable to fabricated, stale or unsupported admission information.
+See [the final execution report](V23_FINAL_EXECUTION_REPORT.md), [private staging detail](V23_RESEARCH_REVIEW_STAGING.md), and [deployment/rollback instructions](V23_DEPLOYMENT_GUIDE.md).
