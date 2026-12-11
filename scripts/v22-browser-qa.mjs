@@ -33,7 +33,7 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 1000
 const page = await context.newPage();
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('request', request => {
-  if (/three\.module-[^/]+\.js/.test(request.url())) threeRequests.push(request.url());
+  if (/\/three(?:\.module)?[^/?]*\.js(?:\?|$)/.test(request.url())) threeRequests.push(request.url());
 });
 page.on('console', message => {
   if (message.type() !== 'error') return;
@@ -129,6 +129,17 @@ try {
   await page.getByPlaceholder('Search university, programme or award').waitFor();
   const degreeOptions = await page.getByLabel('Degree level').locator('option').evaluateAll(options => options.map(option => ({ label: option.textContent?.trim(), value: option.value })));
   interactionChecks.push({ name: 'degree filter has a single empty choice and supports retained catalogue value', pass: degreeOptions.filter(option => option.value === '').length === 1 && degreeOptions.some(option => option.value === 'undergraduate') });
+  const fundingFilter = page.getByPlaceholder('Funding details (e.g. tuition)');
+  const applicantCountryFilter = page.getByPlaceholder('Applicant country code');
+  const sortOptions = await page.getByLabel('Sort results').locator('option').evaluateAll(options => options.map(option => ({ label: option.textContent?.trim(), value: option.value })));
+  await fundingFilter.fill('tuition');
+  await applicantCountryFilter.fill('BD');
+  await page.getByLabel('Sort results').selectOption('deadline');
+  await page.waitForFunction(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('funding') === 'tuition' && params.get('applicantCountry') === 'BD' && params.get('sort') === 'deadline';
+  });
+  interactionChecks.push({ name: 'funding, applicant-country and deadline filters persist in the global search URL', pass: sortOptions.some(option => option.value === 'deadline') && sortOptions.some(option => option.value === 'name') });
   await page.getByRole('navigation', { name: 'Catalogue sections' }).getByRole('link', { name: 'Universities' }).click();
   await page.waitForURL('**/universities');
   await page.goBack({ waitUntil: 'domcontentloaded' });
