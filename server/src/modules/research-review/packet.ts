@@ -339,7 +339,32 @@ export async function loadResearchReviewPacket() {
       reviewReference,
     };
   });
-  const historicalSources = sources.filter((row) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`)).length;
+  const isHistoricalSource = (row: SourceRow) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`);
+  const historicalSources = sources.filter(isHistoricalSource).length;
+  const unresolvedDuplicateRows = duplicates.filter((row) => row.mapping_status === 'unresolved_historical_reconciliation' || row.duplicate_resolution === 'unresolved_historical_reconciliation');
+  const reconciliation = {
+    unresolvedResearch: {
+      sourceRows: unresolved.length,
+      candidateRows: candidates.filter((candidate) => candidate.unresolvedItems.length > 0).length,
+      candidateCountsByType: {
+        university: candidates.filter((candidate) => candidate.recordType === 'university' && candidate.unresolvedItems.length > 0).length,
+        programme: candidates.filter((candidate) => candidate.recordType === 'programme' && candidate.unresolvedItems.length > 0).length,
+        scholarship: candidates.filter((candidate) => candidate.recordType === 'scholarship' && candidate.unresolvedItems.length > 0).length,
+      },
+    },
+    duplicateMappings: {
+      previewDeclaredCount: preview.historicalDuplicateRelationships,
+      sourceCsvRows: duplicates.length,
+      unresolvedSourceRows: unresolvedDuplicateRows.length,
+      candidateConflictRows: candidates.reduce((total, candidate) => total + candidate.duplicateConflicts.length, 0),
+      unresolvedOriginalResearchIds: [...new Set(unresolvedDuplicateRows.map((row) => text(row.original_research_id)).filter(Boolean))].sort(),
+    },
+    sourceReopen: {
+      sourceRows: sources.length,
+      notReopenedRows: historicalSources,
+      otherReferenceIds: sources.filter((row) => !isHistoricalSource(row)).map((row) => text(row.source_id)).filter(Boolean).sort(),
+    },
+  };
   return {
     scope: 'v19-research-review',
     title: 'ProofPath V19 research review',
@@ -351,6 +376,7 @@ export async function loadResearchReviewPacket() {
     persistence: { enabled: false, reason: 'This surface is read-only; reviewer decisions and catalogue imports are not written.' },
     policy: { allCandidatesReviewRequired: true, automaticVerification: false, automaticImport: false, automaticApproval: false, automaticPublication: false, duplicateMerge: false, nusConflictResolution: false },
     counts: { ...preview.recordCounts, reviewRequired: candidates.length, verified: 0, importReady: 0, approved: 0, published: 0, qualityFindings: preview.qualityFindings.length, lineageRows: preview.lineage.length, sourceRows: sources.length, fieldEvidenceRows: fieldEvidence.length, unresolvedItems: unresolved.length, historicalDuplicateRelationships: duplicates.filter((row) => row.mapping_status === 'unresolved_historical_reconciliation' || row.duplicate_resolution === 'unresolved_historical_reconciliation').length, nusConflicts: nusConflicts.length, historicalSourcesNotReopened: historicalSources },
+    reconciliation,
     provenance: { generatedAt: preview.generatedAt, sourceZip: preview.sourceZip, manifestVerification: { ...preview.manifestVerification, hashesPass: preview.manifestVerification.hashesPass && archiveHashPass && archiveVerification.hashesPass, archiveHashPass, archiveSha256 }, archiveManifestVerification: archiveVerification, archiveMirrorMismatches: mirrorMismatches, sourceArtifacts: preview.sourceArtifacts, previewFiles: ['research-preview/candidate_ingestion_preview.json', 'research-preview/candidate_ingestion_preview.csv'], handoffFiles: ['catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip#CUMULATIVE_SOURCES.csv', 'catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip#CUMULATIVE_FIELD_EVIDENCE.csv', 'catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip#BATCH1_UNRESOLVED_QUEUE.csv', 'catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip#BATCH1_DUPLICATE_RESOLUTION.csv', 'catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip#NUS_CONFLICT_RECONCILIATION.csv'] },
     historicalSlice63: { label: 'Historical Slice 6.3 reviewer workbench', candidateCount: 12, packagePath: 'catalogue/research/global/execution-slice-6.3-reviewer-workbench-20261207', sha256sums, snapshotManifestFiles: snapshotManifest.files?.length ?? 0, verifiedSnapshotHashes: verifiedSnapshots.size, integrityPass: sha256sums.allPass && verifiedSnapshots.size === (snapshotManifest.files?.length ?? 0), persistenceEnabled: false },
     unresolved,

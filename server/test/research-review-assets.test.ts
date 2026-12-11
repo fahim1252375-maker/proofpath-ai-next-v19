@@ -13,6 +13,11 @@ describe('V19 administrator research review packet', () => {
     expect(packet.publication_performed).toBe(false);
     expect(packet.candidates).toHaveLength(71);
     expect(packet.candidates.every((candidate) => candidate.reviewState === 'review_required' && candidate.verificationStatus === 'not_verified' && candidate.importReady === false && candidate.publicStatus === 'unpublished')).toBe(true);
+    expect(packet.reconciliation).toMatchObject({
+      unresolvedResearch: { sourceRows: 52, candidateRows: 8, candidateCountsByType: { university: 7, programme: 0, scholarship: 1 } },
+      duplicateMappings: { previewDeclaredCount: 4, sourceCsvRows: 60, unresolvedSourceRows: 12, candidateConflictRows: 8 },
+      sourceReopen: { sourceRows: 206, notReopenedRows: 204, otherReferenceIds: ['NUS-OBS-005', 'NUS-OBS-006'] },
+    });
     expect(packet.candidates.every((candidate) => candidate.fieldEvidence.every((row) => Boolean(String(row.entity_id ?? '').trim())))).toBe(true);
     const mext = packet.candidates.find((candidate) => candidate.canonicalId === 'mext-undergraduate');
     expect(mext?.fieldEvidence).toHaveLength(1);
