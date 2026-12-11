@@ -138,4 +138,35 @@ describe('V23 private research review staging', () => {
     const rolledBack = await pool.query('SELECT count(*)::int AS count FROM ingestion_batches WHERE idempotency_key=$1', [rollbackKey]);
     expect(rolledBack.rows[0].count).toBe(0);
   });
+
+  it('allows only an explicitly allowlisted Student to read a sanitized candidate preview', async () => {
+    const priorAllowlist = process.env.RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS;
+    try {
+      delete process.env.RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS;
+      expect((await student.get('/api/research-review/preview')).status).toBe(403);
+      expect((await student.get(endpoint + '/packet')).status).toBe(403);
+
+      process.env.RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS = studentEmail;
+      const response = await student.get('/api/research-review/preview');
+      expect(response.status, JSON.stringify(response.body)).toBe(200);
+      expect(response.headers['cache-control']).toContain('no-store');
+      expect(response.body).toMatchObject({
+        preview: true,
+        counts: { universities: 30, programmes: 25, scholarships: 16, total: 71 },
+      });
+      expect(response.body.label).toContain('not yet formally verified or published');
+      expect(response.body.candidates).toHaveLength(71);
+      expect(response.body.candidates.every((candidate: { status: string }) => candidate.status === 'review-required')).toBe(true);
+      const safe = JSON.stringify(response.body);
+      for (const privateField of ['stableKey', 'canonicalId', 'reviewer_note', 'sha256', 'qualityFindings', 'normalized_record', 'raw_record']) {
+        expect(safe).not.toContain(privateField);
+      }
+      const detail = await student.get('/api/research-review/preview/university-001');
+      expect(detail.status).toBe(200);
+      expect(detail.body.candidate).toMatchObject({ previewId: 'university-001', type: 'university', status: 'review-required' });
+    } finally {
+      if (priorAllowlist === undefined) delete process.env.RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS;
+      else process.env.RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS = priorAllowlist;
+    }
+  });
 });

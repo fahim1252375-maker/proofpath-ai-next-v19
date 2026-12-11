@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 import { lazy, Suspense, type ReactNode } from 'react';
 import { AuthProvider, useAuth } from './auth';
 import './index.css';
+import './accessibility-overrides.css';
 import { AtlasPublicHeader, AtlasPublicFooter } from './components/AtlasPublicShell';
 
 const LandingPage=lazy(()=>import('./components/AtlasPublicSite').then(m=>({default:m.AtlasHomePage})));
@@ -30,12 +31,12 @@ const SettingsPage=lazy(()=>import('./components/Workspace').then(m=>({default:m
 const WorkspaceThemeControl=lazy(()=>import('./components/WorkspaceThemeControl').then(m=>({default:m.WorkspaceThemeControl})));
 const AdminPage=lazy(()=>import('./components/AdminAccessPage').then(m=>({default:m.AdminAccessPage})));
 const AdminContactPage=lazy(()=>import('./components/AdminContactPage'));
-const UniversitiesPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.UniversitiesPage})));
+const UniversitiesPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.UniversityExplorerPage})));
 const UniversityDetailPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.UniversityDetailPage})));
-const ProgramsPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.ProgramsPage})));
+const ProgramsPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.ProgrammeExplorerPage})));
 const ProgramDetailPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.ProgramDetailPage})));
 const AdminCatalogPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.AdminCatalogPage})));
-const ScholarshipsPage=lazy(()=>import('./components/ScholarshipPages').then(m=>({default:m.ScholarshipsPage})));
+const ScholarshipsPage=lazy(()=>import('./components/ScholarshipExplorerPage').then(m=>({default:m.ScholarshipExplorerPage})));
 const ScholarshipDetailPage=lazy(()=>import('./components/ScholarshipPages').then(m=>({default:m.ScholarshipDetailPage})));
 const AdminScholarshipPage=lazy(()=>import('./components/ScholarshipPages').then(m=>({default:m.AdminScholarshipPage})));
 const TestPlannerPage=lazy(()=>import('./components/TestPlanner').then(m=>({default:m.TestPlannerPage})));
@@ -61,6 +62,8 @@ const WritingStudioPage=lazy(()=>import('./components/ApplicationStudio').then(m
 const ReadinessPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ReadinessPage})));
 const ProjectCompletionPage=lazy(()=>import('./components/ProjectCompletionPage').then(m=>({default:m.ProjectCompletionPage})));
 const ResearchReviewPage=lazy(()=>import('./components/ResearchReviewPage').then(m=>({default:m.ResearchReviewPage})));
+const ResearchCandidatePreviewPage=lazy(()=>import('./components/ResearchCandidatePreviewPage').then(m=>({default:m.ResearchCandidatePreviewPage})));
+const AcademicDashboardGuidance=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.AcademicDashboardGuidance})));
 const PromptLibraryPage=lazy(()=>import('./components/PromptLibraryPage').then(m=>({default:m.PromptLibraryPage})));
 const DataLifecyclePage=lazy(()=>import('./components/DataLifecyclePage').then(m=>({default:m.DataLifecyclePage})));
 const TechnicalDocsPage=lazy(()=>import('./components/TechnicalDocsPage').then(m=>({default:m.TechnicalDocsPage})));
@@ -105,7 +108,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/docs/ai" element={<PublicLayout><TechnicalDocsPage section="ai"/></PublicLayout>}/>
  <Route path="/docs/mcp" element={<PublicLayout><TechnicalDocsPage section="mcp"/></PublicLayout>}/>
  <Route path="/app" element={<Protected/>}>
-  <Route index element={<><DashboardPage/><SuspenseView><AtlasDashboardGuidance/></SuspenseView></>}/>
+  <Route index element={<><DashboardPage/><SuspenseView><AcademicDashboardGuidance/></SuspenseView><SuspenseView><AtlasDashboardGuidance/></SuspenseView></>}/>
   <Route path="opportunities" element={<OpportunitiesPage/>}/>
   <Route path="opportunities/:id" element={<OpportunityDetailPage/>}/>
   <Route path="universities" element={<UniversitiesPage/>}/>
@@ -114,6 +117,8 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="programs/:id" element={<ProgramDetailPage/>}/>
   <Route path="scholarships" element={<ScholarshipsPage/>}/>
   <Route path="scholarships/:id" element={<ScholarshipDetailPage/>}/>
+  <Route path="preview-catalogue" element={<ResearchCandidatePreviewPage/>}/>
+  <Route path="preview-catalogue/:previewId" element={<ResearchCandidatePreviewPage/>}/>
   <Route path="compare" element={<ComparisonLabPage/>}/>
   <Route path="atlas" element={<GlobalAtlas/>}/>
   <Route path="scholarship-matches" element={<ScholarshipMatchingPage/>}/>

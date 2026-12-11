@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Bookmark, Check, Globe2, MapPin, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { Button, Card, Eyebrow, Field, StatePanel } from './ui';
+import { AcademicComparisonPanel } from './CatalogueExplorerPages';
 const OrbitalAtlas = lazy(() => import('./OrbitalAtlas'));
 
 type Opportunity={id:string;title:string;summary:string;category:string;country_code:string|null;degree_level:string|null;subject:string|null;funding_summary:string|null;deadline:string|null;application_url:string|null;verification_status:string;organization_name:string|null;source_count:number;created_at?:string};
 type ComparisonSet={id:string;name:string;items:Opportunity[]};
 
-export function ComparisonLabPage(){
+function OpportunityComparisonPage(){
  const [sets,setSets]=useState<ComparisonSet[]>([]),[selected,setSelected]=useState(''),[name,setName]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  async function load(){try{const data=await api<{sets:ComparisonSet[]}>('/compare/sets');setSets(data.sets);setSelected(current=>data.sets.some(x=>x.id===current)?current:data.sets[0]?.id??'');setError('')}catch(e){setError(e instanceof Error?e.message:'Could not load comparison sets.')}finally{setLoading(false)}}
  useEffect(()=>{void load()},[]);
@@ -21,6 +22,11 @@ export function ComparisonLabPage(){
  <Card className="extension-toolbar"><label className="field"><span>Comparison set</span><select value={selected} onChange={e=>setSelected(e.target.value)} aria-label="Choose comparison set">{sets.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>{active&&<Button variant="secondary" onClick={()=>void removeSet()}><Trash2 size={14}/> Delete set</Button>}<form className="extension-inline-form" onSubmit={create}><Field label="New set name" value={name} onChange={e=>setName(e.target.value)} minLength={1} maxLength={120} required/><Button disabled={busy}><Plus size={14}/> Create</Button></form></Card>
  {active?.items.length?<Card><div className="compare-scroll"><table className="compare-table"><thead><tr><th scope="col">DETAIL</th>{active.items.map(item=><th scope="col" key={item.id}><div className="compare-column-title"><b>{item.title}</b><button className="icon-button" onClick={()=>void remove(item)} aria-label={`Remove ${item.title} from comparison`}><Trash2 size={14}/></button></div><small>{item.summary}</small><Link to={`/app/opportunities/${item.id}`} className="inline-link">Open record</Link></th>)}</tr></thead><tbody>{fields.map(([label,get])=><tr key={label}><th scope="row">{label}</th>{active.items.map(item=><td key={item.id}>{label==='Verification'?<span>{get(item)}</span>:get(item)}</td>)}</tr>)}</tbody></table></div><p className="compare-source-note"><ShieldCheck size={14}/> Comparison is for research planning. Confirm current terms, eligibility, funding and dates with the official source.</p></Card>:<Card><StatePanel title={active?'This comparison set is ready':'Start your first comparison'} text={active?'Add published opportunities from the directory. No sample listings are included.':'Create a named set, then add published opportunities from the directory.'} action={<Link to="/app/opportunities" className="button button-primary">Explore opportunities <ArrowRight size={14}/></Link>}/></Card>}
  </> }</div>
+}
+
+export function ComparisonLabPage(){
+ const [params]=useSearchParams();const type=params.get('type')??'opportunities';
+ return <><div className="page-content compare-mode-switch"><nav className="academic-compare-tabs" aria-label="Compare catalogue records"><Link to="/app/compare" aria-current={type==='opportunities'?'page':undefined}>Opportunities</Link><Link to="/app/compare?type=universities" aria-current={type==='universities'?'page':undefined}>Universities</Link><Link to="/app/compare?type=programs" aria-current={type==='programs'?'page':undefined}>Programmes</Link></nav></div>{type==='universities'?<AcademicComparisonPanel kind="universities"/>:type==='programs'?<AcademicComparisonPanel kind="programs"/>:<OpportunityComparisonPage/>}</>;
 }
 
 type ScholarshipMatch={id:string;title:string;organization:string;country_code:string|null;degree_level:string;subject:string|null;funding_coverage:string|null;deadline:string|null;application_url:string|null;verification_status:string;saved:boolean;eligibility_status:string;next_action:string;matching_explanation:string;eligibility_rules:Array<{rule_type:string;operator:string;value_text:string|null;countries:Array<{country_code:string;treatment:string}>}>};
