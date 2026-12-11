@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Award, BookOpen, Building2, ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
+import { usePageMetadata } from '../lib/seo';
 import './public-catalogue.css';
 
 type DirectoryKind = 'universities' | 'programs' | 'scholarships';
@@ -29,20 +30,6 @@ const verificationLabel = (value: string) => value === 'officially_verified' ? '
 const isUniversity = (item: DirectoryRow): item is University => 'official_name' in item;
 const isProgram = (item: DirectoryRow): item is Program => 'official_title' in item;
 const iconFor = (kind: DirectoryKind) => kind === 'universities' ? Building2 : kind === 'programs' ? BookOpen : Award;
-
-function usePageMetadata(title: string, description: string) {
-  useEffect(() => {
-    const oldTitle = document.title;
-    const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const oldDescription = descriptionTag?.content;
-    document.title = `${title} | ProofPath AI`;
-    if (descriptionTag) descriptionTag.content = description;
-    return () => {
-      document.title = oldTitle;
-      if (descriptionTag && oldDescription !== undefined) descriptionTag.content = oldDescription;
-    };
-  }, [title, description]);
-}
 
 function queryFor(q: string, country: string, degree: string, subject: string, offset: number) {
   const params = new URLSearchParams({ q: q.trim(), country: country.trim().toUpperCase().slice(0, 2), degree, subject, limit: '50', offset: String(offset) });

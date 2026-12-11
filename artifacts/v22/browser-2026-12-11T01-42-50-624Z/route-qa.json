@@ -1,0 +1,2294 @@
+{
+  "schema": "proofpath.v22.browser-qa.v1",
+  "generatedAt": "2026-12-11T01:45:21.655Z",
+  "base": "http://127.0.0.1:4178",
+  "routeCount": 68,
+  "viewportWidths": [
+    1440,
+    768,
+    390
+  ],
+  "checks": [
+    {
+      "route": "/app/profile",
+      "width": 1440,
+      "authenticated": false,
+      "status": "PASS",
+      "landedAt": "/login",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/profile",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/profile",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/",
+      "overflow": false,
+      "title": "Your Potential. A Clearer Path. | ProofPath AI"
+    },
+    {
+      "route": "/about",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/about",
+      "overflow": false,
+      "title": "About ProofPath | ProofPath AI"
+    },
+    {
+      "route": "/search",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/search",
+      "overflow": false,
+      "title": "Global opportunity search | ProofPath AI"
+    },
+    {
+      "route": "/universities",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities",
+      "overflow": false,
+      "title": "University directory | ProofPath AI"
+    },
+    {
+      "route": "/universities/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/programs",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs",
+      "overflow": false,
+      "title": "Academic programmes | ProofPath AI"
+    },
+    {
+      "route": "/programs/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/scholarships",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships",
+      "overflow": false,
+      "title": "Scholarship directory | ProofPath AI"
+    },
+    {
+      "route": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/contact",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/features/pathfinder",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/pathfinder",
+      "overflow": false,
+      "title": "Turn a broad goal into a workable path. | ProofPath AI"
+    },
+    {
+      "route": "/features/cv-studio",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/cv-studio",
+      "overflow": false,
+      "title": "Shape your experience into a clear story. | ProofPath AI"
+    },
+    {
+      "route": "/features/document-center",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/document-center",
+      "overflow": false,
+      "title": "Know what a pathway asks you to prepare. | ProofPath AI"
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/register",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/register",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/onboarding",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/onboarding",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/forgot-password",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/forgot-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/reset-password",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/reset-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/verify-email",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/verify-email",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/privacy",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/privacy",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/terms",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/terms",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/atlas-preview",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/atlas-preview",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/resources",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/resources",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/prompts",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/prompts",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/data",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/data",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/ai",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/ai",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/mcp",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/mcp",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/compare",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/compare",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/atlas",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/atlas",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarship-matches",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarship-matches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder-roadmap",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder-roadmap",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/copilot",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/copilot",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/applications",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/applications",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/deadlines",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/deadlines",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/tests",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/tests",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/budget",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/budget",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/research",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/research",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/saved-searches",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/saved-searches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/documents",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/documents",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/writing",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/writing",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/readiness",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/readiness",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder/matcher",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder/matcher",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/intelligence",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/intelligence",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/profile",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/profile",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/settings",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/settings",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/contact",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalog",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalog",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/requirements",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/requirements",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-ops",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-ops",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-review",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/completion",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/completion",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/research-review",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/research-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/scholarships",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/help",
+      "width": 1440,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/help",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/",
+      "overflow": false,
+      "title": "Your Potential. A Clearer Path. | ProofPath AI"
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/about",
+      "overflow": false,
+      "title": "About ProofPath | ProofPath AI"
+    },
+    {
+      "route": "/search",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/search",
+      "overflow": false,
+      "title": "Global opportunity search | ProofPath AI"
+    },
+    {
+      "route": "/universities",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities",
+      "overflow": false,
+      "title": "University directory | ProofPath AI"
+    },
+    {
+      "route": "/universities/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/programs",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs",
+      "overflow": false,
+      "title": "Academic programmes | ProofPath AI"
+    },
+    {
+      "route": "/programs/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/scholarships",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships",
+      "overflow": false,
+      "title": "Scholarship directory | ProofPath AI"
+    },
+    {
+      "route": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/contact",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/features/pathfinder",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/pathfinder",
+      "overflow": false,
+      "title": "Turn a broad goal into a workable path. | ProofPath AI"
+    },
+    {
+      "route": "/features/cv-studio",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/cv-studio",
+      "overflow": false,
+      "title": "Shape your experience into a clear story. | ProofPath AI"
+    },
+    {
+      "route": "/features/document-center",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/document-center",
+      "overflow": false,
+      "title": "Know what a pathway asks you to prepare. | ProofPath AI"
+    },
+    {
+      "route": "/login",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/register",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/register",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/onboarding",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/onboarding",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/forgot-password",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/forgot-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/reset-password",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/reset-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/verify-email",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/verify-email",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/privacy",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/privacy",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/terms",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/terms",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/atlas-preview",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/atlas-preview",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/resources",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/resources",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/prompts",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/prompts",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/data",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/data",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/ai",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/ai",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/mcp",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/mcp",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/compare",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/compare",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/atlas",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/atlas",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarship-matches",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarship-matches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder-roadmap",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder-roadmap",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/copilot",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/copilot",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/applications",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/applications",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/deadlines",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/deadlines",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/tests",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/tests",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/budget",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/budget",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/research",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/research",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/saved-searches",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/saved-searches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/documents",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/documents",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/writing",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/writing",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/readiness",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/readiness",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder/matcher",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder/matcher",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/intelligence",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/intelligence",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/profile",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/profile",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/settings",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/settings",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/contact",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalog",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalog",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/requirements",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/requirements",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-ops",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-ops",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-review",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/completion",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/completion",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/research-review",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/research-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/scholarships",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/help",
+      "width": 768,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/help",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/",
+      "overflow": false,
+      "title": "Your Potential. A Clearer Path. | ProofPath AI"
+    },
+    {
+      "route": "/about",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/about",
+      "overflow": false,
+      "title": "About ProofPath | ProofPath AI"
+    },
+    {
+      "route": "/search",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/search",
+      "overflow": false,
+      "title": "Global opportunity search | ProofPath AI"
+    },
+    {
+      "route": "/universities",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities",
+      "overflow": false,
+      "title": "University directory | ProofPath AI"
+    },
+    {
+      "route": "/universities/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/programs",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs",
+      "overflow": false,
+      "title": "Academic programmes | ProofPath AI"
+    },
+    {
+      "route": "/programs/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/scholarships",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships",
+      "overflow": false,
+      "title": "Scholarship directory | ProofPath AI"
+    },
+    {
+      "route": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/features/pathfinder",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/pathfinder",
+      "overflow": false,
+      "title": "Turn a broad goal into a workable path. | ProofPath AI"
+    },
+    {
+      "route": "/features/cv-studio",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/cv-studio",
+      "overflow": false,
+      "title": "Shape your experience into a clear story. | ProofPath AI"
+    },
+    {
+      "route": "/features/document-center",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/features/document-center",
+      "overflow": false,
+      "title": "Know what a pathway asks you to prepare. | ProofPath AI"
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/register",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/register",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/onboarding",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/onboarding",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/forgot-password",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/forgot-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/reset-password",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/reset-password",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/verify-email",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/verify-email",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/privacy",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/privacy",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/terms",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/terms",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/atlas-preview",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/atlas-preview",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/resources",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/resources",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/prompts",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/prompts",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/data",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/data",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/ai",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/ai",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/docs/mcp",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/docs/mcp",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/opportunities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/universities/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/programs/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarships/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/compare",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/compare",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/atlas",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/atlas",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/scholarship-matches",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/scholarship-matches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder-roadmap",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder-roadmap",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/copilot",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/copilot",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/applications",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/applications",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/deadlines",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/deadlines",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/tests",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/tests",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/budget",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/budget",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/research",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/research",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/saved-searches",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/saved-searches",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/cv-studio/00000000-0000-0000-0000-000000000000",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/documents",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/documents",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/writing",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/writing",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/readiness",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/readiness",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/pathfinder/matcher",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/pathfinder/matcher",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/intelligence",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/intelligence",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/profile",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/profile",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/settings",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/settings",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/contact",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/contact",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalog",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalog",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/requirements",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/requirements",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-ops",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-ops",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/catalogue-review",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/catalogue-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/completion",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/completion",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/research-review",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/research-review",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/admin/scholarships",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/admin/scholarships",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    },
+    {
+      "route": "/app/help",
+      "width": 390,
+      "authenticated": true,
+      "status": "PASS",
+      "landedAt": "/app/help",
+      "overflow": false,
+      "title": "ProofPath AI — Your Potential. A Clearer Path."
+    }
+  ],
+  "interactionChecks": [
+    {
+      "name": "homepage has one description and route-aware social metadata",
+      "pass": true,
+      "homeMetadata": {
+        "descriptionCount": 1,
+        "openGraphTitle": "Your Potential. A Clearer Path. | ProofPath AI",
+        "socialDescription": "Research international study opportunities with source context and plan your next steps in a private workspace.",
+        "canonicalPath": "/",
+        "openGraphUrl": "/"
+      }
+    },
+    {
+      "name": "globe implementation is absent from the initial home load",
+      "pass": true,
+      "threeRequestsAtHome": 0
+    },
+    {
+      "name": "mobile navigation closes with Escape",
+      "pass": true
+    },
+    {
+      "name": "/features/cv-studio links to its workspace module",
+      "pass": true,
+      "action": "/app/cv-studio"
+    },
+    {
+      "name": "/features/document-center links to its workspace module",
+      "pass": true,
+      "action": "/app/documents"
+    },
+    {
+      "name": "catalogue metadata follows the current route",
+      "pass": true,
+      "searchMetadata": {
+        "descriptionCount": 1,
+        "canonicalPath": "/search",
+        "openGraphDescription": "Research international study opportunities with source context and plan your next steps in a private workspace."
+      }
+    },
+    {
+      "name": "degree filter has a single empty choice and supports retained catalogue value",
+      "pass": true
+    },
+    {
+      "name": "search filters restore on browser history navigation",
+      "pass": true,
+      "restoredFilters": {
+        "query": "robotics",
+        "country": "FI"
+      }
+    },
+    {
+      "name": "globe chunk is deferred from the initial page and loads on demand",
+      "pass": true,
+      "requestsAtHome": 0,
+      "requestsAfterAtlas": 4
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/opportunities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/cvs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/education/queue",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/requirements/programs",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/templates",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/imports",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/dashboard",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue-review/workbench",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/completion",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/research-review/packet",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/scholarships/queue",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/opportunities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/cvs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/education/queue",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/requirements/programs",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/imports",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/templates",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/dashboard",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue-review/workbench",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/completion",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/research-review/packet",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/scholarships/queue",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/opportunities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/universities/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/education/programs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/scholarships/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/cvs/00000000-0000-0000-0000-000000000000",
+      "status": 400,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/education/queue",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/requirements/programs",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/templates",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/imports",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue/dashboard",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/catalogue-review/workbench",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/completion",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/research-review/packet",
+      "status": 403,
+      "expected": true
+    },
+    {
+      "pathname": "/api/admin/scholarships/queue",
+      "status": 403,
+      "expected": true
+    }
+  ],
+  "axePages": [
+    {
+      "route": "/",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/about",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/search",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/universities",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/programs",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/scholarships",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/search",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/universities",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/programs",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/scholarships",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/about",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/search",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/universities",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/programs",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/scholarships",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "violations": []
+    }
+  ],
+  "syntheticAccountUsed": true,
+  "adminAccessBypassed": false
+}
