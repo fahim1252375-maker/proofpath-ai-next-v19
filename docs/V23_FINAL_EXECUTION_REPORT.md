@@ -10,7 +10,7 @@
 - Draft pull request: [#3](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/3), into `codex/v9-completion-20261208`. CI started on the initial PR head.
 - Initial implementation/evidence commit: `6b891d6a09de36b1e74c6d13cb4be56ae40baa18`; the documentation follow-up will advance the PR head.
 - Merge commit: none; the V23 PR must receive normal review and merge before the attached execution prompt permits deployment.
-- Final release ZIP: not created. The prompt requires that archive to come from the exact deployed merge commit. A separate PR-review candidate archive will be prepared after the branch is pushed and clearly labeled as non-release.
+- Final release ZIP: not created. The prompt requires that archive to come from the exact deployed merge commit. A separate PR-review candidate archive has been prepared from the pushed source and its checksum verified. It is clearly labeled as non-release; the final release ZIP still requires the deployed merge commit.
 
 ## Source and implementation
 
