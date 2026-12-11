@@ -17,6 +17,7 @@ import tasksRouter from './modules/tasks/routes.js';
 import notificationsRouter from './modules/notifications/routes.js';
 import copilotRouter, { adminCopilotRouter } from './modules/copilot/routes.js';
 import groundedCopilotRouter from './modules/copilot/grounded-routes.js';
+import catalogueMcpRouter from './modules/mcp/catalogue-router.js';
 import compareRouter from './modules/compare/routes.js';
 import contactRouter, { adminContactRouter } from './modules/contact/routes.js';
 import educationRouter, { adminEducationRouter } from './modules/education/routes.js';
@@ -67,7 +68,7 @@ export function createApp(){
   if(origin)res.vary('Origin');
   if(origin&&allowedOrigins.has(origin)){
    res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Credentials','true');res.vary('Origin');
-   if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-CSRF-Token');return res.status(204).end();}
+   if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,PATCH,DELETE,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-CSRF-Token,MCP-Protocol-Version,Mcp-Method,Mcp-Name');return res.status(204).end();}
   }
   next();
  });
@@ -86,6 +87,7 @@ export function createApp(){
  app.use('/api/notifications',notificationsRouter);
 app.use('/api/copilot',groundedCopilotRouter);
 app.use('/api/copilot',copilotRouter);
+app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/compare',compareRouter);
  app.use('/api/currencies',currenciesRouter);
  app.use('/api/intelligence',intelligenceRouter);
