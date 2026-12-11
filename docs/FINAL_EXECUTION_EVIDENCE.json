@@ -1,0 +1,63 @@
+{
+  "schema": "proofpath.v22.final-execution-evidence.v1",
+  "generated_at": "2026-12-11",
+  "verdict": "PARTIAL",
+  "repository": {
+    "origin": "https://github.com/fahim1252375-maker/proofpath-ai-next-v19",
+    "base_branch": "codex/v9-completion-20261208",
+    "base_commit": "e85334425c85cbc37fde4fb2a616682869bdba02",
+    "v22_branch": "codex/v22-master-20261211",
+    "v22_implementation_commit": "07c861d51c007780200cd8a516746bf63bfc3117",
+    "migration_sql_changed": false
+  },
+  "deployment": {
+    "service": "proofpath-atlas-staging-onma",
+    "live_commit_at_v22_start": "e85334425c85cbc37fde4fb2a616682869bdba02",
+    "status": "live",
+    "auto_deploy": false,
+    "v22_deployed": false
+  },
+  "research": {
+    "university_candidates": 30,
+    "bachelor_programme_candidates": 25,
+    "scholarship_or_award_candidates": 16,
+    "total_candidates": 71,
+    "unresolved_items": 52,
+    "quality_findings": 161,
+    "historical_duplicate_relationships_pending": 4,
+    "nus_conflict": "quarantined",
+    "verified": 0,
+    "import_ready": 0,
+    "approved": 0,
+    "published": 0,
+    "original_44_file_zip": "missing"
+  },
+  "validation": {
+    "client_typecheck": "PASS",
+    "server_typecheck": "PASS",
+    "production_build": "PASS_WITH_DEFERRED_THREE_CHUNK_ADVISORY",
+    "server_tests": "PASS_34_FILES_154_TESTS",
+    "fresh_migrations": "PASS_35",
+    "repeated_migration": "PASS_LEDGER_35",
+    "rollback_probe": "PASS",
+    "browser_routes": "PASS_68_ROUTES_206_CHECKS_390_768_1440",
+    "browser_interactions": "PASS_9",
+    "axe": "PASS_21_SCANS_ZERO_VIOLATIONS",
+    "dependency_audit": "PASS_ZERO_VULNERABILITIES",
+    "unexpected_browser_errors": 0
+  },
+  "safety": {
+    "shared_neon_modified": false,
+    "render_changed_or_deployed": false,
+    "catalogue_imported_or_published": false,
+    "administrator_bootstrap_run": false,
+    "real_provider_call_made": false,
+    "credentials_included": false
+  },
+  "archive": {
+    "path": "release/proofpath-ai-v22-upload-ready-2026-12-11.zip",
+    "checksum_file": "release/proofpath-ai-v22-upload-ready-2026-12-11.zip.sha256",
+    "integrity": "PASS",
+    "secrets_excluded": "PASS"
+  }
+}
