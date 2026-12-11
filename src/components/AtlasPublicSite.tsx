@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Check, ChevronRight, Compass, ExternalLink, FileText, Globe2, ListChecks, Menu, Scale, Search, ShieldCheck, Sparkles, WalletCards, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { usePageMetadata } from '../lib/seo';
 import './atlas-public.css';
 
 export function AtlasBrand({ compact = false }: { compact?: boolean }) {
@@ -9,6 +10,14 @@ export function AtlasBrand({ compact = false }: { compact?: boolean }) {
 
 export function AtlasPublicHeader() {
   const [open, setOpen] = useState(false); const location = useLocation();
+  useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const links = [['Journey', '#journey'], ['Platform', '#platform'], ['Resources', '/resources'], ['Trust', '#trust']];
   return <header className="atlas-public-header"><AtlasBrand/><nav className={`atlas-public-nav ${open ? 'is-open' : ''}`} aria-label="Public navigation">{links.map(([label, href]) => href.startsWith('#') ? location.pathname === '/' ? <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a> : <Link key={label} to={`/${href}`} onClick={() => setOpen(false)}>{label}</Link> : <Link key={label} to={href} onClick={() => setOpen(false)}>{label}</Link>)}</nav><div className="atlas-public-actions"><Link className="atlas-public-signin" to="/login">Sign in</Link><Link className="atlas-public-cta atlas-public-cta-small" to="/register">Start your path <ArrowUpRight size={14}/></Link><button type="button" className="atlas-public-menu" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? <X size={19}/> : <Menu size={19}/>}</button></div></header>;
 }
@@ -69,6 +78,7 @@ function AtlasEvidenceStory() {
 }
 
 export function AtlasHomePage() {
+  usePageMetadata('Your Potential. A Clearer Path.', 'Research international study opportunities with source context and plan your next steps in a private workspace.');
   const faqs = [
     { question: 'Does ProofPath guarantee admission or funding?', answer: 'No. ProofPath provides research and preparation tools. Admission, scholarships and visas are decided by the relevant institutions and authorities.' },
     { question: 'Where do university and scholarship records come from?', answer: 'Published records are sourced from the existing reviewed catalogue and retain source references. Missing or unpublished records are not replaced with invented examples.' },

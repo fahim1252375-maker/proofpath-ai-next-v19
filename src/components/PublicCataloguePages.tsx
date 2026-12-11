@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Award, BookOpen, Building2, ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
+import { usePageMetadata } from '../lib/seo';
 import './public-catalogue.css';
 
 type DirectoryKind = 'universities' | 'programs' | 'scholarships';
@@ -30,22 +31,12 @@ const isUniversity = (item: DirectoryRow): item is University => 'official_name'
 const isProgram = (item: DirectoryRow): item is Program => 'official_title' in item;
 const iconFor = (kind: DirectoryKind) => kind === 'universities' ? Building2 : kind === 'programs' ? BookOpen : Award;
 
-function usePageMetadata(title: string, description: string) {
-  useEffect(() => {
-    const oldTitle = document.title;
-    const descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const oldDescription = descriptionTag?.content;
-    document.title = `${title} | ProofPath AI`;
-    if (descriptionTag) descriptionTag.content = description;
-    return () => {
-      document.title = oldTitle;
-      if (descriptionTag && oldDescription !== undefined) descriptionTag.content = oldDescription;
-    };
-  }, [title, description]);
-}
-
-function queryFor(q: string, country: string, degree: string, subject: string, offset: number) {
-  const params = new URLSearchParams({ q: q.trim(), country: country.trim().toUpperCase().slice(0, 2), degree, subject, limit: '50', offset: String(offset) });
+function queryFor(q: string, country: string, degree: string, subject: string, funding: string, applicantCountry: string, sort: string, offset: number) {
+  const params = new URLSearchParams({
+    q: q.trim(), country: country.trim().toUpperCase().slice(0, 2), degree, subject,
+    funding: funding.trim(), applicantCountry: applicantCountry.trim().toUpperCase().slice(0, 2),
+    sort, limit: '50', offset: String(offset),
+  });
   return params.toString();
 }
 
@@ -82,6 +73,9 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
   const [country, setCountry] = useState(params.get('country') || '');
   const [degree, setDegree] = useState(params.get('degree') || '');
   const [subject, setSubject] = useState(params.get('subject') || '');
+  const [funding, setFunding] = useState(params.get('funding') || '');
+  const [applicantCountry, setApplicantCountry] = useState(params.get('applicantCountry') || '');
+  const [sort, setSort] = useState(params.get('sort') || (kind === 'scholarships' ? 'deadline' : 'name'));
   const [results, setResults] = useState<SearchResults>({ universities: [], programs: [], scholarships: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -98,14 +92,17 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
     setCountry(params.get('country') || '');
     setDegree(params.get('degree') || '');
     setSubject(params.get('subject') || '');
+    setFunding(params.get('funding') || '');
+    setApplicantCountry(params.get('applicantCountry') || '');
+    setSort(params.get('sort') || (kind === 'scholarships' ? 'deadline' : 'name'));
     setOffset(0);
-  }, [searchParamsKey]);
+  }, [searchParamsKey, kind]);
 
   useEffect(() => {
     let active = true;
     const timer = window.setTimeout(async () => {
       setLoading(true); setError('');
-      const query = queryFor(q, country, degree, subject, offset);
+      const query = queryFor(q, country, degree, subject, funding, applicantCountry, sort, offset);
       try {
         if (kind) {
           const response = await api<Record<string, DirectoryRow[]>>(`${headings[kind].endpoint}?${query}`);
@@ -132,9 +129,9 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
       } finally { if (active) setLoading(false); }
     }, 180);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [kind, q, country, degree, subject, offset, retry]);
+  }, [kind, q, country, degree, subject, funding, applicantCountry, sort, offset, retry]);
 
-  function updateFilters(next: { q?: string; country?: string; degree?: string; subject?: string }) {
+  function updateFilters(next: { q?: string; country?: string; degree?: string; subject?: string; funding?: string; applicantCountry?: string; sort?: string }) {
     setOffset(0);
     const nextParams = new URLSearchParams(params);
     for (const [key, value] of Object.entries(next)) value ? nextParams.set(key, value) : nextParams.delete(key);
@@ -150,13 +147,21 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
       <label><span className="sr-only">Destination country code</span><input value={country} maxLength={2} onChange={event => { setCountry(event.target.value); updateFilters({ country: event.target.value }); }} placeholder="Country code" /></label>
       <label><span className="sr-only">Degree level</span><select value={degree} onChange={event => { setDegree(event.target.value); updateFilters({ degree: event.target.value }); }}><option value="">Any degree</option><option>Bachelor</option><option>Master</option><option>Doctorate</option><option value="undergraduate">Undergraduate</option><option>Associate</option><option>Certificate</option></select></label>
       {(!kind || kind !== 'universities') && <label><span className="sr-only">Subject</span><input value={subject} onChange={event => { setSubject(event.target.value); updateFilters({ subject: event.target.value }); }} placeholder="Subject" /></label>}
+      {(!kind || kind === 'scholarships') && <>
+        <label><span className="sr-only">Funding details</span><input value={funding} onChange={event => { setFunding(event.target.value); updateFilters({ funding: event.target.value }); }} placeholder="Funding details (e.g. tuition)" /></label>
+        <label><span className="sr-only">Applicant country code</span><input value={applicantCountry} maxLength={2} onChange={event => { setApplicantCountry(event.target.value); updateFilters({ applicantCountry: event.target.value }); }} placeholder="Applicant country code" /></label>
+      </>}
+      <label><span className="sr-only">Sort results</span><select value={sort} onChange={event => { setSort(event.target.value); updateFilters({ sort: event.target.value }); }}>
+        {kind === 'universities' ? <><option value="name">Name A–Z</option><option value="programs">Most published programmes</option></> : kind === 'scholarships' ? <><option value="deadline">Nearest deadline</option><option value="title">Title A–Z</option></> : kind === 'programs' ? <option value="title">Title A–Z</option> : <><option value="name">Name A–Z</option><option value="deadline">Nearest scholarship deadline</option></>}
+      </select></label>
     </section>
+    {(!kind || kind === 'scholarships') && <p className="public-catalogue-filter-note">Funding and applicant-country filters apply to awards. Applicant country narrows results to records with a current, official country-inclusion rule. Other conditions may apply; this is not an eligibility decision.</p>}
     {error ? <section className="public-directory-state" role="alert"><h2>Catalogue search is unavailable</h2><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></section>
       : loading ? <section className="public-directory-state" role="status" aria-busy="true"><h2>Searching reviewed records…</h2><p>Published sources and fields are loading.</p></section>
       : <div className="public-directory-results">{groups.map(group => <section className="public-directory-group" key={group.kind}>
         {global && <header><div><span className="atlas-public-eyebrow">DIRECTORY</span><h2>{group.label}</h2></div><Link to={tabs.find(tab => tab.kind === group.kind)!.path}>Open directory <ArrowUpRight size={14}/></Link></header>}
         {group.rows.length ? <div className="public-directory-grid">{group.rows.map(item => <DirectoryCard key={item.id} kind={group.kind} item={item}/>)}</div>
-          : <div className="public-directory-state"><h3>{q || country || degree || subject ? 'No published records match these filters' : `No ${group.label.toLowerCase()} published yet`}</h3><p>Records appear after their sources pass human review. ProofPath does not add sample institutions, programmes, funding or eligibility claims.</p></div>}
+          : <div className="public-directory-state"><h3>{q || country || degree || subject || funding || applicantCountry ? 'No published records match these filters' : `No ${group.label.toLowerCase()} published yet`}</h3><p>Records appear after their sources pass human review. ProofPath does not add sample institutions, programmes, funding or eligibility claims.</p></div>}
       </section>)}{hasMore && <button className="public-directory-more" type="button" onClick={() => setOffset(value => value + 50)}>Load more records</button>}</div>}
   </main>;
 }
