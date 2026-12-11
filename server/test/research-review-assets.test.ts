@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildResearchImportPlan, loadResearchReviewPacket } from '../src/modules/research-review/packet.js';
+import { readFile } from 'node:fs/promises';
+import { zipSync, strToU8 } from 'fflate';
+import { buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket, researchPreviewRoot, verifyEmbeddedArchiveManifest, verifyHandoffChecksum, verifyPreviewFingerprint, verifyResearchStagingInventory, verifySourceArtifactsAgainstArchive } from '../src/modules/research-review/packet.js';
 
 describe('V19 administrator research review packet', () => {
   it('loads all 71 candidates with separate governance states and no writes', async () => {
@@ -15,6 +17,8 @@ describe('V19 administrator research review packet', () => {
   it('preserves evidence integrity and labels the older Slice 6.3 packet', async () => {
     const packet = await loadResearchReviewPacket();
     expect(packet.provenance.manifestVerification.hashesPass).toBe(true);
+    expect(packet.provenance.archiveManifestVerification).toMatchObject({ fileCount: 44, verifiedCount: 44, hashesPass: true, failures: [] });
+    expect(packet.provenance.archiveMirrorMismatches).toEqual(['BATCH1_UNRESOLVED_QUEUE.csv']);
     expect(packet.historicalSlice63.label).toContain('Historical Slice 6.3');
     expect(packet.historicalSlice63.candidateCount).toBe(12);
     expect(packet.historicalSlice63.integrityPass).toBe(true);
@@ -31,5 +35,76 @@ describe('V19 administrator research review packet', () => {
     expect(plan.database_written).toBe(false);
     expect(plan.import_performed).toBe(false);
     expect(plan.publication_performed).toBe(false);
+  });
+
+  it('builds an integrity-checked, idempotent payload for review-queue staging only', async () => {
+    process.env.DATABASE_URL ??= 'postgresql://synthetic:synthetic@127.0.0.1:1/synthetic';
+    const { persistencePayloadSchema } = await import('../src/modules/data-lifecycle/persistence.js');
+    const payload = await buildResearchPersistencePayload();
+    const validated = persistencePayloadSchema.safeParse(payload);
+    expect(validated.success).toBe(true);
+    expect(payload.idempotencyKey).toBe('v19-research-preview-1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec');
+    expect(payload.inputs).toHaveLength(9);
+    expect(payload.records).toHaveLength(71);
+    expect(payload.records.every((record) => record.reviewState === 'review_required')).toBe(true);
+    expect(payload.lineage).toHaveLength(813);
+    expect(payload.lineage.every((row) => row.reviewState === 'human_review_required')).toBe(true);
+    expect(new Set(payload.lineage.map((row) => `${row.stableKey}\u0000${row.sourcePath}\u0000${row.field}`)).size).toBe(payload.lineage.length);
+    expect(payload.lineage.filter((row) => row.field.startsWith('source_id#')).length).toBe(3);
+    expect(payload.qualityFindings).toHaveLength(161);
+    expect(payload.metadata).toMatchObject({ sourceZipSha256: '1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec', reviewOnly: true, allCandidatesReviewRequired: true, automaticVerification: false, automaticImport: false, automaticApproval: false, automaticPublication: false });
+  });
+
+  it('fails closed when the embedded archive manifest is absent or invalid', () => {
+    const missing = verifyEmbeddedArchiveManifest(zipSync({ 'evidence.txt': strToU8('evidence') }));
+    expect(missing.hashesPass).toBe(false);
+    expect(missing.failures).toContain('missing_manifest');
+
+    const content = strToU8('evidence');
+    const mismatchedManifest = strToU8(JSON.stringify({ files: [{ path: 'evidence.txt', bytes: content.byteLength, sha256: '0'.repeat(64) }] }));
+    const mismatched = verifyEmbeddedArchiveManifest(zipSync({ 'manifest.json': mismatchedManifest, 'evidence.txt': content }));
+    expect(mismatched.hashesPass).toBe(false);
+    expect(mismatched.failures).toContain('sha256:evidence.txt');
+  });
+
+  it('rejects path traversal and unmanifested archive files', () => {
+    const content = strToU8('evidence');
+    const manifest = strToU8(JSON.stringify({ files: [{ path: '../outside.txt', bytes: content.byteLength, sha256: '0'.repeat(64) }] }));
+    const traversal = verifyEmbeddedArchiveManifest(zipSync({ 'manifest.json': manifest, '../outside.txt': content }));
+    expect(traversal.hashesPass).toBe(false);
+    expect(traversal.failures).toContain('unsafe_manifest_path');
+    expect(traversal.failures).toContain('unsafe_archive_path');
+
+    const unmanifestedManifest = strToU8(JSON.stringify({ files: [] }));
+    const unmanifested = verifyEmbeddedArchiveManifest(zipSync({ 'manifest.json': unmanifestedManifest, 'extra.txt': content }));
+    expect(unmanifested.hashesPass).toBe(false);
+    expect(unmanifested.failures).toContain('unmanifested_file:extra.txt');
+  });
+
+  it('binds the staging inventory and all source artifacts to the reviewed archive', async () => {
+    const previewBytes = await readFile(`${researchPreviewRoot}/candidate_ingestion_preview.json`);
+    const preview = JSON.parse(previewBytes.toString('utf8'));
+    expect(verifyPreviewFingerprint(previewBytes)).toBe(true);
+    expect(verifyPreviewFingerprint(Buffer.concat([previewBytes, Buffer.from(' ')]))).toBe(false);
+    expect(verifyResearchStagingInventory(preview)).toMatchObject({ valid: true, failures: [] });
+    expect(verifyResearchStagingInventory({ ...preview, records: preview.records.slice(1) }).valid).toBe(false);
+
+    const archivePath = 'catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip';
+    const archiveBytes = await readFile(archivePath);
+    const archive = verifyEmbeddedArchiveManifest(archiveBytes);
+    expect(verifySourceArtifactsAgainstArchive(preview.sourceArtifacts, archive.files)).toMatchObject({ fileCount: 9, verifiedCount: 9, failures: [], hashesPass: true });
+    expect(verifySourceArtifactsAgainstArchive([{ ...preview.sourceArtifacts[0], path: 'final-handoff.zip#missing.csv' }], archive.files).hashesPass).toBe(false);
+    expect(verifyHandoffChecksum('0'.repeat(64), '0'.repeat(64) + '  final-handoff.zip')).toBe(false);
+    expect(verifyEmbeddedArchiveManifest(new Uint8Array()).failures).toContain('invalid_zip');
+  });
+
+  it('rejects malformed promotion states in the persistence payload schema', async () => {
+    process.env.DATABASE_URL ??= 'postgresql://synthetic:synthetic@127.0.0.1:1/synthetic';
+    const { persistencePayloadSchema } = await import('../src/modules/data-lifecycle/persistence.js');
+    const payload = await buildResearchPersistencePayload();
+    const promoted = { ...payload, records: payload.records.map((record, index) => index === 0 ? { ...record, reviewState: 'approved' } : record) };
+    expect(persistencePayloadSchema.safeParse(promoted).success).toBe(false);
+    const duplicatedLineage = { ...payload, lineage: [payload.lineage[0], { ...payload.lineage[0] }, ...payload.lineage.slice(2)] };
+    expect(persistencePayloadSchema.safeParse(duplicatedLineage).success).toBe(false);
   });
 });
