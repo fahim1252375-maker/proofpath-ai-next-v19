@@ -22,6 +22,7 @@
 .public-directory-card:hover,.public-directory-card:focus-visible{transform:translateY(-2px);border-color:#788f69}
 .public-directory-card:focus-visible,.public-catalogue-tabs a:focus-visible,.public-record-back:focus-visible,.public-directory-more:focus-visible{outline:2px solid #526b45;outline-offset:3px}
 .public-directory-icon{display:grid;width:34px;height:34px;place-items:center;border:1px solid #b8c6ad;border-radius:9px;background:#f1f5ec;color:#354f36}
+.public-directory-avatar{display:grid;width:46px;height:46px;place-items:center;border:1px solid #a7b89c;border-radius:14px;background:linear-gradient(145deg,#edf3e8,#dfe9d8);color:#29452f;font:600 13px/1 var(--mono);letter-spacing:.06em}
 .public-directory-meta{display:flex;justify-content:space-between;gap:8px;margin:15px 0 7px;color:#536679;font:10px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase}
 .public-directory-card>strong{color:#10253f;font:500 17px/1.35 var(--display)}
 .public-directory-secondary{margin-top:6px;color:#34495c;font-size:12px;line-height:1.55}
@@ -32,7 +33,10 @@
 .public-directory-state h2,.public-directory-state h3{margin:0 0 7px;color:#10253f;font:500 16px var(--display)}
 .public-directory-state p,.public-detail-card>p{margin:0;color:#405166;font-size:13px;line-height:1.75}
 .public-directory-state button,.public-directory-more{margin-top:13px;padding:10px 14px;border:1px solid #526b45;border-radius:8px;background:#edf3e8;color:#243b2b;font:inherit;font-size:12px;cursor:pointer}
-.public-directory-more{justify-self:center}
+.public-directory-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;color:#536679;font-size:12px}
+.public-directory-pagination button{min-width:90px;padding:10px 14px;border:1px solid #526b45;border-radius:8px;background:#edf3e8;color:#243b2b;font:inherit;font-size:12px;cursor:pointer}
+.public-directory-pagination button:disabled{border-color:#d5ddd7;background:#f2f3ef;color:#778277;cursor:not-allowed}
+.public-directory-pagination button:focus-visible{outline:2px solid #526b45;outline-offset:3px}
 .public-record-page{padding-top:36px}
 .public-record-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:21px;color:#344e31;font-size:12px;text-decoration:none}
 .public-detail-columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px}

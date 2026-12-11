@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { zipSync, strToU8 } from 'fflate';
-import { buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket, researchPreviewRoot, verifyEmbeddedArchiveManifest, verifyHandoffChecksum, verifyPreviewFingerprint, verifyResearchStagingInventory, verifySourceArtifactsAgainstArchive } from '../src/modules/research-review/packet.js';
+import { buildResearchDecisionManifest, buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket, researchPreviewRoot, verifyEmbeddedArchiveManifest, verifyHandoffChecksum, verifyPreviewFingerprint, verifyResearchStagingInventory, verifySourceArtifactsAgainstArchive } from '../src/modules/research-review/packet.js';
+import { recordDecision, type DecisionRepository } from '../src/modules/catalogue-review/ledger.js';
 
 describe('V19 administrator research review packet', () => {
   it('loads all 71 candidates with separate governance states and no writes', async () => {
@@ -25,6 +26,33 @@ describe('V19 administrator research review packet', () => {
     expect(packet.historicalSlice63.sha256sums.failures).toEqual([]);
     expect(packet.counts.nusConflicts).toBeGreaterThan(0);
     expect(packet.nusConflicts.every((row) => row.import_ready === 'no')).toBe(true);
+  });
+
+  it('binds reviewer decisions to exact verified ZIP members without treating archive integrity as fact verification', async () => {
+    const packet = await loadResearchReviewPacket();
+    const manifest = buildResearchDecisionManifest(packet);
+    expect(manifest.claims).toHaveLength(71);
+    expect(manifest.claims.every((claim) => claim.conflict_status === 'research_review_required')).toBe(true);
+    expect(manifest.claims.every((claim) => /^final-handoff\.zip#/.test(claim.source_id) && /^[a-f0-9]{64}$/.test(claim.snapshot_sha256))).toBe(true);
+    const candidate = packet.candidates[0];
+    const reference = candidate.reviewReference!;
+    expect(manifest.claims.find((claim) => claim.claim_id === candidate.stableKey)).toMatchObject({
+      entity_id: candidate.canonicalId,
+      source_id: reference.sourceId,
+      snapshot_sha256: reference.evidenceSha256,
+    });
+    const repository: DecisionRepository = {
+      latest: async () => null,
+      find: async () => null,
+      list: async () => [],
+      append: async (input) => ({ ...input, decision_id: 'decision-fixture', created_at: new Date().toISOString() }),
+    };
+    await expect(recordDecision(repository, manifest, {
+      referenceType: 'claim', referenceId: candidate.stableKey, entityId: candidate.canonicalId,
+      sourceId: reference.sourceId, decisionType: 'APPROVE_CLAIM',
+      rationale: 'Attempting approval without current field evidence', evidenceSha256: reference.evidenceSha256,
+      auditMetadata: {},
+    }, 'reviewer-fixture')).rejects.toThrow('cannot be approved');
   });
 
   it('emits a non-promoting import-readiness plan for every candidate', async () => {

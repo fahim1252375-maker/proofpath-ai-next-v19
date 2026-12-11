@@ -7,6 +7,8 @@ import { createApp } from '../src/app.js';
 const app = createApp();
 const title = `PP_TEST public filters ${Date.now()}`;
 let scholarshipId = '';
+let universityId = '';
+let programmeId = '';
 
 beforeAll(async () => {
   const scholarship = await pool.query(
@@ -14,6 +16,38 @@ beforeAll(async () => {
     [title],
   );
   scholarshipId = scholarship.rows[0].id;
+  const university = await pool.query(
+    "INSERT INTO universities(official_name,country_code,city,institution_type,status,verification_status) VALUES($1,'FI','Helsinki','public university','in_review','unverified') RETURNING id",
+    [`${title} University`],
+  );
+  universityId = university.rows[0].id;
+  const universitySource = await pool.query(
+    "INSERT INTO university_sources(university_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/university','Synthetic catalogue test source','official','officially_verified',now(),'permitted') RETURNING id",
+    [universityId],
+  );
+  for (const [field, value] of [['official_name', `${title} University`], ['country_code', 'FI'], ['recognition_status', 'Test fixture only']]) {
+    await pool.query(
+      "INSERT INTO education_field_evidence(university_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())",
+      [universityId, universitySource.rows[0].id, field, value],
+    );
+  }
+  await pool.query("UPDATE universities SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [universityId]);
+  const programme = await pool.query(
+    "INSERT INTO academic_programs(university_id,official_title,degree_level,subject,duration_months,tuition_amount,tuition_currency,tuition_period,teaching_language,application_url,status,verification_status) VALUES($1,$2,'Bachelor','Computer Science',36,9000,'EUR','year','English','https://example.invalid/apply','in_review','unverified') RETURNING id",
+    [universityId, `${title} Computer Science`],
+  );
+  programmeId = programme.rows[0].id;
+  const programmeSource = await pool.query(
+    "INSERT INTO university_sources(program_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/programme','Synthetic programme test source','official','officially_verified',now(),'permitted') RETURNING id",
+    [programmeId],
+  );
+  for (const [field, value] of [['official_title', `${title} Computer Science`], ['degree_level', 'Bachelor'], ['requirements', 'Test fixture requirements'], ['applicant_country_eligibility', 'Test fixture only'], ['teaching_language', 'English'], ['application_url', 'https://example.invalid/apply']]) {
+    await pool.query(
+      "INSERT INTO education_field_evidence(program_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())",
+      [programmeId, programmeSource.rows[0].id, field, value],
+    );
+  }
+  await pool.query("UPDATE academic_programs SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [programmeId]);
   const source = await pool.query(
     "INSERT INTO scholarship_sources(scholarship_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/award','Synthetic filter test source','official','officially_verified',now(),'permitted') RETURNING id",
     [scholarshipId],
@@ -49,6 +83,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (universityId) await pool.query('DELETE FROM universities WHERE id=$1', [universityId]);
   if (scholarshipId) await pool.query('DELETE FROM scholarships WHERE id=$1', [scholarshipId]);
   await closeDatabase();
 });
@@ -78,5 +113,37 @@ describe('public scholarship search filters', () => {
     );
     const conflict = await request(app).get('/api/scholarships?applicantCountry=BD');
     expect(conflict.body.scholarships.some((row: { id: string }) => row.id === scholarshipId)).toBe(false);
+  });
+});
+
+describe('public university and academic programme catalogue filters', () => {
+  it('searches and filters published universities by name, city, country and institution type', async () => {
+    const query = new URLSearchParams({ q: title, city: 'hels', country: 'FI', type: 'public', limit: '1', offset: '0' });
+    const response = await request(app).get(`/api/education/universities?${query}`);
+    expect(response.status).toBe(200);
+    expect(response.body.universities).toHaveLength(1);
+    expect(response.body.universities[0]).toMatchObject({ id: universityId, city: 'Helsinki', institution_type: 'public university', verification_status: 'officially_verified' });
+    expect((await request(app).get(`/api/education/universities?${new URLSearchParams({ q: title, type: 'private' })}`)).body.universities).toHaveLength(0);
+  });
+
+  it('searches programmes by name and applies teaching-language filters and supported sort fields', async () => {
+    const query = new URLSearchParams({ q: title, language: 'english', currency: 'eur', country: 'FI', degree: 'Bachelor', subject: 'Computer', sort: 'tuition', limit: '1' });
+    const response = await request(app).get(`/api/education/programs?${query}`);
+    expect(response.status).toBe(200);
+    expect(response.body.programs).toHaveLength(1);
+    expect(response.body.programs[0]).toMatchObject({ id: programmeId, university_id: universityId, teaching_language: 'English', duration_months: 36 });
+    expect((await request(app).get(`/api/education/programs?${new URLSearchParams({ q: title, language: 'French' })}`)).body.programs).toHaveLength(0);
+    expect((await request(app).get(`/api/education/programs?${new URLSearchParams({ q: title, currency: 'USD' })}`)).body.programs).toHaveLength(0);
+  });
+
+  it('keeps detail relationships published-only and returns supported language and institution fields', async () => {
+    const university = await request(app).get(`/api/education/universities/${universityId}`);
+    expect(university.status).toBe(200);
+    expect(university.body.university.institution_type).toBe('public university');
+    expect(university.body.programs).toHaveLength(1);
+    expect(university.body.programs[0]).toMatchObject({ id: programmeId, teaching_language: 'English' });
+    const programme = await request(app).get(`/api/education/programs/${programmeId}`);
+    expect(programme.status).toBe(200);
+    expect(programme.body.program).toMatchObject({ university_id: universityId, teaching_language: 'English' });
   });
 });

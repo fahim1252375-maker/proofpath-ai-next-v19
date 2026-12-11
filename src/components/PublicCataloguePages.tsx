@@ -6,8 +6,8 @@ import { usePageMetadata } from '../lib/seo';
 import './public-catalogue.css';
 
 type DirectoryKind = 'universities' | 'programs' | 'scholarships';
-type University = { id: string; official_name: string; country_code: string; city: string | null; region?: string | null; description?: string; website_url?: string | null; program_count?: number; verification_status: string };
-type Program = { id: string; official_title: string; degree_level: string; subject: string; university_id: string; university_name: string; country_code: string; city: string | null; duration_months?: number | null; tuition_amount?: string | null; tuition_currency?: string | null; tuition_period?: string | null; entry_year?: number | null; application_url?: string | null; verification_status: string };
+type University = { id: string; official_name: string; country_code: string; city: string | null; region?: string | null; institution_type?: string | null; description?: string; website_url?: string | null; program_count?: number; verification_status: string };
+type Program = { id: string; official_title: string; degree_level: string; subject: string; university_id: string; university_name: string; country_code: string; city: string | null; duration_months?: number | null; tuition_amount?: string | null; tuition_currency?: string | null; tuition_period?: string | null; teaching_language?: string | null; entry_year?: number | null; application_url?: string | null; verification_status: string };
 type Scholarship = { id: string; title: string; organization: string; country_code: string | null; degree_level: string; subject: string | null; summary?: string; funding_coverage?: string | null; award_amount?: string | null; award_currency?: string | null; duration_months?: number | null; deadline?: string | null; application_url?: string | null; entry_year?: number | null; verification_status: string };
 type Source = { id: string; url: string; title: string; official_organization: string | null; source_type: string; freshness_status: string; checked_at: string | null };
 type Evidence = { id: string; field_name: string; field_value: string; verification_status: string; source_title: string; source_url: string; entry_year?: number | null; checked_at?: string | null };
@@ -31,13 +31,20 @@ const isUniversity = (item: DirectoryRow): item is University => 'official_name'
 const isProgram = (item: DirectoryRow): item is Program => 'official_title' in item;
 const iconFor = (kind: DirectoryKind) => kind === 'universities' ? Building2 : kind === 'programs' ? BookOpen : Award;
 
-function queryFor(q: string, country: string, degree: string, subject: string, funding: string, applicantCountry: string, sort: string, offset: number) {
+const PAGE_SIZE = 24;
+const defaultSort = (kind?: DirectoryKind) => kind === 'scholarships' ? 'deadline' : kind === 'programs' ? 'title' : 'name';
+function queryFor(q: string, country: string, city: string, type: string, degree: string, subject: string, language: string, currency: string, funding: string, applicantCountry: string, sort: string, offset: number) {
   const params = new URLSearchParams({
-    q: q.trim(), country: country.trim().toUpperCase().slice(0, 2), degree, subject,
+    q: q.trim(), country: country.trim().toUpperCase().slice(0, 2), city: city.trim(), type: type.trim(), degree, subject, language: language.trim(), currency: currency.trim().toUpperCase().slice(0, 3),
     funding: funding.trim(), applicantCountry: applicantCountry.trim().toUpperCase().slice(0, 2),
-    sort, limit: '50', offset: String(offset),
+    sort, limit: String(PAGE_SIZE), offset: String(offset),
   });
   return params.toString();
+}
+
+function universityInitials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? `${words[0][0]}${words[1][0]}` : words[0]?.slice(0, 2) || 'U').toLocaleUpperCase();
 }
 
 function Verification({ value }: { value: string }) {
@@ -49,17 +56,17 @@ function DirectoryCard({ kind, item }: { kind: DirectoryKind; item: DirectoryRow
   const name = isUniversity(item) ? item.official_name : isProgram(item) ? item.official_title : item.title;
   const country = item.country_code || 'Destination not stated';
   const secondary = isUniversity(item)
-    ? [item.city, item.region].filter(Boolean).join(' · ') || `${item.program_count ?? 0} published programmes`
+    ? [item.city, item.region, item.institution_type].filter(Boolean).join(' · ') || `${item.program_count ?? 0} published programmes`
     : isProgram(item)
       ? `${item.degree_level} · ${item.subject} · ${item.university_name}`
       : `${item.organization} · ${item.degree_level}${item.subject ? ` · ${item.subject}` : ''}`;
   const details = isUniversity(item)
     ? item.description || `${item.program_count ?? 0} published programmes are listed for this institution.`
     : isProgram(item)
-      ? [item.duration_months ? `${item.duration_months} months` : '', item.entry_year ? `Entry ${item.entry_year}` : ''].filter(Boolean).join(' · ')
+      ? [item.duration_months ? `${item.duration_months} months` : '', item.tuition_amount ? `${item.tuition_amount} ${item.tuition_currency || ''}${item.tuition_period ? ` / ${item.tuition_period}` : ''}` : '', item.teaching_language, item.entry_year ? `Entry ${item.entry_year}` : ''].filter(Boolean).join(' · ')
       : item.funding_coverage || 'Funding coverage is not stated in this record.';
   return <Link className="public-directory-card" to={recordPath(kind, item.id)}>
-    <span className="public-directory-icon"><Icon size={18}/></span>
+    {isUniversity(item) ? <span className="public-directory-avatar" aria-hidden="true">{universityInitials(name)}</span> : <span className="public-directory-icon"><Icon size={18}/></span>}
     <span className="public-directory-meta"><span>{country}</span>{isScholarship(item) && <span>{item.deadline ? `Deadline ${item.deadline}` : 'No deadline listed'}</span>}</span>
     <strong>{name}</strong><span className="public-directory-secondary">{secondary}</span>{details && <span className="public-directory-description">{details}</span>}
     <Verification value={item.verification_status}/><span className="public-directory-open">Review record <ArrowUpRight size={14}/></span>
@@ -69,13 +76,19 @@ function isScholarship(item: DirectoryRow): item is Scholarship { return !isUniv
 
 export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
   const [params, setParams] = useSearchParams();
+  const querySort = params.get('sort');
+  const initialSort = querySort === 'tuition' && !/^[a-zA-Z]{3}$/.test(params.get('currency') || '') ? 'title' : querySort || defaultSort(kind);
   const [q, setQ] = useState(params.get('q') || '');
   const [country, setCountry] = useState(params.get('country') || '');
+  const [city, setCity] = useState(params.get('city') || '');
+  const [institutionType, setInstitutionType] = useState(params.get('type') || '');
   const [degree, setDegree] = useState(params.get('degree') || '');
   const [subject, setSubject] = useState(params.get('subject') || '');
+  const [language, setLanguage] = useState(params.get('language') || '');
+  const [currency, setCurrency] = useState(params.get('currency') || '');
   const [funding, setFunding] = useState(params.get('funding') || '');
   const [applicantCountry, setApplicantCountry] = useState(params.get('applicantCountry') || '');
-  const [sort, setSort] = useState(params.get('sort') || (kind === 'scholarships' ? 'deadline' : 'name'));
+  const [sort, setSort] = useState(initialSort);
   const [results, setResults] = useState<SearchResults>({ universities: [], programs: [], scholarships: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -90,26 +103,31 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
   useEffect(() => {
     setQ(params.get('q') || '');
     setCountry(params.get('country') || '');
+    setCity(params.get('city') || '');
+    setInstitutionType(params.get('type') || '');
     setDegree(params.get('degree') || '');
     setSubject(params.get('subject') || '');
+    setLanguage(params.get('language') || '');
+    setCurrency(params.get('currency') || '');
     setFunding(params.get('funding') || '');
     setApplicantCountry(params.get('applicantCountry') || '');
-    setSort(params.get('sort') || (kind === 'scholarships' ? 'deadline' : 'name'));
-    setOffset(0);
+    const requestedSort = params.get('sort');
+    setSort(requestedSort === 'tuition' && !/^[a-zA-Z]{3}$/.test(params.get('currency') || '') ? 'title' : requestedSort || defaultSort(kind));
+    setOffset(Math.min(1_000_000, Math.max(0, Math.floor(Number(params.get('page')) || 0) * PAGE_SIZE)));
   }, [searchParamsKey, kind]);
 
   useEffect(() => {
     let active = true;
     const timer = window.setTimeout(async () => {
       setLoading(true); setError('');
-      const query = queryFor(q, country, degree, subject, funding, applicantCountry, sort, offset);
+      const query = queryFor(q, country, city, institutionType, degree, subject, language, currency, funding, applicantCountry, sort, offset);
       try {
         if (kind) {
           const response = await api<Record<string, DirectoryRow[]>>(`${headings[kind].endpoint}?${query}`);
           if (!active) return;
           const rows = response[headings[kind].key] ?? [];
-          setResults(current => ({ ...current, [headings[kind].key]: offset ? [...current[headings[kind].key] as DirectoryRow[], ...rows] : rows }));
-          setHasMore(rows.length === 50);
+          setResults(current => ({ ...current, [headings[kind].key]: rows }));
+          setHasMore(rows.length === PAGE_SIZE);
         } else {
           const [universities, programs, scholarships] = await Promise.all([
             api<{ universities: University[] }>(`/education/universities?${query}`),
@@ -118,24 +136,34 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
           ]);
           if (!active) return;
           setResults(current => ({
-            universities: offset ? [...current.universities, ...universities.universities] : universities.universities,
-            programs: offset ? [...current.programs, ...programs.programs] : programs.programs,
-            scholarships: offset ? [...current.scholarships, ...scholarships.scholarships] : scholarships.scholarships,
+            universities: universities.universities,
+            programs: programs.programs,
+            scholarships: scholarships.scholarships,
           }));
-          setHasMore([universities.universities, programs.programs, scholarships.scholarships].some(rows => rows.length === 50));
+          setHasMore([universities.universities, programs.programs, scholarships.scholarships].some(rows => rows.length === PAGE_SIZE));
         }
       } catch (cause) {
         if (active) setError(cause instanceof Error ? cause.message : 'Search could not be completed. Please try again.');
       } finally { if (active) setLoading(false); }
     }, 180);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [kind, q, country, degree, subject, funding, applicantCountry, sort, offset, retry]);
+  }, [kind, q, country, city, institutionType, degree, subject, language, currency, funding, applicantCountry, sort, offset, retry]);
 
-  function updateFilters(next: { q?: string; country?: string; degree?: string; subject?: string; funding?: string; applicantCountry?: string; sort?: string }) {
+  function updateFilters(next: { q?: string; country?: string; city?: string; type?: string; degree?: string; subject?: string; language?: string; currency?: string; funding?: string; applicantCountry?: string; sort?: string }) {
     setOffset(0);
     const nextParams = new URLSearchParams(params);
+    nextParams.delete('page');
     for (const [key, value] of Object.entries(next)) value ? nextParams.set(key, value) : nextParams.delete(key);
     setParams(nextParams, { replace: true });
+  }
+
+  function changePage(nextOffset: number) {
+    const nextParams = new URLSearchParams(params);
+    const nextPage = Math.floor(nextOffset / PAGE_SIZE);
+    if (nextPage > 0) nextParams.set('page', String(nextPage));
+    else nextParams.delete('page');
+    setParams(nextParams, { replace: true });
+    setOffset(nextOffset);
   }
 
   const groups = kind ? [{ kind, label: headings[kind].title, rows: results[headings[kind].key] as DirectoryRow[] }] : tabs.map(tab => ({ kind: tab.kind, label: headings[tab.kind].title, rows: results[headings[tab.kind].key] as DirectoryRow[] }));
@@ -145,14 +173,20 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
     <section className="public-catalogue-filters" aria-label="Search filters">
       <label className="public-catalogue-search"><Search size={17}/><span className="sr-only">Search reviewed records</span><input value={q} onChange={event => { setQ(event.target.value); updateFilters({ q: event.target.value }); }} placeholder={global ? 'Search university, programme or award' : `Search ${kind === 'programs' ? 'programmes' : kind}`} /></label>
       <label><span className="sr-only">Destination country code</span><input value={country} maxLength={2} onChange={event => { setCountry(event.target.value); updateFilters({ country: event.target.value }); }} placeholder="Country code" /></label>
+      {kind === 'universities' && <>
+        <label><span className="sr-only">City</span><input value={city} onChange={event => { setCity(event.target.value); updateFilters({ city: event.target.value }); }} placeholder="City" /></label>
+        <label><span className="sr-only">Institution type</span><input value={institutionType} onChange={event => { setInstitutionType(event.target.value); updateFilters({ type: event.target.value }); }} placeholder="Institution type" /></label>
+      </>}
       <label><span className="sr-only">Degree level</span><select value={degree} onChange={event => { setDegree(event.target.value); updateFilters({ degree: event.target.value }); }}><option value="">Any degree</option><option>Bachelor</option><option>Master</option><option>Doctorate</option><option value="undergraduate">Undergraduate</option><option>Associate</option><option>Certificate</option></select></label>
       {(!kind || kind !== 'universities') && <label><span className="sr-only">Subject</span><input value={subject} onChange={event => { setSubject(event.target.value); updateFilters({ subject: event.target.value }); }} placeholder="Subject" /></label>}
+      {kind === 'programs' && <label><span className="sr-only">Teaching language</span><input value={language} onChange={event => { setLanguage(event.target.value); updateFilters({ language: event.target.value }); }} placeholder="Teaching language" /></label>}
+      {kind === 'programs' && <label><span className="sr-only">Tuition currency</span><input value={currency} maxLength={3} onChange={event => { const next = event.target.value; setCurrency(next); if (!/^[a-zA-Z]{3}$/.test(next) && sort === 'tuition') { setSort('title'); updateFilters({ currency: next, sort: 'title' }); } else updateFilters({ currency: next }); }} placeholder="Currency (e.g. EUR)" /></label>}
       {(!kind || kind === 'scholarships') && <>
         <label><span className="sr-only">Funding details</span><input value={funding} onChange={event => { setFunding(event.target.value); updateFilters({ funding: event.target.value }); }} placeholder="Funding details (e.g. tuition)" /></label>
         <label><span className="sr-only">Applicant country code</span><input value={applicantCountry} maxLength={2} onChange={event => { setApplicantCountry(event.target.value); updateFilters({ applicantCountry: event.target.value }); }} placeholder="Applicant country code" /></label>
       </>}
       <label><span className="sr-only">Sort results</span><select value={sort} onChange={event => { setSort(event.target.value); updateFilters({ sort: event.target.value }); }}>
-        {kind === 'universities' ? <><option value="name">Name A–Z</option><option value="programs">Most published programmes</option></> : kind === 'scholarships' ? <><option value="deadline">Nearest deadline</option><option value="title">Title A–Z</option></> : kind === 'programs' ? <option value="title">Title A–Z</option> : <><option value="name">Name A–Z</option><option value="deadline">Nearest scholarship deadline</option></>}
+        {kind === 'universities' ? <><option value="name">Name A–Z</option><option value="programs">Most published programmes</option></> : kind === 'scholarships' ? <><option value="deadline">Nearest deadline</option><option value="title">Title A–Z</option></> : kind === 'programs' ? <><option value="title">Title A–Z</option><option value="duration">Shortest duration</option><option value="tuition" disabled={!/^[a-zA-Z]{3}$/.test(currency)}>Lowest tuition in selected currency</option></> : <><option value="name">Name A–Z</option><option value="deadline">Nearest scholarship deadline</option></>}
       </select></label>
     </section>
     {(!kind || kind === 'scholarships') && <p className="public-catalogue-filter-note">Funding and applicant-country filters apply to awards. Applicant country narrows results to records with a current, official country-inclusion rule. Other conditions may apply; this is not an eligibility decision.</p>}
@@ -162,7 +196,7 @@ export function PublicCataloguePage({ kind }: { kind?: DirectoryKind }) {
         {global && <header><div><span className="atlas-public-eyebrow">DIRECTORY</span><h2>{group.label}</h2></div><Link to={tabs.find(tab => tab.kind === group.kind)!.path}>Open directory <ArrowUpRight size={14}/></Link></header>}
         {group.rows.length ? <div className="public-directory-grid">{group.rows.map(item => <DirectoryCard key={item.id} kind={group.kind} item={item}/>)}</div>
           : <div className="public-directory-state"><h3>{q || country || degree || subject || funding || applicantCountry ? 'No published records match these filters' : `No ${group.label.toLowerCase()} published yet`}</h3><p>Records appear after their sources pass human review. ProofPath does not add sample institutions, programmes, funding or eligibility claims.</p></div>}
-      </section>)}{hasMore && <button className="public-directory-more" type="button" onClick={() => setOffset(value => value + 50)}>Load more records</button>}</div>}
+      </section>)}<nav className="public-directory-pagination" aria-label="Catalogue pages"><button type="button" disabled={offset === 0 || loading} onClick={() => changePage(Math.max(0, offset - PAGE_SIZE))}>Previous</button><span aria-live="polite">Page {Math.floor(offset / PAGE_SIZE) + 1}</span><button type="button" disabled={!hasMore || loading} onClick={() => changePage(offset + PAGE_SIZE)}>Next</button></nav></div>}
   </main>;
 }
 
@@ -193,11 +227,11 @@ export function PublicRecordDetail({ kind }: { kind: DirectoryKind }) {
 
   if (kind === 'universities') {
     const item = data.university as University;
-    return <DetailFrame kind={kind} name={item.official_name} subtitle={[item.city, item.region, item.country_code].filter(Boolean).join(' · ')}><div className="public-detail-columns"><section className="public-detail-card"><Verification value={item.verification_status}/><p>{item.description || 'No institution overview is stated in this record.'}</p>{item.website_url && <a href={item.website_url} target="_blank" rel="noreferrer">Official website <ExternalLink size={13}/></a>}<EvidenceList evidence={data.evidence}/><SourceList sources={data.sources}/></section><section className="public-detail-card"><h2>Published programmes</h2>{data.programs.length ? data.programs.map((program: Program) => <Link className="public-related-record" key={program.id} to={recordPath('programs', program.id)}><span><b>{program.official_title}</b><small>{program.degree_level} · {program.subject}</small></span><ArrowUpRight size={14}/></Link>) : <p>No programmes are currently published for this institution.</p>}</section></div></DetailFrame>;
+    return <DetailFrame kind={kind} name={item.official_name} subtitle={[item.city, item.region, item.country_code, item.institution_type].filter(Boolean).join(' · ')}><div className="public-detail-columns"><section className="public-detail-card"><Verification value={item.verification_status}/><p>{item.description || 'No institution overview is stated in this record.'}</p>{item.website_url && <a href={item.website_url} target="_blank" rel="noreferrer">Official website <ExternalLink size={13}/></a>}<EvidenceList evidence={data.evidence}/><SourceList sources={data.sources}/></section><section className="public-detail-card"><h2>Published programmes</h2>{data.programs.length ? data.programs.map((program: Program) => <Link className="public-related-record" key={program.id} to={recordPath('programs', program.id)}><span><b>{program.official_title}</b><small>{program.degree_level} · {program.subject}{program.teaching_language ? ` · ${program.teaching_language}` : ''}</small></span><ArrowUpRight size={14}/></Link>) : <p>No programmes are currently published for this institution.</p>}</section></div></DetailFrame>;
   }
   if (kind === 'programs') {
     const item = data.program as Program;
-    return <DetailFrame kind={kind} name={item.official_title} subtitle={`${item.degree_level} · ${item.subject} · ${item.university_name} · ${item.country_code}`}><div className="public-detail-columns"><section className="public-detail-card"><Verification value={item.verification_status}/><Link className="public-related-record" to={recordPath('universities', item.university_id)}><span><b>{item.university_name}</b><small>University record</small></span><ArrowUpRight size={14}/></Link><dl className="public-fact-list"><div><dt>Duration</dt><dd>{item.duration_months ? `${item.duration_months} months` : 'Not listed'}</dd></div><div><dt>Tuition</dt><dd>{item.tuition_amount ? `${item.tuition_amount} ${item.tuition_currency || ''} / ${item.tuition_period || 'period not stated'}` : 'Not listed'}</dd></div><div><dt>Entry year</dt><dd>{item.entry_year || 'Not specified'}</dd></div></dl>{item.application_url && <a href={item.application_url} target="_blank" rel="noreferrer">Application page <ExternalLink size={13}/></a>}<EvidenceList evidence={data.evidence}/><SourceList sources={data.sources}/></section><section className="public-detail-card"><h2>Admission requirements on record</h2>{data.requirements.length ? <ul className="public-requirements">{data.requirements.map((row: Requirement) => <li key={row.id}><b>{row.label}</b><span>{row.value_text || [row.value_number, row.unit].filter(Boolean).join(' ') || 'Details unavailable'}</span><small>{row.requirement_type} · {verificationLabel(row.verification_status)}{row.entry_year ? ` · Entry ${row.entry_year}` : ''}</small></li>)}</ul> : <p>No sourced requirements are listed. Check the official programme page.</p>}</section></div></DetailFrame>;
+    return <DetailFrame kind={kind} name={item.official_title} subtitle={`${item.degree_level} · ${item.subject} · ${item.university_name} · ${item.country_code}`}><div className="public-detail-columns"><section className="public-detail-card"><Verification value={item.verification_status}/><Link className="public-related-record" to={recordPath('universities', item.university_id)}><span><b>{item.university_name}</b><small>University record</small></span><ArrowUpRight size={14}/></Link><dl className="public-fact-list"><div><dt>Duration</dt><dd>{item.duration_months ? `${item.duration_months} months` : 'Not listed'}</dd></div><div><dt>Tuition</dt><dd>{item.tuition_amount ? `${item.tuition_amount} ${item.tuition_currency || ''} / ${item.tuition_period || 'period not stated'}` : 'Not listed'}</dd></div><div><dt>Teaching language</dt><dd>{item.teaching_language || 'Not listed'}</dd></div><div><dt>Entry year</dt><dd>{item.entry_year || 'Not specified'}</dd></div></dl>{item.application_url && <a href={item.application_url} target="_blank" rel="noreferrer">Application page <ExternalLink size={13}/></a>}<EvidenceList evidence={data.evidence}/><SourceList sources={data.sources}/></section><section className="public-detail-card"><h2>Admission requirements on record</h2>{data.requirements.length ? <ul className="public-requirements">{data.requirements.map((row: Requirement) => <li key={row.id}><b>{row.label}</b><span>{row.value_text || [row.value_number, row.unit].filter(Boolean).join(' ') || 'Details unavailable'}</span><small>{row.requirement_type} · {verificationLabel(row.verification_status)}{row.entry_year ? ` · Entry ${row.entry_year}` : ''}</small></li>)}</ul> : <p>No sourced requirements are listed. Check the official programme page.</p>}</section></div></DetailFrame>;
   }
   const item = data.scholarship as Scholarship;
   return <DetailFrame kind={kind} name={item.title} subtitle={`${item.organization} · ${item.degree_level}${item.subject ? ` · ${item.subject}` : ''}${item.country_code ? ` · ${item.country_code}` : ''}`}><div className="public-detail-columns"><section className="public-detail-card"><Verification value={item.verification_status}/><p>{item.summary || 'No award summary is stated in this record.'}</p><dl className="public-fact-list"><div><dt>Funding</dt><dd>{item.funding_coverage || 'Not listed'}</dd></div><div><dt>Award amount</dt><dd>{item.award_amount ? `${item.award_amount} ${item.award_currency || ''}` : 'Not listed'}</dd></div><div><dt>Deadline</dt><dd>{item.deadline || 'Not specified'}</dd></div><div><dt>Entry year</dt><dd>{item.entry_year || 'Not specified'}</dd></div></dl>{item.application_url && <a href={item.application_url} target="_blank" rel="noreferrer">Application page <ExternalLink size={13}/></a>}<EvidenceList evidence={data.evidence}/><SourceList sources={data.sources}/></section><section className="public-detail-card"><h2>Eligibility details on record</h2>{data.requirements.length ? <ul className="public-requirements">{data.requirements.map((row: Requirement) => <li key={row.id}><b>{row.label}</b><span>{row.value_text || [row.value_number, row.unit].filter(Boolean).join(' ') || 'Details unavailable'}</span><small>{row.requirement_type} · {verificationLabel(row.verification_status)}{row.entry_year ? ` · Entry ${row.entry_year}` : ''}</small></li>)}</ul> : <p>Eligibility requirements are not attached to this record. Confirm nationality, degree, cycle and award conditions with the provider.</p>}</section></div></DetailFrame>;

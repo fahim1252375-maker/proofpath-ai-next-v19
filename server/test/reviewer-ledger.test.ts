@@ -36,6 +36,13 @@ describe('persistent reviewer decision ledger policy', () => {
   it('rejects a conflicting duplicate decision shape', () => {
     expect(() => verifyTrustedReference(manifest, { ...request, referenceType: 'duplicate', referenceId: 'D1', decisionType: 'APPROVE_CLAIM' })).toThrow('Claim decisions');
   });
+  it('preserves the NUS quarantine while allowing a hold decision', () => {
+    const quarantined: TrustedManifest = { ...manifest, duplicates: [{ ...manifest.duplicates[0], unresolved_conflicts: 'NUS_CONFLICT_QUARANTINED: unresolved source conflict' }] };
+    const hold = { ...request, referenceType: 'duplicate' as const, referenceId: 'D1', decisionType: 'REQUEST_MORE_EVIDENCE' as const };
+    expect(() => verifyTrustedReference(quarantined, hold)).not.toThrow();
+    expect(() => verifyTrustedReference(quarantined, { ...hold, decisionType: 'CONFIRM_DUPLICATE' })).toThrow('remains quarantined');
+    expect(() => verifyTrustedReference(quarantined, { ...hold, decisionType: 'REJECT_DUPLICATE' })).toThrow('remains quarantined');
+  });
   it('requires an explicit superseding decision for corrections and preserves history', async () => {
     const repo = repository(); const first = await recordDecision(repo, manifest, request, 'admin-1');
     await expect(recordDecision(repo, manifest, request, 'admin-1')).rejects.toThrow('superseding');
