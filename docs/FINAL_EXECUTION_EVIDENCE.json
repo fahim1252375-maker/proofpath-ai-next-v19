@@ -7,7 +7,8 @@
     "base_branch": "codex/v9-completion-20261208",
     "base_commit": "e85334425c85cbc37fde4fb2a616682869bdba02",
     "v22_branch": "codex/v22-master-20261211",
-    "v22_implementation_commit": "07c861d51c007780200cd8a516746bf63bfc3117",
+    "v22_initial_implementation_commit": "07c861d51c007780200cd8a516746bf63bfc3117",
+    "latest_reviewed_feature_commit": "b8f75c3d92bedd0259a3a8be0fc5497e2a29486c",
     "pull_request": {
       "number": 2,
       "url": "https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/2",
@@ -43,12 +44,14 @@
     "client_typecheck": "PASS",
     "server_typecheck": "PASS",
     "production_build": "PASS_WITH_DEFERRED_THREE_CHUNK_ADVISORY",
-    "server_tests": "PASS_34_FILES_154_TESTS",
+    "server_tests": "PASS_35_FILES_155_TESTS",
+    "public_filters": "PASS_FUNDING_AND_CURRENT_CYCLE_COUNTRY_RULES",
     "fresh_migrations": "PASS_35",
     "repeated_migration": "PASS_LEDGER_35",
     "rollback_probe": "PASS",
     "browser_routes": "PASS_68_ROUTES_206_CHECKS_390_768_1440",
-    "browser_interactions": "PASS_9",
+    "browser_interactions": "PASS_10",
+    "browser_report": "artifacts/v22/browser-2026-12-11T02-36-28-859Z/route-qa.json",
     "axe": "PASS_21_SCANS_ZERO_VIOLATIONS",
     "dependency_audit": "PASS_ZERO_VULNERABILITIES",
     "unexpected_browser_errors": 0
@@ -62,8 +65,8 @@
     "credentials_included": false
   },
   "archive": {
-    "path": "release/proofpath-ai-v22-upload-ready-2026-12-11.zip",
-    "checksum_file": "release/proofpath-ai-v22-upload-ready-2026-12-11.zip.sha256",
+    "path": "release/proofpath-ai-v22-final-2026-12-11.zip",
+    "checksum_file": "release/proofpath-ai-v22-final-2026-12-11.zip.sha256",
     "integrity": "PASS",
     "secrets_excluded": "PASS"
   }
