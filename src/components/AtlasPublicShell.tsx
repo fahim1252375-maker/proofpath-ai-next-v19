@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import './atlas-public.css';
 
 export function AtlasBrand({ compact = false }: { compact?: boolean }) {
   return <Link to="/" className="atlas-public-brand"><span className="atlas-public-mark">P</span><span><strong>PROOFPATH</strong>{!compact && <small>ATLAS · GLOBAL EDUCATION INTELLIGENCE</small>}</span></Link>;

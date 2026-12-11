@@ -1,11 +1,16 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { requireAdmin, requireAuth, requireCsrf } from '../../auth.js';
 import { asyncRoute, badRequest, query } from '../../lib.js';
+import { databaseDecisionRepository } from '../catalogue-review/repository.js';
+import { authenticatedAdminId, decisionLedgerEnabled, decisionRequestSchema, recordDecision } from '../catalogue-review/ledger.js';
 import { persistIngestionRun, persistencePayloadSchema } from '../data-lifecycle/persistence.js';
-import { buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket } from './packet.js';
+import { buildResearchDecisionManifest, buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket } from './packet.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
+const decisionLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: { code: 'REVIEW_DECISION_RATE_LIMITED', message: 'Too many reviewer decisions. Please try again shortly.' } } });
+const ledgerUnavailable = (code: string, message: string) => Object.assign(new Error(message), { status: 503, code });
 
 async function getResearchPersistenceState(idempotencyKey: string, expected: { sourceCount: number; recordCount: number; lineageCount: number; qualityFindingCount: number }) {
   const batches = await query<{
@@ -70,7 +75,70 @@ router.get('/packet', asyncRoute(async (_req, res) => {
     import_performed: false,
     publication_performed: false,
     persistence,
+    decisionLedger: {
+      enabled: decisionLedgerEnabled(),
+      reason: decisionLedgerEnabled()
+        ? 'The append-only reviewer ledger is enabled in this environment. Decisions never publish, import or approve catalogue records.'
+        : 'Persistent decisions remain disabled here; no environment flag, migration or shared database setting was changed.',
+    },
   });
+}));
+
+router.get('/decisions/:stableKey', asyncRoute(async (req, res) => {
+  if (!decisionLedgerEnabled()) {
+    res.json({ decisions: [], persistence: { enabled: false, reason: 'Persistent decisions are disabled in this environment.' } });
+    return;
+  }
+  try {
+    const packet = await loadResearchReviewPacket();
+    const candidate = packet.candidates.find((item) => item.stableKey === req.params.stableKey);
+    if (!candidate) throw badRequest('Candidate reference is not part of the trusted research packet.');
+    const duplicateIds = candidate.reviewReference?.duplicateReferenceIds ?? [];
+    const decisions = await Promise.all([
+      databaseDecisionRepository.list('claim', candidate.stableKey),
+      ...duplicateIds.map((referenceId) => databaseDecisionRepository.list('duplicate', referenceId)),
+    ]);
+    res.json({ decisions: decisions.flat(), persistence: { enabled: true } });
+  } catch (error) {
+    const candidate = error as { status?: number };
+    if (candidate.status) throw error;
+    throw ledgerUnavailable('REVIEW_DECISION_SCHEMA_UNAVAILABLE', 'Reviewer decision storage is unavailable; no decision was recorded.');
+  }
+}));
+
+router.post('/decisions', requireCsrf, decisionLimit, asyncRoute(async (req, res) => {
+  if (!decisionLedgerEnabled()) throw ledgerUnavailable('REVIEW_DECISION_LEDGER_DISABLED', 'Reviewer decision persistence is disabled in this environment.');
+  const parsed = decisionRequestSchema.safeParse(req.body);
+  if (!parsed.success) throw badRequest('Provide a trusted candidate reference, decision, rationale and exact source hash.');
+  let packet;
+  let manifest;
+  try {
+    packet = await loadResearchReviewPacket();
+    manifest = buildResearchDecisionManifest(packet);
+  } catch {
+    throw ledgerUnavailable('REVIEW_DECISION_MANIFEST_UNAVAILABLE', 'The verified research evidence manifest is unavailable; no decision was recorded.');
+  }
+  const candidate = packet.candidates.find((item) => parsed.data.referenceType === 'claim'
+    ? item.reviewReference?.referenceId === parsed.data.referenceId
+    : item.reviewReference?.duplicateReferenceIds.includes(parsed.data.referenceId));
+  if (!candidate) throw badRequest('Decision reference is not part of the verified research packet.');
+  const request = {
+    ...parsed.data,
+    auditMetadata: {
+      surface: 'v19-research-review',
+      sourceReference: parsed.data.sourceId,
+      candidateStableKey: candidate.stableKey,
+      packetSourceZip: packet.provenance.sourceZip,
+    },
+  };
+  try {
+    const decision = await recordDecision(databaseDecisionRepository, manifest, request, authenticatedAdminId(req.user));
+    res.status(201).json({ decision, persistence: { enabled: true }, catalogueWritten: false, publicationPerformed: false });
+  } catch (error) {
+    const candidateError = error as { status?: number };
+    if (candidateError.status) throw error;
+    throw ledgerUnavailable('REVIEW_DECISION_SCHEMA_UNAVAILABLE', 'Reviewer decision storage is unavailable; no decision was recorded.');
+  }
 }));
 
 router.get('/import-plan', asyncRoute(async (_req, res) => {

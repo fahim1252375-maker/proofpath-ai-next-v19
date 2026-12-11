@@ -73,7 +73,8 @@ export function verifyTrustedReference(manifest: TrustedManifest, request: Decis
   }
   const duplicate = manifest.duplicates.find((item) => item.issue_id === request.referenceId);
   if (!duplicate || duplicate.canonical_entity_id !== request.entityId) throw badRequest('Duplicate relationship or entity does not match the trusted evidence manifest.');
-  if (request.decisionType !== 'CONFIRM_DUPLICATE' && request.decisionType !== 'REJECT_DUPLICATE') throw badRequest('Claim decisions require a claim reference.');
+  if (request.decisionType !== 'CONFIRM_DUPLICATE' && request.decisionType !== 'REJECT_DUPLICATE' && request.decisionType !== 'REQUEST_MORE_EVIDENCE') throw badRequest('Claim decisions require a claim reference.');
+  if (/NUS_CONFLICT_QUARANTINED/i.test(duplicate.unresolved_conflicts) && request.decisionType !== 'REQUEST_MORE_EVIDENCE') throw conflict('The NUS conflict remains quarantined; relationship decisions are blocked until owner review.', 'NUS_CONFLICT_QUARANTINED');
   const sourceIds = duplicate.source_ids.split('|').filter(Boolean);
   if (!sourceIds.includes(request.sourceId)) throw badRequest('Duplicate source reference does not match the trusted evidence manifest.');
   if (!sourceIds.some((sourceId) => manifest.sources.some((source) => source.source_id === sourceId && source.snapshot_sha256 === request.evidenceSha256))) throw conflict('Evidence hash is not current for the duplicate relationship.', 'STALE_EVIDENCE_HASH');

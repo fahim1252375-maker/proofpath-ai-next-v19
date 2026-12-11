@@ -280,6 +280,7 @@ export async function loadResearchReviewPacket() {
   const duplicates = csvFromArchive<Array<Record<string, string>>>(archiveFiles, 'BATCH1_DUPLICATE_RESOLUTION.csv');
   const nusConflicts = csvFromArchive<Array<Record<string, string>>>(archiveFiles, 'NUS_CONFLICT_RECONCILIATION.csv');
   const sourceById = new Map(sources.map((row) => [row.source_id, row]));
+  const sourceArtifactByPath = new Map(preview.sourceArtifacts.map((artifact) => [text(artifact.path), artifact] as const));
   const candidates = preview.records.map((record) => {
     const normalized = record.normalized;
     const originalIds = new Set(record.originalResearchIds);
@@ -291,6 +292,21 @@ export async function loadResearchReviewPacket() {
     const unresolvedItems = unresolved.filter((row) => originalIds.has(row.original_research_id));
     const duplicateConflicts = duplicates.filter((row) => originalIds.has(row.original_research_id));
     const nus = nusConflicts.filter((row) => row.record_id === record.canonicalId || row.record_id === text(normalized.canonical_id) || originalIds.has(row.record_id));
+    const lineage = preview.lineage.filter((row) => row.stableKey === record.stableKey);
+    const reviewSourcePath = lineage.map((row) => text(row.sourcePath)).find((sourcePath) => sourceArtifactByPath.has(sourcePath)) ?? '';
+    const reviewSourceArtifact = reviewSourcePath ? sourceArtifactByPath.get(reviewSourcePath) : undefined;
+    const reviewReference = reviewSourceArtifact
+      ? {
+          referenceType: 'claim' as const,
+          referenceId: record.stableKey,
+          entityId: record.canonicalId,
+          sourceId: reviewSourcePath,
+          evidenceSha256: text(reviewSourceArtifact.sha256).toLowerCase(),
+          approvalBlocked: true as const,
+          approvalBlockReason: 'The handoff manifest verifies file integrity only. This candidate is still review-required; approval needs current, field-level source evidence.',
+          duplicateReferenceIds: duplicateConflicts.map((_issue, index) => `${record.stableKey}:duplicate:${index + 1}`),
+        }
+      : null;
     return {
       stableKey: record.stableKey,
       recordType: record.recordType,
@@ -307,11 +323,12 @@ export async function loadResearchReviewPacket() {
       sourceIds,
       sources: sourceRows,
       fieldEvidence: evidence,
-      lineage: preview.lineage.filter((row) => row.stableKey === record.stableKey),
+      lineage,
       qualityFindings: preview.qualityFindings.filter((row) => row.stableKey === record.stableKey),
       unresolvedItems,
       duplicateConflicts,
       nusConflict: nus[0] ?? null,
+      reviewReference,
     };
   });
   const historicalSources = sources.filter((row) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`)).length;
@@ -333,6 +350,31 @@ export async function loadResearchReviewPacket() {
     nusConflicts,
     candidates,
   };
+}
+
+/** Trusted references for the existing append-only ledger, derived only from archive members
+ * whose bytes passed the original ZIP manifest and SHA-256 verification above. */
+export function buildResearchDecisionManifest(packet: Awaited<ReturnType<typeof loadResearchReviewPacket>>) {
+  const claims = packet.candidates.flatMap((candidate) => candidate.reviewReference ? [{
+    claim_id: candidate.reviewReference.referenceId,
+    entity_id: candidate.reviewReference.entityId,
+    source_id: candidate.reviewReference.sourceId,
+    snapshot_sha256: candidate.reviewReference.evidenceSha256,
+    // Archive integrity does not verify the university/programme fact itself.
+    conflict_status: 'research_review_required',
+  }] : []);
+  const duplicates = packet.candidates.flatMap((candidate) => candidate.reviewReference
+    ? candidate.duplicateConflicts.map((issue, index) => ({
+        issue_id: `${candidate.stableKey}:duplicate:${index + 1}`,
+        canonical_entity_id: candidate.canonicalId,
+        source_ids: candidate.reviewReference!.sourceId,
+        unresolved_conflicts: candidate.nusConflict
+          ? `NUS_CONFLICT_QUARANTINED: ${text(candidate.nusConflict.reason) || 'preserve pending owner review'}`
+          : text(issue.duplicate_resolution || issue.identity_reason || 'unresolved_historical_reconciliation'),
+      }))
+    : []);
+  const sources = [...new Map(claims.map((claim) => [claim.source_id, { source_id: claim.source_id, snapshot_sha256: claim.snapshot_sha256 }])).values()];
+  return { claims, duplicates, sources };
 }
 
 
