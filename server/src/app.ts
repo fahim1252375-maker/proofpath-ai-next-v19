@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { sql } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { optionalAuth, requireAdmin, requireCsrf } from './auth.js';
+import { optionalAuth, requireAdmin } from './auth.js';
 import { asyncRoute } from './lib.js';
 import authRouter from './modules/auth/routes.js';
 import profilesRouter from './modules/profiles/routes.js';
@@ -45,6 +45,7 @@ import { getAiProviderStatus } from './modules/copilot/provider.js';
 import promptLibraryRouter from './modules/prompts/routes.js';
 import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-lifecycle/routes.js';
 import { responseCompression } from './http/compression.js';
+import commercialRouter, { adminCommercialRouter } from './modules/commercial/routes.js';
 
 export function createApp(){
  const app=express();
@@ -92,6 +93,7 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/currencies',currenciesRouter);
  app.use('/api/intelligence',intelligenceRouter);
  app.use('/api/contact',contactRouter);
+ app.use('/api/commercial',commercialRouter);
  app.use('/api/education',educationRouter);
  app.use('/api/scholarships',scholarshipsRouter);
  app.use('/api/test-plans',testPlansRouter);
@@ -111,7 +113,7 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/admin/completion',completionRouter);
  app.use('/api/admin/research-review',researchReviewRouter);
  app.use('/api/research-review/preview',studentResearchPreviewRouter);
- const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',requireCsrf,adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);admin.use('/copilot',adminCopilotRouter);admin.use('/intelligence',adminIntelligenceRouter);app.use('/api/admin',admin);
+ const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/commercial',adminCommercialRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);admin.use('/copilot',adminCopilotRouter);admin.use('/intelligence',adminIntelligenceRouter);app.use('/api/admin',admin);
  const staticRoot=join(process.cwd(),'dist');
  if(existsSync(join(staticRoot,'index.html'))){app.use(express.static(staticRoot,{index:false,setHeaders:(res,filePath)=>{if(/(?:-|\.)[A-Za-z0-9_-]{8,}\.(?:js|css|map|png|jpg|jpeg|webp|avif|svg|woff2?)$/i.test(filePath)){res.setHeader('Cache-Control','public, max-age=31536000, immutable');}else{res.setHeader('Cache-Control','no-cache');}}}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api')){res.setHeader('Cache-Control','no-cache');return res.sendFile('index.html',{root:staticRoot});}next();});}
  app.use((_req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Resource not found.'}}));

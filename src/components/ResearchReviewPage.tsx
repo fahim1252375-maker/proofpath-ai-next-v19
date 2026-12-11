@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Database, Download, ExternalLink, FileCheck2, History, Loader2, LockKeyhole, Save, Search, ShieldAlert, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuth } from '../auth';
 import { Button, Card, Eyebrow, StatePanel } from './ui';
 
 type Source = Record<string, string> & { source_id: string };
@@ -147,6 +148,7 @@ function CandidateDetail({ candidate, draft, decisions, ledgerEnabled, ledgerRea
 }
 
 export function ResearchReviewPage() {
+  const { user } = useAuth();
   const [packet, setPacket] = useState<Packet | null>(null);
   const [query, setQuery] = useState('');
   const [type, setType] = useState('all');
@@ -162,23 +164,24 @@ export function ResearchReviewPage() {
   const [persisting, setPersisting] = useState(false);
   const [persistMessage, setPersistMessage] = useState('');
   const [persistError, setPersistError] = useState('');
-  useEffect(() => { try { const raw = sessionStorage.getItem('proofpath-v19-review-drafts'); if (raw) setDrafts(JSON.parse(raw) as Record<string, DecisionDraft>); } catch { /* private browser storage may be unavailable */ } }, []);
-  useEffect(() => { try { sessionStorage.setItem('proofpath-v19-review-drafts', JSON.stringify(drafts)); } catch { /* drafts remain in memory */ } }, [drafts]);
-  useEffect(() => { let active = true; void api<Packet>('/admin/research-review/packet').then((value) => { if (active) { setPacket(value); setSelectedKey(value.candidates[0]?.stableKey ?? ''); } }).catch((cause) => active && setError(cause instanceof Error ? cause.message : 'Could not load the V23 research review packet.')).finally(() => active && setLoading(false)); return () => { active = false; }; }, []);
-  useEffect(() => { if (packet && !importPlan) void api<ImportPlan>('/admin/research-review/import-plan').then(setImportPlan).catch(() => setImportPlan(null)); }, [packet, importPlan]);
+  useEffect(() => { if (user?.role !== 'admin') return; try { const raw = sessionStorage.getItem('proofpath-v19-review-drafts'); if (raw) setDrafts(JSON.parse(raw) as Record<string, DecisionDraft>); } catch { /* private browser storage may be unavailable */ } }, [user?.role]);
+  useEffect(() => { if (user?.role !== 'admin') return; try { sessionStorage.setItem('proofpath-v19-review-drafts', JSON.stringify(drafts)); } catch { /* drafts remain in memory */ } }, [drafts, user?.role]);
+  useEffect(() => { if (user?.role !== 'admin') { setLoading(false); return; } let active = true; void api<Packet>('/admin/research-review/packet').then((value) => { if (active) { setPacket(value); setSelectedKey(value.candidates[0]?.stableKey ?? ''); } }).catch((cause) => active && setError(cause instanceof Error ? cause.message : 'Could not load the V23 research review packet.')).finally(() => active && setLoading(false)); return () => { active = false; }; }, [user?.role]);
+  useEffect(() => { if (user?.role === 'admin' && packet && !importPlan) void api<ImportPlan>('/admin/research-review/import-plan').then(setImportPlan).catch(() => setImportPlan(null)); }, [user?.role, packet, importPlan]);
   useEffect(() => {
-    if (!selectedKey) { setDecisionHistory([]); return; }
+    if (user?.role !== 'admin' || !selectedKey) { setDecisionHistory([]); return; }
     let active = true;
     void api<{ decisions: LedgerDecision[] }>(`/admin/research-review/decisions/${encodeURIComponent(selectedKey)}`)
       .then((value) => { if (active) setDecisionHistory(value.decisions); })
       .catch(() => { if (active) setDecisionHistory([]); });
     return () => { active = false; };
-  }, [selectedKey, decisionRefresh]);
+  }, [user?.role, selectedKey, decisionRefresh]);
   const filtered = useMemo(() => (packet?.candidates ?? []).filter((candidate) => { const haystack = `${candidate.displayName} ${candidate.canonicalId} ${candidate.countryCode} ${candidate.originalResearchIds.join(' ')}`.toLowerCase(); return (!query || haystack.includes(query.toLowerCase())) && (type === 'all' || candidate.recordType === type) && (status === 'all' || (status === 'historical' ? candidate.historicalSourcesNotReopened : status === 'unresolved' ? candidate.unresolvedItems.length > 0 : status === 'conflict' ? candidate.duplicateConflicts.length > 0 || Boolean(candidate.nusConflict) : candidate.reviewState === status)); }), [packet, query, type, status]);
   const selected = filtered.find((candidate) => candidate.stableKey === selectedKey) ?? filtered[0];
   useEffect(() => {
     if (selectedKey !== (selected?.stableKey ?? '')) setSelectedKey(selected?.stableKey ?? '');
   }, [selectedKey, selected?.stableKey]);
+  if (user?.role !== 'admin') return <main className="page-content research-review-page"><StatePanel tone="error" title="Administrator access required" text="The private research packet and reviewer workspace are restricted to administrator accounts." /></main>;
   if (loading) return <main className="page-content research-review-page"><StatePanel tone="loading" title="Loading V23 research review" text="Reading the source-linked 71-candidate offline packet…" /></main>;
   if (error || !packet) return <main className="page-content research-review-page"><StatePanel tone="error" title="V23 research review unavailable" text={error || 'No research review packet was returned.'} /></main>;
   const stageCandidates = async () => {

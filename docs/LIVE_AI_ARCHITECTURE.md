@@ -1,18 +1,24 @@
 # Live AI, retrieval and catalogue tools
 
-## OpenAI Responses adapter
+## Cloudflare Workers AI
 
-The server supports `AI_PROVIDER=openai`, `AI_MODEL` (or `OPENAI_MODEL`) and a server-side `AI_API_KEY` (or `OPENAI_API_KEY`). `AI_BASE_URL` defaults to the OpenAI API. Secrets are read only in the server process and are never returned by readiness or Copilot status routes. When provider configuration is incomplete, the adapter remains disabled and the deterministic Copilot remains available.
+Cloudflare Workers AI is the primary supported live adapter. Configure `AI_PROVIDER=cloudflare`, `AI_MODEL=@cf/zai-org/glm-4.7-flash`, `CLOUDFLARE_ACCOUNT_ID` and the server-side `CLOUDFLARE_API_TOKEN`. The adapter uses the account-scoped OpenAI-compatible Chat Completions endpoint, not the Responses API. It supports SSE streaming, tool-call parsing, JSON mode with application-side schema validation, bounded retries/timeouts and usage metadata. Credentials are never returned to the browser or included in logs.
 
-The Responses adapter supports streaming, structured output, optional embeddings, bounded timeouts/retries and provider error mapping. Student Copilot requests are authenticated, CSRF-protected and limited per user by `COPILOT_REQUESTS_PER_MINUTE`. Completed and failed invocations record model, token usage, estimated cost when configured, status and a safe error code in `ai_usage_events`; request text and API keys are not included in that ledger.
+The provider status stays disabled unless all required values are present and the model matches the reviewed free-plan model. The app reserves a conservative neuron estimate against a 10,000-neuron UTC daily cap in `ai_daily_neuron_usage`, records token and neuron usage in `ai_usage_events`, and retains a reservation if the provider did not return a reliable usage count. Cloudflare free-quota error `3036` is not retried and returns a retry-after-midnight-UTC message; capacity error `3040` remains retryable. Catalogue tool names and arguments are allow-listed and validated through the existing published-only MCP executor. The Copilot sends only retrieved published data and permitted official sources to the provider.
 
-For staging, configure the provider in the Render Environment UI. Set the provider and owner-selected model, then add the API key as a secret. Save/deploy only after the application changes have been merged and reviewed. Verify `/api/health/readiness` reports `ai.liveInvocation: true`, then make a real Student Copilot request and verify its citations and usage event. Do not paste keys into chat or commit them to source control.
+Cloudflare usage caps are account-wide. The application ledger accounts for ProofPath requests only; it cannot see inference made by other Cloudflare products or independently verify the account's billing plan. Before enabling live calls, the owner must confirm the Cloudflare Workers Free plan is active, paid billing is not enabled, and any other Workers AI use leaves adequate daily headroom. Do not upgrade or enable paid billing as a quota workaround. The current staging deployment remains unconfigured until the owner adds these values through Render and separately authorizes a deploy.
+
+The proposed model is listed by Cloudflare as available on the Free plan, multilingual, and capable of function calling. Cloudflare documents zero data retention for standard stateless inference and says it does not use customer content to train models; model licensing remains governed by Z.ai, whose model repository lists MIT. Review the provider/model terms before sending personal data. ProofPath does not send private reviewer material or document contents to the model.
+
+## Optional OpenAI adapter
+
+The existing OpenAI Responses adapter remains available when `AI_PROVIDER=openai` with `AI_MODEL` (or `OPENAI_MODEL`) and a server-side `AI_API_KEY` (or `OPENAI_API_KEY`). `AI_BASE_URL` continues to configure the OpenAI-compatible base URL. The app does not require OpenAI credentials for Cloudflare. OpenAI token-cost estimates are only reported when configured; Cloudflare records neuron usage and does not claim an exact billed amount.
 
 ## PostgreSQL retrieval
 
 Grounded Copilot retrieves from published university, academic programme, scholarship and opportunity records. The university, programme and scholarship searches use PostgreSQL `to_tsvector` / `websearch_to_tsquery` ranking and require a permitted official source reference. Results carry the source URL, title, checked date, freshness/verification state and retrieval timestamp/rank. Unpublished candidates and reviewer evidence are excluded. Scholarships include an explicit deadline state; a future or missing date is not described as an open cycle.
 
-The current schema has no `pgvector` extension or vector column. Full-text search is appropriate for the current catalogue size and avoids an unneeded extension, embedding backfill and database migration. The adapter's optional embeddings endpoint is not used by this retrieval path.
+The schema has no `pgvector` extension or vector column. Full-text search is appropriate for the current catalogue size and avoids an unneeded extension, embedding backfill and database migration. Cloudflare embeddings are not enabled because this retrieval path does not use them.
 
 ## Authenticated MCP catalogue tools
 
@@ -26,4 +32,10 @@ The application JSON-RPC endpoint is `POST /api/mcp`. It requires the existing a
 
 Tool results contain published records only, permitted official source references and retrieval metadata. Programme comparisons preserve the original tuition currency and period. The local `mcp:stdio` command shares the published-catalogue tools for development, supports both protocol eras and does not read research-preview files. The HTTP endpoint is the authenticated application integration.
 
-Grounded Copilot invokes the same university, programme and scholarship search tools before assembling its prompt. It sends only published catalogue facts and official source references to the model and attaches those references to the answer. It does not pass reviewer notes, private audit metadata, unverified candidate records or another student's workspace data.
+Grounded Copilot retrieves through these same published-only tools before assembling its prompt. When the Cloudflare model requests a catalogue function, the server validates the tool name and arguments, executes only the existing allow-listed read-only handler, appends a compact result for the final answer, and attaches the returned source references. It limits tool output and tool-call rounds. It does not pass reviewer notes, private audit metadata, unverified candidate records or another student's workspace data.
+
+## Local and staging verification
+
+Run `npm run test:server` and `npm run build`. Provider unit tests use synthetic credentials and mocked responses; they do not prove live Cloudflare invocation. To verify live behavior, the owner must configure the staging service in Render Environment, verify the account's Free plan and usage budget, then authorize deployment of the merged commit. After deployment, check `/api/health/readiness`, make a real Student Copilot request, verify tool-backed citations and usage records, and confirm the Cloudflare dashboard's daily neuron total. Do not paste provider tokens into chat or commit them to source control.
+
+Migration `0036_cloudflare_ai_usage_and_free_quota.sql` has not been applied to shared Neon. Render startup applies migrations, so any staging deployment containing this change requires separate owner approval for that shared database migration.

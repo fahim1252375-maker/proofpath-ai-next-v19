@@ -1,0 +1,75 @@
+import 'dotenv/config';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { closeDatabase, pool } from '../db/index.js';
+
+const app=createApp();
+const stamp=Date.now();
+const studentEmail=`commercial-student-${stamp}@proofpath.invalid`;
+const adminEmail=`commercial-admin-${stamp}@proofpath.invalid`;
+const password='Disposable-commercial-test-Password-73';
+const student=request.agent(app);
+const admin=request.agent(app);
+async function csrf(agent:typeof student){const response=await agent.get('/api/auth/csrf');expect(response.status).toBe(200);return response.body.csrfToken as string;}
+async function register(agent:typeof student,email:string){const token=await csrf(agent);const response=await agent.post('/api/auth/register').set('x-csrf-token',token).send({email,password,termsAccepted:true});expect(response.status,JSON.stringify(response.body)).toBe(201);}
+
+beforeAll(async()=>{
+ await pool.query('SELECT 1');
+ await register(student,studentEmail);
+ await register(admin,adminEmail);
+ await pool.query("UPDATE users SET role='admin' WHERE email=$1",[adminEmail]);
+});
+
+afterAll(async()=>{
+ await pool.query("DELETE FROM audit_events WHERE actor_id IN (SELECT id FROM users WHERE email=ANY($1::text[])) OR target_id IN (SELECT id FROM crm_leads WHERE contact_message_id IN (SELECT id FROM contact_messages WHERE email=ANY($1::text[]))) OR target_id IN (SELECT id FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[])))",[[studentEmail,adminEmail]]);
+ await pool.query('DELETE FROM contact_messages WHERE email=ANY($1::text[])',[[studentEmail,adminEmail]]);
+ await pool.query('DELETE FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[]))',[[studentEmail,adminEmail]]);
+ await pool.query('DELETE FROM users WHERE email=ANY($1::text[])',[[studentEmail,adminEmail]]);
+ await closeDatabase();
+});
+
+describe('commercial, CRM, pilot and analytics foundations',()=>{
+ it('keeps the Free plan permanent and leaves proposed paid plans unpriced and unavailable',async()=>{
+  const plans=await request(app).get('/api/commercial/plans');
+  expect(plans.status).toBe(200);expect(plans.body.checkoutEnabled).toBe(false);
+  expect(plans.body.plans).toHaveLength(4);
+  expect(plans.body.plans.find((plan:{code:string})=>plan.code==='free_student')).toMatchObject({status:'available',is_permanent:true,price_amount:null,price_currency:null});
+  expect(plans.body.plans.filter((plan:{code:string})=>plan.code!=='free_student').every((plan:{status:string;price_amount:string|null})=>plan.status==='proposed'&&plan.price_amount===null)).toBe(true);
+  const current=await student.get('/api/commercial/subscription');
+  expect(current.status).toBe(200);expect(current.body.subscription).toMatchObject({plan_code:'free_student',status:'active',is_permanent:true,price_amount:null});
+  expect(current.body.paidFeaturesEnabled).toBe(false);expect(current.body.billingHistory).toEqual([]);
+ });
+
+ it('captures consented enquiries transactionally and restricts CRM PII to admins',async()=>{
+  const body={name:'Local Synthetic Student',email:studentEmail,audience:'student',organization:'',role:'Student',subject:'Evaluate a study planning pilot',message:'Please share a short overview of the student discovery and planning workflow.',privacyAcknowledged:true};
+  const csrfToken=await csrf(student);
+  const created=await student.post('/api/commercial/inquiries').set('x-csrf-token',csrfToken).send(body);
+  expect(created.status,JSON.stringify(created.body)).toBe(201);expect(created.body.delivery).toEqual({emailSent:false,storedForReview:true});
+  expect((await student.get('/api/admin/commercial/leads')).status).toBe(403);
+  const listed=await admin.get('/api/admin/commercial/leads?segment=student');
+  expect(listed.status).toBe(200);expect(listed.body.leads).toEqual(expect.arrayContaining([expect.objectContaining({email:studentEmail,segment:'student',status:'new'})]));
+  const lead=listed.body.leads.find((item:{email:string})=>item.email===studentEmail);
+  expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).send({status:'qualified'})).status).toBe(403);
+  const updated=await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({status:'qualified',priority:'high'});
+  expect(updated.status).toBe(200);expect(updated.body.lead).toMatchObject({status:'qualified',priority:'high'});
+  const note=await admin.post(`/api/admin/commercial/leads/${lead.id}/activities`).set('x-csrf-token',await csrf(admin)).send({type:'note',content:'Synthetic test note; do not contact.'});
+  expect(note.status).toBe(201);
+  const task=await admin.post(`/api/admin/commercial/leads/${lead.id}/tasks`).set('x-csrf-token',await csrf(admin)).send({title:'Synthetic follow-up'});
+  expect(task.status).toBe(201);
+  const done=await admin.patch(`/api/admin/commercial/tasks/${task.body.task.id}`).set('x-csrf-token',await csrf(admin)).send({completed:true});
+  expect(done.status).toBe(200);expect(done.body.task.completed_at).toEqual(expect.any(String));
+  const detail=await admin.get(`/api/admin/commercial/leads/${lead.id}`);
+  expect(detail.status).toBe(200);expect(detail.body.activities).toHaveLength(3);expect(detail.body.activities.map((item:{activity_type:string})=>item.activity_type)).toEqual(expect.arrayContaining(['system','stage_change','note']));expect(detail.body.tasks[0].completed_at).toEqual(expect.any(String));
+ });
+
+ it('stores private feedback and serves only factual database metrics to administrators',async()=>{
+  expect((await student.get('/api/admin/commercial/analytics')).status).toBe(403);
+  const feedback=await student.post('/api/commercial/pilot-feedback').set('x-csrf-token',await csrf(student)).send({audience:'student',productArea:'discovery',rating:4,comment:'Synthetic-only feedback for the integration test.'});
+  expect(feedback.status).toBe(201);
+  const adminFeedback=await admin.get('/api/admin/commercial/pilot-feedback');expect(adminFeedback.status).toBe(200);expect(adminFeedback.body.feedback).toEqual(expect.arrayContaining([expect.objectContaining({audience:'student',rating:4})]));
+  const metrics=await admin.get('/api/admin/commercial/analytics');expect(metrics.status).toBe(200);
+  expect(metrics.body.users.total).toBeGreaterThanOrEqual(2);expect(metrics.body.catalogue).toHaveProperty('universities');expect(metrics.body.billing.liveCheckoutEnabled).toBe(false);
+  expect(metrics.body.trackingGaps).toEqual(expect.arrayContaining([expect.stringContaining('Catalogue search terms')]));
+ });
+});

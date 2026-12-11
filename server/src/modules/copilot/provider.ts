@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export type AiProviderName = 'none' | 'openai' | 'anthropic' | 'custom';
+export type AiProviderName = 'none' | 'openai' | 'cloudflare' | 'anthropic' | 'custom';
 export type AiProviderState = 'unconfigured' | 'adapter_pending' | 'configured' | 'unavailable';
 
 export type AiProviderStatus = {
@@ -19,12 +19,16 @@ export type AiProviderStatus = {
   message: string;
 };
 
-export type AiInputMessage = { role: 'developer' | 'user' | 'assistant'; content: string };
-export type AiUsage = { inputTokens: number | null; outputTokens: number | null; totalTokens: number | null; responseId: string | null };
+export type AiToolCall = { id: string; type: 'function'; function: { name: string; arguments: string } };
+export type AiInputMessage =
+  | { role: 'developer' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; tool_calls?: AiToolCall[] }
+  | { role: 'tool'; content: string; tool_call_id: string };
+export type AiUsage = { inputTokens: number | null; outputTokens: number | null; totalTokens: number | null; neurons: number | null; responseId: string | null };
 export type AiEmbedding = { vector: number[]; model: string; inputTokens: number | null; totalTokens: number | null };
 export type AiStreamEvent =
   | { type: 'delta'; delta: string }
-  | { type: 'completed'; usage: AiUsage };
+  | { type: 'completed'; usage: AiUsage; toolCalls?: AiToolCall[] };
 
 export type AiResponseFormat = {
   name: string;
@@ -32,7 +36,15 @@ export type AiResponseFormat = {
   strict?: boolean;
 };
 
-export type AiCompletion = { text: string; usage: AiUsage };
+export type AiToolDefinition = { type: 'function'; function: { name: string; description: string; parameters: Record<string, unknown> } };
+export type AiCompletion = { text: string; usage: AiUsage; toolCalls?: AiToolCall[] };
+
+export interface AiProviderClient {
+  readonly name: 'openai' | 'cloudflare';
+  complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, tools?: AiToolDefinition[]): Promise<AiCompletion>;
+  embed(input: string | string[], signal: AbortSignal): Promise<AiEmbedding[]>;
+  stream(messages: AiInputMessage[], signal: AbortSignal, tools?: AiToolDefinition[]): AsyncGenerator<AiStreamEvent>;
+}
 
 export class AiProviderError extends Error {
   constructor(
@@ -60,6 +72,16 @@ type ProviderConfig = {
   outputCostPer1k: number;
 };
 
+const CLOUDFLARE_FREE_MODEL = '@cf/zai-org/glm-4.7-flash';
+
+export function resolveCloudflareToken(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.CLOUDFLARE_API_TOKEN ?? '').trim();
+}
+
+export function resolveCloudflareAccountId(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+}
+
 /**
  * Keep the public configuration names stable while accepting the conventional
  * OpenAI names used by deployment secret stores. Both values are read only on
@@ -84,6 +106,10 @@ const numberFromEnv = (env: NodeJS.ProcessEnv, key: string, fallback: number, mi
   return Number.isFinite(value) ? Math.max(min, Math.min(max, Math.round(value))) : fallback;
 };
 
+export function resolveAiMaxOutputTokens(env: NodeJS.ProcessEnv = process.env): number {
+  return numberFromEnv(env, 'AI_MAX_OUTPUT_TOKENS', 800, 64, 4_000);
+}
+
 const costFromEnv = (env: NodeJS.ProcessEnv, key: string) => {
   const value = Number(env[key]);
   return Number.isFinite(value) && value >= 0 ? value : 0;
@@ -91,7 +117,7 @@ const costFromEnv = (env: NodeJS.ProcessEnv, key: string) => {
 
 function providerName(env: NodeJS.ProcessEnv): AiProviderName {
   const value = (env.AI_PROVIDER ?? '').trim().toLowerCase();
-  if (value === 'openai' || value === 'anthropic' || value === 'custom') return value;
+  if (value === 'openai' || value === 'cloudflare' || value === 'anthropic' || value === 'custom') return value;
   // Deployment secret stores commonly provide only the conventional OpenAI
   // aliases. Infer the adapter only when both key and model are present.
   return resolveAiApiKey(env) && resolveAiModel(env) ? 'openai' : 'none';
@@ -108,6 +134,15 @@ export function getAiProviderStatus(env: NodeJS.ProcessEnv = process.env): AiPro
   const model = resolveAiModel(env);
   if (provider === 'none') {
     return { state: 'unconfigured', configured: false, provider, model: null, liveInvocation: false, capabilities: capabilities(false), message: 'No external AI provider is configured. Guided responses use published workspace records only.' };
+  }
+  if (provider === 'cloudflare') {
+    if (!resolveCloudflareAccountId(env) || !resolveCloudflareToken(env) || !model) {
+      return { state: 'unconfigured', configured: false, provider, model, liveInvocation: false, capabilities: capabilities(false), message: 'Cloudflare Workers AI needs a server-side account ID, API token and model. Live calls remain disabled until all three are configured.' };
+    }
+    if (model !== CLOUDFLARE_FREE_MODEL) {
+      return { state: 'adapter_pending', configured: false, provider, model, liveInvocation: false, capabilities: capabilities(false), message: 'This Cloudflare model is not enabled by the current free-usage safeguards. Select the reviewed GLM-4.7-Flash model to continue.' };
+    }
+    return { state: 'configured', configured: true, provider, model, liveInvocation: true, capabilities: capabilities(true), message: 'Cloudflare Workers AI Chat Completions are configured server-side. Daily free-neuron safeguards and quota-exhaustion handling are active.' };
   }
   if (!apiKey || !model) {
     return { state: 'unconfigured', configured: false, provider, model, liveInvocation: false, capabilities: capabilities(false), message: 'AI provider configuration is incomplete. Set a server-side key and model before enabling live calls.' };
@@ -128,7 +163,10 @@ function retryAfterMs(headers: Headers): number | null {
 }
 
 function asProviderError(status: number, code: string | null, retryAfter: number | null): AiProviderError {
+  if (code === '3036' || code?.toLowerCase().includes('daily free allocation')) return new AiProviderError('Today’s free AI allowance has been used. Please try again after 00:00 UTC.', 429, 'AI_DAILY_QUOTA_EXHAUSTED');
+  if (code === '5035') return new AiProviderError('This AI model is not available on the configured free account plan.', 503, 'AI_MODEL_PLAN_REQUIRED');
   if (status === 401 || status === 403) return new AiProviderError('The configured AI provider rejected the server credentials.', 502, 'AI_PROVIDER_AUTH_FAILED');
+  if (status === 429 && code === '3040') return new AiProviderError('AI capacity is temporarily unavailable. Please try again shortly.', 429, 'AI_PROVIDER_CAPACITY', true, retryAfter);
   if (status === 429) return new AiProviderError('The AI provider rate limit was reached. Please try again shortly.', 429, 'AI_PROVIDER_RATE_LIMITED', true, retryAfter);
   if (status === 408) return new AiProviderError('The AI provider request timed out.', 504, 'AI_PROVIDER_TIMEOUT', true, retryAfter);
   if (status >= 500) return new AiProviderError('The AI provider is temporarily unavailable.', 503, 'AI_PROVIDER_UNAVAILABLE', true, retryAfter);
@@ -141,8 +179,8 @@ function isAbort(error: unknown): boolean {
 
 async function responseErrorCode(response: Response): Promise<string | null> {
   try {
-    const body = await response.clone().json() as { error?: { code?: string; type?: string } };
-    return body.error?.code ?? body.error?.type ?? null;
+    const body = await response.clone().json() as { error?: { code?: string | number; type?: string }; errors?: Array<{ code?: string | number }> };
+    return body.error?.code?.toString() ?? body.error?.type ?? body.errors?.[0]?.code?.toString() ?? null;
   } catch {
     return null;
   }
@@ -160,7 +198,8 @@ async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<{ type
       if (line.startsWith('data:')) data.push(line.slice(5).trimStart());
     }
     const raw = data.join('\n');
-    if (!raw || raw === '[DONE]') return;
+    if (!raw) return;
+    if (raw === '[DONE]') { yield { type: 'done', data: {} }; return; }
     try {
       yield { type, data: JSON.parse(raw) as Record<string, unknown> };
     } catch {
@@ -182,7 +221,7 @@ async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<{ type
   if (buffer.trim()) for await (const event of emit(buffer)) yield event;
 }
 
-export class OpenAiResponsesProvider {
+export class OpenAiResponsesProvider implements AiProviderClient {
   readonly name = 'openai' as const;
   constructor(private readonly config: ProviderConfig, private readonly fetchImpl: FetchLike = fetch) {}
 
@@ -218,12 +257,12 @@ export class OpenAiResponsesProvider {
     throw lastError instanceof Error ? lastError : new AiProviderError('The AI provider request failed.', 503, 'AI_PROVIDER_ERROR');
   }
 
-  async complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat): Promise<AiCompletion> {
+  async complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, _tools?: AiToolDefinition[]): Promise<AiCompletion> {
     const response = await this.request(messages, signal, responseFormat);
     const payload = await response.json() as { id?: string; output_text?: string; output?: Array<{ content?: Array<{ text?: string; type?: string }> }>; usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } };
     const text = payload.output_text ?? payload.output?.flatMap(item => item.content ?? []).map(item => item.text ?? '').join('') ?? '';
     if (!text.trim()) throw new AiProviderError('The AI provider returned no output text.', 502, 'AI_PROVIDER_EMPTY_OUTPUT');
-    return { text, usage: { inputTokens: payload.usage?.input_tokens ?? null, outputTokens: payload.usage?.output_tokens ?? null, totalTokens: payload.usage?.total_tokens ?? null, responseId: payload.id ?? null } };
+    return { text, usage: { inputTokens: payload.usage?.input_tokens ?? null, outputTokens: payload.usage?.output_tokens ?? null, totalTokens: payload.usage?.total_tokens ?? null, neurons: null, responseId: payload.id ?? null } };
   }
 
   /** Generate bounded embeddings without exposing provider credentials to callers. */
@@ -272,7 +311,7 @@ export class OpenAiResponsesProvider {
     throw lastError instanceof Error ? lastError : new AiProviderError('The AI embedding request failed.', 503, 'AI_EMBEDDING_ERROR');
   }
 
-  async *stream(messages: AiInputMessage[], signal: AbortSignal): AsyncGenerator<AiStreamEvent> {
+  async *stream(messages: AiInputMessage[], signal: AbortSignal, _tools?: AiToolDefinition[]): AsyncGenerator<AiStreamEvent> {
     let response: Response | null = null;
     let lastError: unknown = null;
     for (let attempt = 0; attempt <= this.config.maxRetries; attempt += 1) {
@@ -301,7 +340,7 @@ export class OpenAiResponsesProvider {
           } else if (event.type === 'response.completed') {
             const payload = (event.data.response ?? {}) as { id?: string; usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } };
             completed = true;
-            yield { type: 'completed', usage: { inputTokens: payload.usage?.input_tokens ?? null, outputTokens: payload.usage?.output_tokens ?? null, totalTokens: payload.usage?.total_tokens ?? null, responseId: payload.id ?? null } };
+            yield { type: 'completed', usage: { inputTokens: payload.usage?.input_tokens ?? null, outputTokens: payload.usage?.output_tokens ?? null, totalTokens: payload.usage?.total_tokens ?? null, neurons: null, responseId: payload.id ?? null } };
           } else if (event.type === 'error') {
             throw new AiProviderError('The AI provider returned a streaming error.', 502, 'AI_PROVIDER_STREAM_ERROR');
           }
@@ -324,19 +363,194 @@ export class OpenAiResponsesProvider {
   }
 }
 
-export function createAiProvider(env: NodeJS.ProcessEnv = process.env, fetchImpl: FetchLike = fetch): OpenAiResponsesProvider | null {
+type CloudflareCompletionPayload = {
+  id?: string;
+  model?: string;
+  choices?: Array<{ message?: { content?: unknown; tool_calls?: Array<{ id?: string; type?: string; function?: { name?: string; arguments?: string } }> }; delta?: { content?: unknown; tool_calls?: Array<{ index?: number; id?: string; type?: string; function?: { name?: string; arguments?: string } }> } }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; neurons?: number };
+  error?: { code?: string | number; message?: string };
+};
+
+export class CloudflareChatCompletionsProvider implements AiProviderClient {
+  readonly name = 'cloudflare' as const;
+  constructor(private readonly config: ProviderConfig, private readonly fetchImpl: FetchLike = fetch) {}
+
+  private messagesWithSchema(messages: AiInputMessage[], responseFormat?: AiResponseFormat): AiInputMessage[] {
+    if (!responseFormat) return messages;
+    const schemaPrompt = `Return a valid JSON object matching this schema. Do not include markdown fences.\n${JSON.stringify(responseFormat.schema)}`;
+    const result = [...messages];
+    const developerIndex = result.findIndex(message => message.role === 'developer');
+    if (developerIndex >= 0 && result[developerIndex].role === 'developer') {
+      result[developerIndex] = { ...result[developerIndex], content: `${result[developerIndex].content}\n\n${schemaPrompt}` };
+    } else result.unshift({ role: 'developer', content: schemaPrompt });
+    return result;
+  }
+
+  private async request(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, tools?: AiToolDefinition[]): Promise<Response> {
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt <= this.config.maxRetries; attempt += 1) {
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), this.config.timeoutMs);
+      try {
+        const response = await this.fetchImpl(`${this.config.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${this.config.apiKey}`, 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            model: this.config.model,
+            messages: this.messagesWithSchema(messages, responseFormat),
+            stream: false,
+            max_completion_tokens: this.config.maxOutputTokens,
+            options: { rejectIfBusy: true },
+            ...(responseFormat ? { response_format: { type: 'json_object' } } : {}),
+            ...(tools?.length ? { tools, tool_choice: 'auto' } : {}),
+          }),
+          signal: AbortSignal.any([signal, timeout.signal]),
+        });
+        if (response.ok) return response;
+        const error = asProviderError(response.status, await responseErrorCode(response), retryAfterMs(response.headers));
+        if (!error.retryable || attempt >= this.config.maxRetries) throw error;
+        await sleep(error.retryAfterMs ?? Math.min(1000 * (attempt + 1), 5000), { signal });
+      } catch (error) {
+        lastError = error;
+        if (isAbort(error) || signal.aborted) {
+          if (signal.aborted) throw new AiProviderError('AI generation was cancelled.', 499, 'AI_PROVIDER_CANCELLED');
+          throw new AiProviderError('The AI provider request timed out.', 504, 'AI_PROVIDER_TIMEOUT', true);
+        }
+        if (error instanceof AiProviderError) throw error;
+        if (attempt >= this.config.maxRetries) throw new AiProviderError('The AI provider could not be reached.', 503, 'AI_PROVIDER_NETWORK_ERROR', true);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw lastError instanceof Error ? lastError : new AiProviderError('The AI provider request failed.', 503, 'AI_PROVIDER_ERROR');
+  }
+
+  async complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, tools?: AiToolDefinition[]): Promise<AiCompletion> {
+    const response = await this.request(messages, signal, responseFormat, tools);
+    const payload = await response.json() as CloudflareCompletionPayload;
+    const message = payload.choices?.[0]?.message;
+    const content = message?.content;
+    const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map(part => typeof part === 'object' && part && 'text' in part ? String((part as { text: unknown }).text) : '').join('') : '';
+    const toolCalls = (message?.tool_calls ?? []).map(call => {
+      if (!call.id || call.type !== 'function' || !call.function?.name || typeof call.function.arguments !== 'string') {
+        throw new AiProviderError('The AI provider returned an invalid tool call.', 502, 'AI_PROVIDER_INVALID_TOOL_CALL');
+      }
+      return { id: call.id, type: 'function' as const, function: { name: call.function.name, arguments: call.function.arguments } };
+    });
+    if (!text.trim() && !toolCalls.length) throw new AiProviderError('The AI provider returned no output text.', 502, 'AI_PROVIDER_EMPTY_OUTPUT');
+    return {
+      text,
+      toolCalls,
+      usage: {
+        inputTokens: payload.usage?.prompt_tokens ?? null,
+        outputTokens: payload.usage?.completion_tokens ?? null,
+        totalTokens: payload.usage?.total_tokens ?? null,
+        neurons: typeof payload.usage?.neurons === 'number' && Number.isFinite(payload.usage.neurons) ? payload.usage.neurons : null,
+        responseId: payload.id ?? null,
+      },
+    };
+  }
+
+  async embed(_input: string | string[], _signal: AbortSignal): Promise<AiEmbedding[]> {
+    throw new AiProviderError('Cloudflare embeddings are not enabled in the current text-only retrieval architecture.', 503, 'AI_EMBEDDING_UNCONFIGURED');
+  }
+
+  async *stream(messages: AiInputMessage[], signal: AbortSignal, tools?: AiToolDefinition[]): AsyncGenerator<AiStreamEvent> {
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt <= this.config.maxRetries; attempt += 1) {
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), this.config.timeoutMs);
+      try {
+        const response = await this.fetchImpl(`${this.config.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${this.config.apiKey}`, 'content-type': 'application/json', accept: 'text/event-stream' },
+          body: JSON.stringify({ model: this.config.model, messages, stream: true, stream_options: { include_usage: true }, max_completion_tokens: this.config.maxOutputTokens, options: { rejectIfBusy: true }, ...(tools?.length ? { tools, tool_choice: 'auto' } : {}) }),
+          signal: AbortSignal.any([signal, timeout.signal]),
+        });
+        if (!response.ok) {
+          const error = asProviderError(response.status, await responseErrorCode(response), retryAfterMs(response.headers));
+          if (!error.retryable || attempt >= this.config.maxRetries) throw error;
+          await sleep(error.retryAfterMs ?? Math.min(1000 * (attempt + 1), 5000), { signal });
+          continue;
+        }
+        if (!response.body) throw new AiProviderError('The AI provider returned no streaming body.', 502, 'AI_PROVIDER_EMPTY_STREAM');
+        let done = false;
+        let responseId: string | null = null;
+        let usage: AiUsage = { inputTokens: null, outputTokens: null, totalTokens: null, neurons: null, responseId: null };
+        const toolCalls = new Map<number, AiToolCall>();
+        for await (const event of readSse(response.body)) {
+          if (event.type === 'done') { done = true; continue; }
+          const payload = event.data as CloudflareCompletionPayload;
+          if (payload.error) throw asProviderError(429, payload.error.code?.toString() ?? payload.error.message ?? null, null);
+          responseId ??= payload.id ?? null;
+          if (payload.usage) {
+            usage = {
+              inputTokens: payload.usage.prompt_tokens ?? usage.inputTokens,
+              outputTokens: payload.usage.completion_tokens ?? usage.outputTokens,
+              totalTokens: payload.usage.total_tokens ?? usage.totalTokens,
+              neurons: typeof payload.usage.neurons === 'number' && Number.isFinite(payload.usage.neurons) ? payload.usage.neurons : usage.neurons,
+              responseId,
+            };
+          }
+          const delta = payload.choices?.[0]?.delta?.content;
+          if (typeof delta === 'string' || typeof delta === 'number') yield { type: 'delta', delta: String(delta) };
+          for (const part of payload.choices?.[0]?.delta?.tool_calls ?? []) {
+            const index = part.index ?? 0;
+            const existing = toolCalls.get(index) ?? { id: '', type: 'function' as const, function: { name: '', arguments: '' } };
+            if (part.id) existing.id = part.id;
+            if (part.type === 'function') existing.type = 'function';
+            if (part.function?.name) existing.function.name += part.function.name;
+            if (part.function?.arguments) existing.function.arguments += part.function.arguments;
+            toolCalls.set(index, existing);
+          }
+        }
+        if (!done) throw new AiProviderError('The AI provider stream ended before completion.', 502, 'AI_PROVIDER_INCOMPLETE');
+        const completedToolCalls = [...toolCalls.values()];
+        if (completedToolCalls.some(call => !call.id || !call.function.name || !call.function.arguments)) throw new AiProviderError('The AI provider returned an incomplete tool call.', 502, 'AI_PROVIDER_INVALID_TOOL_CALL');
+        yield { type: 'completed', usage: { ...usage, responseId }, ...(completedToolCalls.length ? { toolCalls: completedToolCalls } : {}) };
+        return;
+      } catch (error) {
+        lastError = error;
+        if (isAbort(error) || signal.aborted) {
+          if (signal.aborted) throw new AiProviderError('AI generation was cancelled.', 499, 'AI_PROVIDER_CANCELLED');
+          throw new AiProviderError('The AI provider request timed out.', 504, 'AI_PROVIDER_TIMEOUT', true);
+        }
+        if (error instanceof AiProviderError) throw error;
+        if (attempt >= this.config.maxRetries) throw new AiProviderError('The AI provider could not be reached.', 503, 'AI_PROVIDER_NETWORK_ERROR', true);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw lastError instanceof Error ? lastError : new AiProviderError('The AI provider request failed.', 503, 'AI_PROVIDER_ERROR');
+  }
+}
+
+export function createAiProvider(env: NodeJS.ProcessEnv = process.env, fetchImpl: FetchLike = fetch): AiProviderClient | null {
   const status = getAiProviderStatus(env);
-  if (status.state !== 'configured' || status.provider !== 'openai' || !status.model) return null;
-  return new OpenAiResponsesProvider({
-    apiKey: resolveAiApiKey(env),
+  if (status.state !== 'configured' || !status.model) return null;
+  const common = {
     model: status.model,
     embeddingModel: resolveAiEmbeddingModel(env),
-    baseUrl: (env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, ''),
     timeoutMs: numberFromEnv(env, 'AI_REQUEST_TIMEOUT_MS', 30_000, 1_000, 120_000),
-    maxOutputTokens: numberFromEnv(env, 'AI_MAX_OUTPUT_TOKENS', 800, 64, 4_000),
+    maxOutputTokens: resolveAiMaxOutputTokens(env),
     maxRetries: numberFromEnv(env, 'AI_MAX_RETRIES', 1, 0, 2),
     inputCostPer1k: costFromEnv(env, 'AI_INPUT_COST_PER_1K_USD'),
     outputCostPer1k: costFromEnv(env, 'AI_OUTPUT_COST_PER_1K_USD'),
+  };
+  if (status.provider === 'cloudflare') {
+    const accountId = resolveCloudflareAccountId(env);
+    const token = resolveCloudflareToken(env);
+    return new CloudflareChatCompletionsProvider({
+      ...common,
+      apiKey: token,
+      baseUrl: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1`,
+    }, fetchImpl);
+  }
+  if (status.provider !== 'openai') return null;
+  return new OpenAiResponsesProvider({
+    apiKey: resolveAiApiKey(env),
+    baseUrl: (env.AI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, ''),
+    ...common,
   }, fetchImpl);
 }
 
