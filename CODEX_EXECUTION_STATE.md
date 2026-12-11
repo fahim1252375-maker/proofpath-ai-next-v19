@@ -438,3 +438,23 @@ Deliver a trustworthy evidence-led international-education workspace: verified d
 - Safe local checks include TypeScript/build, server suite, disposable PostgreSQL migration rehearsal, Playwright route/accessibility pass and review-only ingestion. See `docs/V21_FULL_EXECUTION_REPORT.md`.
 - Original 71-candidate ZIP/checksum and retrieval labels are unavailable. A derivative evidence package is separately labelled reconstructed; preserved Slice 6.3 files and Slice 6.19 manifest remain unchanged.
 - No shared Neon write, Render modification/deployment, import, approval, publication or provider API call occurred. Render staging remains on ancestor `526b591d4415182c145719ee207dd865211a666a` with auto-deploy off.
+
+---
+
+## V23 research review staging bridge — 2026-12-11
+
+**Status: source implementation prepared; deployment and automated verification still pending.**
+
+- Recovered the original `final-handoff.zip` from the conversation upload and restored it at `catalogue/research/global/final-execution-handoff-20261206/final-handoff.zip`.
+- Verified all 44 manifest file hashes. ZIP SHA-256: `1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec`.
+- Added source-archive SHA verification to the V19 research packet loader.
+- Added `POST /api/admin/research-review/persist`, protected by the existing admin session and CSRF checks.
+- The endpoint stages exactly 9 source artifacts, 71 review-required records, 813 human-review-required lineage rows and 161 quality findings through the existing `ingestion_*` persistence tables.
+- Added a PostgreSQL advisory transaction lock to make same-packet idempotency safe under duplicate submissions.
+- Added the V23 admin UI staging action and persistent batch status. This does not write to public catalogue tables and does not verify, approve or publish candidates.
+- Added a persistence-payload regression test.
+- Live Render V22 deployment confirmed: `dep-dcdmk167bikc73es9d7g`, commit `c5cef293346036289e11f10d054f6883d4fcd51b`.
+- Live Neon staging baseline before V23: 35 migrations; 1 verified admin account; 0 university, programme, scholarship or ingestion records. No database writes were made during V23 preparation.
+- University list query plan measured at ~0.048 ms in Neon. The first-request timeout is more likely a Render Free cold start/connection wake-up than a slow SQL query, but a matching request trace is still needed.
+- `npm ci --include=dev` timed out while retrieving dependencies in the execution environment. Build, type-check, automated tests and authenticated browser QA are not yet verified.
+- V23 has not been pushed or deployed; the live site remains V22. See `docs/V23_RESEARCH_REVIEW_STAGING.md` and `docs/V23_FULL_PRODUCT_COMPLETION_STATUS.md`.

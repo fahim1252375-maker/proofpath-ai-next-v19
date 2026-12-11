@@ -18,9 +18,13 @@ export const persistencePayloadSchema = z.object({
     keys.add(record.stableKey);
   }
   const inputPaths = new Set(value.inputs.map(input => input.path));
+  const lineageKeys = new Set<string>();
   for (const [index, lineage] of value.lineage.entries()) {
     if (!inputPaths.has(lineage.sourcePath)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['lineage', index, 'sourcePath'], message: 'lineage sourcePath must reference an input artifact.' });
     if (!keys.has(lineage.stableKey)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['lineage', index, 'stableKey'], message: 'lineage stableKey must reference a record.' });
+    const lineageKey = `${lineage.stableKey}\u0000${lineage.sourcePath}\u0000${lineage.field}`;
+    if (lineageKeys.has(lineageKey)) context.addIssue({ code: z.ZodIssueCode.custom, path: ['lineage', index, 'field'], message: 'Lineage field must be unique per record and source artifact.' });
+    lineageKeys.add(lineageKey);
   }
 });
 
@@ -30,6 +34,9 @@ export async function persistIngestionRun(initiatedBy: string, payload: Persiste
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Serialize concurrent submissions for the same immutable packet key so the
+    // idempotency check remains safe even if an administrator double-clicks.
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [payload.idempotencyKey]);
     const existing = await client.query('SELECT id,status,source_count,record_count,database_written,created_at FROM ingestion_batches WHERE idempotency_key=$1', [payload.idempotencyKey]);
     if (existing.rows[0]) {
       await client.query('COMMIT');

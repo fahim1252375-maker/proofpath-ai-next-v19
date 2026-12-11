@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildResearchImportPlan, loadResearchReviewPacket } from '../src/modules/research-review/packet.js';
+import { buildResearchImportPlan, buildResearchPersistencePayload, loadResearchReviewPacket } from '../src/modules/research-review/packet.js';
 
 describe('V19 administrator research review packet', () => {
   it('loads all 71 candidates with separate governance states and no writes', async () => {
@@ -31,5 +31,23 @@ describe('V19 administrator research review packet', () => {
     expect(plan.database_written).toBe(false);
     expect(plan.import_performed).toBe(false);
     expect(plan.publication_performed).toBe(false);
+  });
+
+  it('builds an integrity-checked, idempotent payload for review-queue staging only', async () => {
+    process.env.DATABASE_URL ??= 'postgresql://synthetic:synthetic@127.0.0.1:1/synthetic';
+    const { persistencePayloadSchema } = await import('../src/modules/data-lifecycle/persistence.js');
+    const payload = await buildResearchPersistencePayload();
+    const validated = persistencePayloadSchema.safeParse(payload);
+    expect(validated.success).toBe(true);
+    expect(payload.idempotencyKey).toBe('v19-research-preview-1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec');
+    expect(payload.inputs).toHaveLength(9);
+    expect(payload.records).toHaveLength(71);
+    expect(payload.records.every((record) => record.reviewState === 'review_required')).toBe(true);
+    expect(payload.lineage).toHaveLength(813);
+    expect(payload.lineage.every((row) => row.reviewState === 'human_review_required')).toBe(true);
+    expect(new Set(payload.lineage.map((row) => `${row.stableKey}\u0000${row.sourcePath}\u0000${row.field}`)).size).toBe(payload.lineage.length);
+    expect(payload.lineage.filter((row) => row.field.startsWith('source_id#')).length).toBe(3);
+    expect(payload.qualityFindings).toHaveLength(161);
+    expect(payload.metadata).toMatchObject({ sourceZipSha256: '1aa5ff28554dab9c6a3adf40416278431bf6a309345f00c3b17bd0dfe9dfa2ec', reviewOnly: true, allCandidatesReviewRequired: true, automaticVerification: false, automaticImport: false, automaticApproval: false, automaticPublication: false });
   });
 });
