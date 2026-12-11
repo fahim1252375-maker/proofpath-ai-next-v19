@@ -13,6 +13,12 @@ describe('V19 administrator research review packet', () => {
     expect(packet.publication_performed).toBe(false);
     expect(packet.candidates).toHaveLength(71);
     expect(packet.candidates.every((candidate) => candidate.reviewState === 'review_required' && candidate.verificationStatus === 'not_verified' && candidate.importReady === false && candidate.publicStatus === 'unpublished')).toBe(true);
+    expect(packet.candidates.every((candidate) => candidate.fieldEvidence.every((row) => Boolean(String(row.entity_id ?? '').trim())))).toBe(true);
+    const mext = packet.candidates.find((candidate) => candidate.canonicalId === 'mext-undergraduate');
+    expect(mext?.fieldEvidence).toHaveLength(1);
+    expect(mext?.fieldEvidence[0]).toMatchObject({ entity_id: 'mext-undergraduate', field_key: 'scholarship_identity' });
+    expect(mext?.sourceIds).toEqual(['src-af449bbd8d51badf']);
+    expect(mext?.unlinkedSourceIds).toEqual(['mext-2027-bd', 'mext-2027-bd (T1)']);
   });
 
   it('preserves evidence integrity and labels the older Slice 6.3 packet', async () => {

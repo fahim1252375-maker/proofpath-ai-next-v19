@@ -285,9 +285,15 @@ export async function loadResearchReviewPacket() {
     const normalized = record.normalized;
     const originalIds = new Set(record.originalResearchIds);
     const directSourceIds = new Set(list(normalized.sourceIds));
-    const evidence = fieldEvidence.filter((row) => row.entity_id === record.canonicalId || row.entity_id === text(normalized.canonical_id) || originalIds.has(row.entity_id) || directSourceIds.has(row.source_id));
-    const sourceIds = [...new Set([...directSourceIds, ...evidence.map((row) => row.source_id).filter(Boolean)])];
+    const candidateEntityIds = new Set([record.canonicalId, text(normalized.canonicalId), ...originalIds].map(text).filter(Boolean));
+    const evidence = fieldEvidence.filter((row) => {
+      const entityId = text(row.entity_id);
+      return entityId && candidateEntityIds.has(entityId) && text(row.field_key).toLowerCase() !== 'audit_disposition_only';
+    });
+    const sourceIds = [...new Set(evidence.map((row) => text(row.source_id)).filter(Boolean))];
+    const unlinkedSourceIds = [...directSourceIds].filter((id) => !sourceIds.includes(id));
     const sourceRows = sourceIds.map((id) => sourceById.get(id)).filter((row): row is SourceRow => Boolean(row));
+    const unlinkedSourceRows = unlinkedSourceIds.map((id) => sourceById.get(id)).filter((row): row is SourceRow => Boolean(row));
     const historicalSourcesNotReopened = sourceRows.some((row) => /not[_ ]reopened|historical_source_not_reopened/i.test(`${row.reconciliation_access_status} ${row.last_v3_access_status} ${row.source_note}`));
     const unresolvedItems = unresolved.filter((row) => originalIds.has(row.original_research_id));
     const duplicateConflicts = duplicates.filter((row) => originalIds.has(row.original_research_id));
@@ -322,6 +328,8 @@ export async function loadResearchReviewPacket() {
       historicalSourcesNotReopened,
       sourceIds,
       sources: sourceRows,
+      unlinkedSourceIds,
+      unlinkedSources: unlinkedSourceRows,
       fieldEvidence: evidence,
       lineage,
       qualityFindings: preview.qualityFindings.filter((row) => row.stableKey === record.stableKey),
