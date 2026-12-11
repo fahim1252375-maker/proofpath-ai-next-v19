@@ -38,6 +38,7 @@ import readinessRouter from './modules/readiness/routes.js';
 import catalogueGatesRouter from './modules/catalogue-gates/routes.js';
 import completionRouter from './modules/completion/routes.js';
 import researchReviewRouter from './modules/research-review/routes.js';
+import { studentResearchPreviewRouter } from './modules/research-review/student-preview.js';
 import { emailProviderState } from './modules/auth/email.js';
 import { getAiProviderStatus } from './modules/copilot/provider.js';
 import promptLibraryRouter from './modules/prompts/routes.js';
@@ -107,6 +108,7 @@ app.use('/api/copilot',copilotRouter);
  app.use('/api/admin/catalogue-gates',catalogueGatesRouter);
  app.use('/api/admin/completion',completionRouter);
  app.use('/api/admin/research-review',researchReviewRouter);
+ app.use('/api/research-review/preview',studentResearchPreviewRouter);
  const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',requireCsrf,adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);admin.use('/copilot',adminCopilotRouter);admin.use('/intelligence',adminIntelligenceRouter);app.use('/api/admin',admin);
  const staticRoot=join(process.cwd(),'dist');
  if(existsSync(join(staticRoot,'index.html'))){app.use(express.static(staticRoot,{index:false,setHeaders:(res,filePath)=>{if(/(?:-|\.)[A-Za-z0-9_-]{8,}\.(?:js|css|map|png|jpg|jpeg|webp|avif|svg|woff2?)$/i.test(filePath)){res.setHeader('Cache-Control','public, max-age=31536000, immutable');}else{res.setHeader('Cache-Control','no-cache');}}}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api')){res.setHeader('Cache-Control','no-cache');return res.sendFile('index.html',{root:staticRoot});}next();});}
