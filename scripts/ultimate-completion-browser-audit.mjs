@@ -27,6 +27,7 @@ const pool = new Pool({ connectionString: databaseUrl, max: 2 });
 const browser = await chromium.launch({ headless: true });
 const accounts = [];
 const workspaceIds = [];
+const catalogueIds = [];
 const result = { schema: 'proofpath.ultimate-completion.browser-audit.v1', base, widths, publicRoutes, studentRoutes, adminRoutes, routes: [], accessibility: [], syntheticOnly: true };
 await mkdir(outputDir, { recursive: true });
 
@@ -49,6 +50,42 @@ async function register(role) {
   if (identity?.user?.role !== role) throw new Error(`${role} QA session was not authenticated as the expected role.`);
   await api.dispose();
   return storageState;
+}
+
+async function createEvidencePassportFixture() {
+  const suffix = `${Date.now()}-${randomBytes(3).toString('hex')}`;
+  const admin = await pool.query('SELECT id FROM users WHERE email=$1', [accounts.at(-1)]);
+  const university = await pool.query(
+    "INSERT INTO universities(official_name,country_code,city,institution_type,created_by,status,verification_status) VALUES($1,'FI','Helsinki','synthetic QA fixture',$2,'in_review','unverified') RETURNING id",
+    [`Synthetic Evidence Passport ${suffix}`, admin.rows[0].id],
+  );
+  const id = university.rows[0].id;
+  catalogueIds.push(id);
+  const source = await pool.query(
+    "INSERT INTO university_sources(university_id,url,title,official_organization,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/synthetic-university','Synthetic Evidence Passport source','Synthetic QA fixture publisher','official','officially_verified',now(),'permitted') RETURNING id",
+    [id],
+  );
+  const sourceId = source.rows[0].id;
+  for (const [field, value] of [
+    ['official_name', `Synthetic Evidence Passport ${suffix}`],
+    ['country_code', 'FI'],
+    ['recognition_status', 'Synthetic test fixture only'],
+  ]) {
+    await pool.query(
+      "INSERT INTO education_field_evidence(university_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())",
+      [id, sourceId, field, value],
+    );
+  }
+  await pool.query(
+    "INSERT INTO catalogue_source_reviews(education_source_id,outcome,next_review_at,evidence_note,snapshot_sha256) VALUES($1,'verified',now()+interval '30 days','PRIVATE_BROWSER_QA_REVIEW_NOTE',$2)",
+    [sourceId, 'a'.repeat(64)],
+  );
+  await pool.query(
+    "INSERT INTO intelligence_source_snapshots(education_source_id,snapshot_sha256,changed_from_previous,change_summary) VALUES($1,$2,false,'PRIVATE_BROWSER_QA_CHANGE_NOTE')",
+    [sourceId, 'b'.repeat(64)],
+  );
+  await pool.query("UPDATE universities SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [id]);
+  return { id, name: `Synthetic Evidence Passport ${suffix}` };
 }
 
 function capturePage(page, route, role) {
@@ -106,12 +143,27 @@ function capturePage(page, route, role) {
 try {
   const studentState = await register('student');
   const adminState = await register('admin');
+  const passportFixture = await createEvidencePassportFixture();
   const studentContext = await browser.newContext({ storageState: studentState, viewport: { width: 390, height: 900 } });
   const studentPage = await studentContext.newPage();
   for (const route of publicRoutes) {
     const check = capturePage(studentPage, route, 'public');
     const routeWidths = responsivePublic.has(route) ? widths : [390, 1440];
     for (const width of routeWidths) await check(width, ['/', '/benchmark'].includes(route) && [390, 1440].includes(width));
+  }
+  const passportPath = `/universities/${passportFixture.id}`;
+  for (const width of [390, 1440]) {
+    const check = capturePage(studentPage, passportPath, 'public');
+    const entry = await check(width, true);
+    await studentPage.getByRole('heading', { name: 'Evidence Passport · source history' }).waitFor({ state: 'visible', timeout: 8000 });
+    const passportText = await studentPage.locator('body').innerText();
+    const fieldEvidenceVisible = passportText.toLowerCase().includes('recognition status') && passportText.includes('Synthetic test fixture only');
+    const sourceHashVisible = passportText.includes('b'.repeat(64));
+    const conflictLimitVisible = passportText.includes('Conflict status is not exposed');
+    const privateReviewNotesHidden = !passportText.includes('PRIVATE_BROWSER_QA_');
+    const pass = entry.pass && passportText.includes(passportFixture.name) && fieldEvidenceVisible && passportText.includes('Captured source SHA-256') && sourceHashVisible && conflictLimitVisible && privateReviewNotesHidden;
+    result.evidencePassportSmoke = { route: passportPath, fieldEvidenceVisible, sourceHashVisible, conflictLimitVisible, privateReviewNotesHidden, pass };
+    if (!pass) throw new Error(`Evidence Passport browser check failed at ${width}px.`);
   }
   await studentPage.goto(`${base}/benchmark`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await studentPage.locator('.benchmark-card').first().waitFor({ state: 'visible', timeout: 10000 });
@@ -194,18 +246,23 @@ try {
       }))),
     })) });
   }
+  await studentPage.setViewportSize({ width: 390, height: 900 });
+  await studentPage.goto(`${base}${passportPath}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const passportAxe = await new AxeBuilder({ page: studentPage }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  result.accessibility.push({ route: passportPath, violations: passportAxe.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, targets: item.nodes.map(node => node.target), failureSummaries: item.nodes.map(node => node.failureSummary) })) });
   await studentContext.close();
   await adminContext.close();
 } finally {
   await browser.close();
   if (workspaceIds.length) await pool.query('DELETE FROM customer_workspaces WHERE id = ANY($1::uuid[])', [workspaceIds]);
+  if (catalogueIds.length) await pool.query('DELETE FROM universities WHERE id = ANY($1::uuid[])', [catalogueIds]);
   await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [accounts]);
   await pool.end();
 }
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.workspaceUiSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.workspaceUiSmoke?.pass === true && result.evidencePassportSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;

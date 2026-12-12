@@ -15,7 +15,7 @@
 
 ## Evidence passport fields
 
-Existing modules preserve source references, candidate lineage, reviewer decisions and published-record metadata in separate workflows. The public field-level Evidence Passport remains partial. A complete passport should show exact field value, official URL/publisher, capture/access date, source hash where available, reviewer identity/decision/time, conflicting or superseded evidence, and last-verified/freshness state. Do not infer a missing value from an unrelated entity or publish unresolved candidates.
+Published university, programme and scholarship details now provide a public Evidence Passport: exact stored field value, source URL/title/publisher and type, field verification state/date, latest saved review outcome/date, next-review date, and saved source SHA-256 where available. Internal reviewer IDs, review notes and private candidate findings are not returned. The page states that public conflict status is unavailable and directs users to the official source; it does not claim that no conflict exists. Missing source hashes and dates remain explicitly missing, never computed from a URL or invented.
 
 ## Retention and consent
 

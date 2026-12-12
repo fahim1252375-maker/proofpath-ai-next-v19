@@ -9,6 +9,9 @@ const title = `PP_TEST public filters ${Date.now()}`;
 let scholarshipId = '';
 let universityId = '';
 let programmeId = '';
+let scholarshipSourceId = '';
+let universitySourceId = '';
+let programmeSourceId = '';
 
 beforeAll(async () => {
   const scholarship = await pool.query(
@@ -24,6 +27,15 @@ beforeAll(async () => {
   const universitySource = await pool.query(
     "INSERT INTO university_sources(university_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/university','Synthetic catalogue test source','official','officially_verified',now(),'permitted') RETURNING id",
     [universityId],
+  );
+  universitySourceId = universitySource.rows[0].id;
+  await pool.query(
+    "INSERT INTO catalogue_source_reviews(education_source_id,outcome,checked_at,next_review_at,evidence_note,snapshot_sha256) VALUES($1,'verified',now(),now()+interval '30 days','PRIVATE_TEST_REVIEW_NOTE',$2)",
+    [universitySourceId, 'a'.repeat(64)],
+  );
+  await pool.query(
+    "INSERT INTO intelligence_source_snapshots(education_source_id,snapshot_sha256,changed_from_previous,change_summary) VALUES($1,$2,false,'PRIVATE_TEST_CHANGE_NOTE')",
+    [universitySourceId, 'b'.repeat(64)],
   );
   for (const [field, value] of [['official_name', `${title} University`], ['country_code', 'FI'], ['recognition_status', 'Test fixture only']]) {
     await pool.query(
@@ -41,18 +53,21 @@ beforeAll(async () => {
     "INSERT INTO university_sources(program_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/programme','Synthetic programme test source','official','officially_verified',now(),'permitted') RETURNING id",
     [programmeId],
   );
+  programmeSourceId = programmeSource.rows[0].id;
   for (const [field, value] of [['official_title', `${title} Computer Science`], ['degree_level', 'Bachelor'], ['requirements', 'Test fixture requirements'], ['applicant_country_eligibility', 'Test fixture only'], ['teaching_language', 'English'], ['application_url', 'https://example.invalid/apply']]) {
     await pool.query(
       "INSERT INTO education_field_evidence(program_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())",
       [programmeId, programmeSource.rows[0].id, field, value],
     );
   }
+  await pool.query("INSERT INTO admission_requirements(program_id,source_id,requirement_type,label,value_text,entry_year,verification_status) VALUES($1,$2,'required','Synthetic entry requirement','Fixture-only requirement',2099,'officially_verified')", [programmeId, programmeSourceId]);
   await pool.query("UPDATE academic_programs SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [programmeId]);
   const source = await pool.query(
     "INSERT INTO scholarship_sources(scholarship_id,url,title,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/award','Synthetic filter test source','official','officially_verified',now(),'permitted') RETURNING id",
     [scholarshipId],
   );
   const sourceId = source.rows[0].id;
+  scholarshipSourceId = sourceId;
   const evidence = [
     ['title', title], ['country_code', 'GB'], ['degree_level', 'Masters'],
     ['funding', 'Full tuition support'], ['application_url', 'https://example.invalid/award'],
@@ -64,6 +79,7 @@ beforeAll(async () => {
       [scholarshipId, sourceId, field, value],
     );
   }
+  await pool.query("INSERT INTO scholarship_requirements(scholarship_id,source_id,requirement_type,label,value_text,entry_year,verification_status) VALUES($1,$2,'required','Synthetic award condition','Fixture-only condition',2099,'officially_verified')", [scholarshipId, scholarshipSourceId]);
   const track = await pool.query(
     "INSERT INTO scholarship_tracks(scholarship_id,track_name,degree_level,source_id,source_checked_at) VALUES($1,'Masters track','masters',$2,now()) RETURNING id",
     [scholarshipId, sourceId],
@@ -145,5 +161,29 @@ describe('public university and academic programme catalogue filters', () => {
     const programme = await request(app).get(`/api/education/programs/${programmeId}`);
     expect(programme.status).toBe(200);
     expect(programme.body.program).toMatchObject({ university_id: universityId, teaching_language: 'English' });
+  });
+
+  it('builds public Evidence Passports from stored lineage without exposing reviewer notes', async () => {
+    const university = await request(app).get(`/api/education/universities/${universityId}`);
+    const source = university.body.sources[0];
+    expect(source).toMatchObject({
+      id: universitySourceId,
+      latest_review_outcome: 'verified',
+      review_snapshot_sha256: 'a'.repeat(64),
+      latest_snapshot_sha256: 'b'.repeat(64),
+      changed_from_previous: false,
+    });
+    expect(university.body.evidence[0]).toMatchObject({ source_id: universitySourceId, source_organization: null, source_type: 'official' });
+    expect(JSON.stringify(university.body)).not.toContain('PRIVATE_TEST_REVIEW_NOTE');
+    expect(JSON.stringify(university.body)).not.toContain('PRIVATE_TEST_CHANGE_NOTE');
+    expect(JSON.stringify(university.body)).not.toContain('reviewed_by');
+
+    const programme = await request(app).get(`/api/education/programs/${programmeId}`);
+    expect(programme.body.requirements[0]).toMatchObject({ source_id: programmeSourceId, source_url: 'https://example.invalid/programme' });
+    expect(programme.body.sources[0]).toHaveProperty('latest_snapshot_sha256', null);
+
+    const scholarship = await request(app).get(`/api/scholarships/${scholarshipId}`);
+    expect(scholarship.body.requirements[0]).toMatchObject({ source_id: scholarshipSourceId, source_url: 'https://example.invalid/award' });
+    expect(scholarship.body.evidence[0]).toMatchObject({ source_id: scholarshipSourceId, source_type: 'official' });
   });
 });

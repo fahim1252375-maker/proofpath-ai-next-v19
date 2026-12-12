@@ -22,4 +22,4 @@ ProofPath should not claim broad direct-submit access or compete on raw catalogu
 - Market reach, AI capability, product coverage and service claims remain vendor-reported unless a cited independent source says otherwise.
 - Prices are intentionally omitted because plans and market prices change and no like-for-like comparison was verified.
 - No partnership, integration, customer outcome, benchmark score or independent quality rating is implied.
-- The V30 ZIP and a separate benchmark implementation described in the PDF were unavailable in the inspected workspace. This page is a fresh local implementation based on the linked public source register, not recovered benchmark code.
+- The historical V30 ZIP is preserved in the separate local Git ref `codex/v30-global-completion-20261212` and passes checksum and archive-integrity checks. It does not contain a separately named benchmark implementation; this page is a fresh local implementation based on the linked public source register, not recovered benchmark code.
