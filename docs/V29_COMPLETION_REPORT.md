@@ -17,6 +17,7 @@
 - Replaced the dashboard's fixed discovery CTA with a deterministic next action derived from the signed-in user's profile completion, first open dated task, saved opportunities and application count. Each branch links to the relevant existing workflow and explains the reason.
 - Added four unit cases covering profile-first guidance, task priority, empty shortlist discovery and application planning.
 - Aligned public Atlas and authenticated workspace color tokens with the requested midnight navy, deep indigo, electric teal, warm ivory and champagne palette. Reduced-motion CSS remains in place.
+- Fixed a mobile homepage overlap between the illustrative route note and dashboard preview card at 390 px; the hero stage now has enough vertical room for both.
 - Captured public homepage screenshots at 1440 px and 390 px. No dashboard screenshot was captured because dashboard data requires an authenticated database-backed session.
 
 ## Verification results
@@ -27,7 +28,7 @@
 | Production client/server build | PASS. Vite still reports the existing 742.28 kB Three.js chunk advisory. |
 | Dashboard next-action unit test | PASS: 1 file, 4 tests |
 | Full server test suite | INCOMPLETE: 26 of 45 files passed; 119 tests passed and 1 failed. Eighteen database-backed suites could not initialize because `DATABASE_URL` is absent. The remaining route test failed to bind `127.0.0.1` with `EPERM` in the sandbox. No shared or disposable database was configured in this checkout. |
-| Public homepage browser smoke check | PASS at 390 px: one main landmark, expected page heading, document width matched viewport (no horizontal overflow). A missing favicon request returned 404. |
+| Public homepage browser smoke check | PASS at 390 px: one main landmark, expected page heading, document width matched viewport (no horizontal overflow), and hero stage measured 340 px after the overlap fix. A missing favicon request returned 404. |
 | Screenshot evidence | [1440 px homepage](evidence/v29/home-desktop-1440.png), [390 px homepage](evidence/v29/home-mobile-390.png) |
 | Accessibility, student/admin sessions, Pathfinder, dashboard and populated catalogue browser QA | NOT RUN in V29. The V28 browser evidence is historical and does not verify the V29 source. |
 | Shared Neon, Render staging, live providers and production | NOT VERIFIED; no writes, deploys, provider calls, emails or payments were made. |
