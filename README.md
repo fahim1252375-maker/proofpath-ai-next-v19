@@ -185,7 +185,7 @@ Run migration rehearsals and automated tests against a disposable local database
 | `npm audit --omit=dev --audit-level=moderate` | Audit production dependencies. |
 | `npm run db:migrate` | Apply pending migrations to the configured database. |
 
-CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It provisions PostgreSQL, installs dependencies and Chromium, migrates the database, runs the production build, server suite and production dependency audit. This documents configured checks, not the current status of a GitHub Actions run.
+CI is defined in [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It provisions disposable PostgreSQL, installs dependencies, applies migrations twice, runs the production build and server suite, and audits all and production dependencies. The [secret scan](.github/workflows/secret-scan.yml) scans full Git history with Gitleaks, and [Dependabot](.github/dependabot.yml) checks npm and Actions dependencies weekly. See the [GitHub security and CI guide](docs/GITHUB_SECURITY.md) for policy and release verification. These files describe configured checks, not the status of a GitHub Actions run.
 
 ## API and integrations
 
@@ -214,7 +214,7 @@ Read the [deployment guide](docs/ULTIMATE_DEPLOYMENT_GUIDE.md), [V28 release gui
 - Do not send sensitive student documents to third-party providers without appropriate consent and authorization.
 - Treat research leads as unverified until an administrator reviews source evidence and separately approves import/publication.
 - Configure HTTPS, `COOKIE_SECURE=true`, exact `CORS_ORIGINS` and the correct `TRUST_PROXY_HOPS` in deployments.
-- Review [`SECURITY.md`](SECURITY.md) for vulnerability reporting guidance.
+- Review [`SECURITY.md`](SECURITY.md) for vulnerability reporting guidance and the [GitHub security and CI guide](docs/GITHUB_SECURITY.md) for dependency and secret-scanning practices.
 
 ## Troubleshooting
 
