@@ -3,7 +3,9 @@
 **Date:** 12 December 2026 (Asia/Dhaka)
 **Branch:** `codex/live-university-intelligence-20261212`
 **Base source:** `c667a4319a7d4544f2d14b49b464d3241ee48388` (`codex/v9-completion-20261208`)
-**Release state:** source and local QA complete; draft PR and release archive are being prepared. No merge or deployment was performed.
+**Release state:** source and local QA complete; draft PR #9 is open with GitHub CI in progress at the time of this report update. It is not merged or deployed.
+
+**Pull request:** [#9 — V27 university discovery and commercial workflow completion](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/9)
 
 ## V27 source changes
 
@@ -38,7 +40,7 @@ Eight screenshots and the machine-readable results are in `artifacts/v27-release
 
 ## Connected-service and data status
 
-- **GitHub:** PR #8 is merged. At audit time, no V27 PR or remote feature branch existed. The feature branch is based on `c667a431` and will be proposed as a draft PR to `codex/v9-completion-20261208` after the reviewed commit is pushed.
+- **GitHub:** PR #8 is merged. After local verification, V27 branch `codex/live-university-intelligence-20261212` was pushed at `8e51c6a89459408d3a94100a6492520a6316d091`, and draft PR #9 was opened to `codex/v9-completion-20261208`. CI was still running when this report update began.
 - **Render:** staging service `proofpath-atlas-staging-onma` was read-only inspected. Its configured branch is `codex/v9-completion-20261208`, auto-deploy is off, and its latest reported deployment was `d0aefcd4bf42c4327f32f4d9440c7cbf1c05a68e`, before merged V26 and V27. A staging readiness request timed out without a response. No deployment was performed.
 - **Neon:** read-only inspection found 91 tables and migrations `0001`–`0035`; V26 migrations `0036` and `0037` are unapplied. No shared database write or migration was performed. Render startup applies migrations, so deployment needs an explicit owner review/approval of those existing migrations.
 - **Tavily:** no API key was configured, no request was made, and the feature remains off. Provider plan/quota and owner acceptance of current terms, student-age requirements and data handling are unverified.

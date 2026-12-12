@@ -12,7 +12,7 @@ This roadmap keeps the current React/Express/PostgreSQL architecture and the res
 6. Add V27 source audit, route/security matrix, feature status and implementation roadmap documents.
 7. Run typechecks, all server tests against a dedicated local disposable database, production build, and local browser/accessibility checks. Final results: 45 server test files/199 tests passed; both typechecks and production build passed; browser audit passed 281 checks across 70 listed routes plus the Student admin-denial check, and 22 axe routes had zero violations.
 8. Prepare a V27 release ZIP from tracked source and V27 evidence with a manifest and SHA-256. Preserve prior V26 evidence and exclude workspace credentials/configuration.
-9. Push the reviewed feature branch and open a draft PR to `codex/v9-completion-20261208`; do not merge or deploy without owner approval.
+9. Push the reviewed feature branch and open a draft PR to `codex/v9-completion-20261208`; completed as draft PR #9. Keep it unmerged and do not deploy without owner approval.
 
 ## NOW — owner actions before staging verification
 
