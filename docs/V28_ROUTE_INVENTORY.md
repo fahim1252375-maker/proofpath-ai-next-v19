@@ -17,4 +17,4 @@ The server mounts authentication, profiles, account controls, opportunities, app
 
 ## Additional admin operation
 
-V28 adds `GET /api/admin/integrations/readiness`. It is behind the existing administrator router and reports configuration booleans and provider names only. Each provider status explicitly says that no delivery/search/provider request was attempted. Payment checkout remains disabled. No credential values are serialized.
+V28 adds `GET /api/admin/integrations/readiness` and an administrator analytics panel at `/app/admin/analytics`. The endpoint is behind the existing administrator router and reports configuration booleans and provider names only. Each provider status explicitly says that no delivery/search/provider request was attempted. Payment checkout remains disabled. No credential values are serialized.
