@@ -7,7 +7,7 @@
 
 - Existing authentication uses HTTP-only session cookies, CSRF checks for writes, and server-side `requireAdmin` authorization on protected administrator APIs.
 - The synthetic Student browser session could not open `/app/admin/research-review`; the Administrator session opened protected admin routes. Browser results include `studentAdminRouteDenied=true` and `studentAdminApiDenied=true`.
-- V28 `GET /api/admin/integrations/readiness` returns 401 without a session, 403 to a student, and 200 to an administrator. The integration test configured synthetic sentinel credentials and confirmed their values are absent from the response. The endpoint performs no provider requests and makes no delivery/search claims.
+- V28 `GET /api/admin/integrations/readiness` returns 401 without a session, 403 to a student, and 200 to an administrator. The admin analytics page displays only those coarse configuration statuses. The integration test configured synthetic sentinel credentials and confirmed their values are absent from the response. The endpoint performs no provider requests and makes no delivery/search claims.
 - Student-facing catalogue and MCP source paths are restricted to published records. The 71-item review batch remained private and review-required; no decision, import or publication was made.
 - Browser checks used randomized `proofpath.invalid` accounts and did not upload or process real student documents. Test accounts were removed after the run.
 
@@ -27,7 +27,7 @@
 
 Responsive six-width routes include public home, catalogues, key product and trust pages; student dashboard, university/programme explorer, compare, Pathfinder, discovery, applications, documents, Copilot and settings; and admin dashboard, catalogue operations/review, research review, commercial and analytics.
 
-Screenshots and machine-readable route/accessibility details are in `artifacts/v28-release/browser/` within the handoff ZIP.
+Screenshots and machine-readable route/accessibility details are in `artifacts/v28-release/browser-v2/` within the handoff ZIP. The Administrator integration panel was also opened directly at 390 and 1440 px; it showed only configuration status, made no provider request and sent no email.
 
 ## Coverage limits
 
@@ -39,10 +39,12 @@ Screenshots and machine-readable route/accessibility details are in `artifacts/v
 
 ## Evidence files
 
-- `artifacts/v28-release/browser/browser-audit.json`
-- `artifacts/v28-release/browser/public-_-390.png`
-- `artifacts/v28-release/browser/student-_app_pathfinder-390.png`
-- `artifacts/v28-release/browser/student-_app_discover-universities-390.png`
-- `artifacts/v28-release/browser/admin-_app_admin_research-review-390.png`
+- `artifacts/v28-release/browser-v2/browser-audit.json`
+- `artifacts/v28-release/browser-v2/public-_-390.png`
+- `artifacts/v28-release/browser-v2/student-_app_pathfinder-390.png`
+- `artifacts/v28-release/browser-v2/student-_app_discover-universities-390.png`
+- `artifacts/v28-release/browser-v2/admin-_app_admin_research-review-390.png`
+- `artifacts/v28-release/browser-v2/admin-analytics-390.png`
+- `artifacts/v28-release/browser-v2/admin-analytics-1440.png`
 
-The full screenshot set is included in the V28 handoff package. Local synthetic tests do not constitute production or staging approval.
+The full 10-image screenshot set is included in the V28 handoff package. Local synthetic tests do not constitute production or staging approval.
