@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { AuthProvider, useAuth } from './auth';
 import './index.css';
@@ -7,6 +7,7 @@ import { AtlasPublicHeader, AtlasPublicFooter } from './components/AtlasPublicSh
 
 const LandingPage=lazy(()=>import('./components/AtlasPublicSite').then(m=>({default:m.AtlasHomePage})));
 const ContactPage=lazy(()=>import('./components/PublicSite').then(m=>({default:m.ContactPage})));
+const BusinessPage=lazy(()=>import('./components/BusinessPages').then(m=>({default:m.BusinessPage})));
 const PublicCataloguePage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicCataloguePage})));
 const PublicRecordDetail=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicRecordDetail})));
 const PublicAboutPage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicAboutPage})));
@@ -31,6 +32,9 @@ const SettingsPage=lazy(()=>import('./components/Workspace').then(m=>({default:m
 const WorkspaceThemeControl=lazy(()=>import('./components/WorkspaceThemeControl').then(m=>({default:m.WorkspaceThemeControl})));
 const AdminPage=lazy(()=>import('./components/AdminAccessPage').then(m=>({default:m.AdminAccessPage})));
 const AdminContactPage=lazy(()=>import('./components/AdminContactPage'));
+const CommercialAdminPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.CommercialAdminPage})));
+const BusinessAnalyticsPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.BusinessAnalyticsPage})));
+const PilotFeedbackPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.PilotFeedbackPage})));
 const UniversitiesPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.UniversityExplorerPage})));
 const UniversityDetailPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.UniversityDetailPage})));
 const ProgramsPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.ProgrammeExplorerPage})));
@@ -90,6 +94,17 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/scholarships" element={<PublicLayout><PublicCataloguePage kind="scholarships"/></PublicLayout>}/>
  <Route path="/scholarships/:id" element={<PublicLayout><PublicRecordDetail kind="scholarships"/></PublicLayout>}/>
  <Route path="/contact" element={<PublicLayout><ContactPage/></PublicLayout>}/>
+ <Route path="/product" element={<PublicLayout><BusinessPage page="product"/></PublicLayout>}/>
+ <Route path="/how-it-works" element={<PublicLayout><BusinessPage page="how"/></PublicLayout>}/>
+ <Route path="/for-students" element={<PublicLayout><BusinessPage page="students"/></PublicLayout>}/>
+ <Route path="/for-universities" element={<PublicLayout><BusinessPage page="universities"/></PublicLayout>}/>
+ <Route path="/for-consultants" element={<PublicLayout><BusinessPage page="consultants"/></PublicLayout>}/>
+ <Route path="/pricing" element={<PublicLayout><BusinessPage page="pricing"/></PublicLayout>}/>
+ <Route path="/trust" element={<PublicLayout><BusinessPage page="trust"/></PublicLayout>}/>
+ <Route path="/about" element={<PublicLayout><BusinessPage page="about"/></PublicLayout>}/>
+ <Route path="/faq" element={<PublicLayout><BusinessPage page="faq"/></PublicLayout>}/>
+ <Route path="/ai-architecture" element={<PublicLayout><BusinessPage page="ai"/></PublicLayout>}/>
+ <Route path="/book-demo" element={<PublicLayout><BusinessPage page="demo"/></PublicLayout>}/>
  <Route path="/features/:slug" element={<FeatureRoute/>}/>
  <Route path="/login" element={<LoginRedirect mode="login"/>}/>
  <Route path="/register" element={<LoginRedirect mode="register"/>}/>
@@ -98,8 +113,10 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/reset-password" element={<SuspenseView><ResetPasswordPage/></SuspenseView>}/>
  <Route path="/verify-email" element={<SuspenseView><VerifyEmailPage/></SuspenseView>}/>
  {import.meta.env.DEV&&<Route path={['dev','preview','completion'].join('/')} element={<DevelopmentCompletionRoute/>}/>}
- <Route path="/privacy" element={<PublicLayout><main className="policy-page"><h1>Privacy notice</h1><p>Account and workspace information is stored for the features you use. Public contact messages include the details you provide and are stored for review by authorized ProofPath administrators. Avoid sending credentials, identity documents, grades or other sensitive information through the contact form. This local build does not send email or connect to an external generative AI provider.</p></main></PublicLayout>}/>
- <Route path="/terms" element={<PublicLayout><main className="policy-page"><h1>Terms</h1><p>ProofPath provides research organization tools. Opportunity records must be checked against their listed sources; no admission or funding outcome is promised.</p></main></PublicLayout>}/>
+ <Route path="/privacy" element={<PublicLayout><main className="policy-page"><h1>Privacy notice</h1><p>ProofPath stores account and workspace information to provide the features you use. Student records are account-scoped and are not part of public catalogue pages. Public contact messages include the details you submit and are available to authorized administrators for support review.</p><h2>AI and service providers</h2><p>When an administrator configures an AI provider, a Copilot request may send your message and selected workspace context to that provider to generate a response. Do not include passwords, identity numbers, financial account details, or other information you would not want processed by that provider. Uploaded document files are not sent automatically by the Copilot workflow. Provider configuration and retention terms are separate from ProofPath, and this notice does not assert that a live provider is configured for the current deployment.</p><p>Transactional email may be sent through a server-configured provider for account verification or password recovery. Provider credentials remain server-side. Do not send sensitive documents through the contact form; use the authenticated Document Vault for private files.</p><h2>Your choices</h2><p>You can export your account data from Settings, delete individual documents, or request account deletion. Document deletion removes the document and its linked versions, extraction results, and application attachments from the application database. Database-provider backups and infrastructure logs follow their own retention schedules, which ProofPath does not control from this interface.</p><p>For privacy questions, use the <Link to="/contact">contact page</Link>. Avoid including account credentials or document contents in support messages.</p><small>Operational product notice · 12 December 2026</small></main></PublicLayout>}/>
+ <Route path="/terms" element={<PublicLayout><main className="policy-page"><h1>Terms of use</h1><p>ProofPath provides education research and planning tools. It is not an admissions authority, immigration adviser, scholarship provider, or substitute for advice from the institution or public authority responsible for a decision.</p><h2>Check primary sources</h2><p>Catalogue details can change. Before applying, paying a fee, or making travel or education decisions, confirm current requirements, deadlines, fees, eligibility and application instructions with the official source linked on the record. ProofPath does not promise admission, funding, visa approval, or any other outcome.</p><h2>Account use</h2><p>Keep your sign-in details private and use the authenticated workspace only for information you are authorized to store. Do not attempt to access another person's account or private review data. You remain responsible for reviewing AI-generated guidance and any document values you confirm.</p><p>For account questions, visit <Link to="/contact">Support</Link>. These operational terms are not a substitute for owner and legal review.</p><small>Operational product notice · 12 December 2026</small></main></PublicLayout>}/>
+ <Route path="/data-retention" element={<PublicLayout><main className="policy-page"><h1>Data retention</h1><p>ProofPath uses PostgreSQL for account and workspace data. Account deletion removes the user and rows configured to cascade with that account. Minimal audit events may remain without a linked account so security and administrative actions can be traced.</p><h2>Documents</h2><p>Deleting a Document Vault item removes its stored file, historical file versions, extraction results, and application attachment links in one database transaction. Document expiry dates are informational; an expired date does not currently trigger automatic deletion.</p><h2>Backups and operational records</h2><p>Application-level deletion does not immediately erase copies from database backups, provider-managed logs, or infrastructure snapshots. Their retention and purge schedules depend on the configured providers and have not been verified for this code checkout. AI usage records contain provider and usage metadata, not the full prompt text. Contact submissions are retained separately from account data until an authorized administrator removes them.</p><p>You can export account data or request support at <Link to="/contact">Contact</Link>.</p><small>Operational product notice · 12 December 2026</small></main></PublicLayout>}/>
+ <Route path="/refunds" element={<PublicLayout><main className="policy-page"><h1>Payments and refunds</h1><p>This application checkout does not currently offer a live paid subscription or collect payment. No purchase, recurring charge, refund, or payment receipt should be inferred from a plan description or preview screen.</p><p>If a payment has been taken through a separate owner-operated channel, contact the support team with the transaction reference and do not include card or banking credentials. A formal refund policy must be approved and published by the owner before live payments are enabled.</p><p>For support, visit <Link to="/contact">Contact</Link>.</p><small>Operational product notice · 12 December 2026</small></main></PublicLayout>}/>
  <Route path="/atlas-preview" element={<SuspenseView><AtlasPreviewPage/></SuspenseView>}/>
  <Route path="/resources" element={<SuspenseView><ResourceCentrePage/></SuspenseView>}/>
  <Route path="/docs/prompts" element={<PublicLayout><PromptLibraryPage/></PublicLayout>}/>
@@ -142,6 +159,9 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="settings" element={<><SettingsPage/><SuspenseView><WorkspaceThemeControl/></SuspenseView></>}/>
   <Route path="admin" element={<AdminPage/>}/>
   <Route path="admin/contact" element={<AdminContactPage/>}/>
+  <Route path="admin/commercial" element={<CommercialAdminPage/>}/>
+  <Route path="admin/analytics" element={<BusinessAnalyticsPage/>}/>
+  <Route path="pilot-feedback" element={<PilotFeedbackPage/>}/>
   <Route path="admin/catalog" element={<AdminCatalogPage/>}/>
   <Route path="admin/requirements" element={<AdminRequirementsPage/>}/>
   <Route path="admin/catalogue-ops" element={<CatalogueOperationsPage/>}/>

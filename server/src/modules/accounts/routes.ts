@@ -5,7 +5,7 @@ import { requireAuth, requireCsrf, clearSessionCookies } from '../../auth.js';
 const router=Router();router.use(requireAuth);
 router.get('/export',asyncRoute(async(req,res)=>{
  const id=req.user!.id;
- const [user,profile,onboarding,goals,subjects,skills,achievements,saved,eligibility,applications,tasks,notifications,conversations,messages,preferences,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences,pathfinderRecommendations,comparisonItems]=await Promise.all([
+ const [user,profile,onboarding,goals,subjects,skills,achievements,saved,eligibility,applications,tasks,notifications,conversations,messages,preferences,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences,pathfinderRecommendations,comparisonItems,pathfinderMilestones,aiUsageEvents]=await Promise.all([
   query`SELECT id,email,role,age_band,terms_accepted_at,created_at FROM users WHERE id=${id}`,
   query`SELECT * FROM student_profiles WHERE user_id=${id}`,
   query`SELECT * FROM onboarding_progress WHERE user_id=${id}`,
@@ -32,6 +32,8 @@ router.get('/export',asyncRoute(async(req,res)=>{
   query`SELECT * FROM pathfinder_preferences WHERE user_id=${id}`,
   query`SELECT * FROM pathfinder_recommendations WHERE user_id=${id} ORDER BY created_at`,
   query`SELECT * FROM comparison_items WHERE user_id=${id} ORDER BY created_at`,
+  query`SELECT id,milestone_key,title,description,module_path,sort_order,source_url,due_date,status,is_custom,created_at,updated_at FROM pathfinder_milestones WHERE user_id=${id} ORDER BY sort_order,created_at`,
+  query`SELECT provider,model,input_tokens,output_tokens,total_tokens,status,error_code,created_at FROM ai_usage_events WHERE user_id=${id} ORDER BY created_at`,
  ]);
  const [documents,documentVersions,extractions,writings,writingVersions,applicationDocuments,applicationEvents,readiness]=await Promise.all([
   query`SELECT id,file_name,category,mime_type,size_bytes,sha256,expires_at,deleted_at,created_at,updated_at FROM student_documents WHERE user_id=${id}`,
@@ -43,7 +45,7 @@ router.get('/export',asyncRoute(async(req,res)=>{
   query`SELECT * FROM application_events WHERE user_id=${id} ORDER BY created_at`,
   query`SELECT * FROM readiness_assessments WHERE user_id=${id} ORDER BY created_at DESC`,
  ]);
- res.json({exportedAt:new Date().toISOString(),user:user[0],profile:profile[0]??null,onboarding:onboarding[0]??null,goals,subjects,skills,achievements,savedOpportunities:saved,eligibility,applications,tasks,notifications,conversations,messages,preferences:preferences[0]??null,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences:pathfinderPreferences[0]??null,pathfinderRecommendations,comparisonItems,documents,documentVersions,extractions,writings,writingVersions,applicationDocuments,applicationEvents,readiness});
+ res.json({exportedAt:new Date().toISOString(),user:user[0],profile:profile[0]??null,onboarding:onboarding[0]??null,goals,subjects,skills,achievements,savedOpportunities:saved,eligibility,applications,tasks,notifications,conversations,messages,preferences:preferences[0]??null,cvs,cvVersions,researchItems,savedSearches,studyBudgets,studyBudgetItems,testPlans,testStudySessions,pathfinderPreferences:pathfinderPreferences[0]??null,pathfinderRecommendations,comparisonItems,pathfinderMilestones,aiUsageEvents,documents,documentVersions,extractions,writings,writingVersions,applicationDocuments,applicationEvents,readiness});
 }));
 router.delete('/',requireCsrf,asyncRoute(async(req,res)=>{const p=z.object({confirmEmail:z.string().email()}).safeParse(req.body);if(!p.success||p.data.confirmEmail.toLowerCase()!==req.user!.email)throw badRequest('Enter your account email to confirm deletion.');await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'account.deleted','user',${req.user!.id},'{}'::jsonb)`;await query`DELETE FROM users WHERE id=${req.user!.id}`;clearSessionCookies(res);res.status(204).end();}));
 export default router;

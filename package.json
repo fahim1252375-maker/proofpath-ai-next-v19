@@ -19,6 +19,7 @@
     "build:server": "tsc -p tsconfig.server.build.json && cp -R server/db/migrations server-dist/server/db/migrations",
     "build": "npm run typecheck && npm run typecheck:server && vite build && npm run build:server",
     "test:server": "vitest run --maxWorkers=1",
+    "test:browser:ultimate": "node scripts/ultimate-completion-browser-audit.mjs",
     "data:ingest": "node --import tsx scripts/data-ingest.mjs",
     "research:preview": "node --import tsx scripts/research-ingestion-preview.mjs",
     "rag:evaluate": "node --import tsx scripts/rag-evaluate.mjs",

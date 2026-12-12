@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { requireAuth, requireCsrf } from '../../auth.js';
+import { pool } from '../../../db/index.js';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 
 const router = Router();
@@ -52,6 +53,25 @@ router.post('/:id/extractions', requireCsrf, asyncRoute(async (req, res) => { co
 router.patch('/:id/extractions/:extractionId', requireCsrf, asyncRoute(async (req, res) => { const id = requireUuid(req.params.id); const extractionId = requireUuid(req.params.extractionId); const parsed = z.object({ fields: z.record(z.string(), z.string().max(500)), confirm: z.boolean().default(false) }).safeParse(req.body); if (!parsed.success) throw badRequest('Provide corrected extraction fields.'); const rows = await query<any>`UPDATE document_extractions SET fields=${JSON.stringify(parsed.data.fields)}::jsonb,status=${parsed.data.confirm ? 'confirmed' : 'needs_confirmation'},confirmed_at=${parsed.data.confirm ? new Date().toISOString() : null},updated_at=now() WHERE id=${extractionId} AND document_id=${id} AND user_id=${req.user!.id} RETURNING id,provider,status,fields,confidence,uncertainties,provenance,confirmed_at,created_at,updated_at`; if (!rows.length) throw notFound('Extraction not found'); await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.extraction_corrected','student_document',${id},${JSON.stringify({extractionId,confirmed:parsed.data.confirm})}::jsonb)`; res.json({ extraction: rows[0] }); }));
 router.post('/:id/extractions/:extractionId/revoke', requireCsrf, asyncRoute(async (req, res) => { const id = requireUuid(req.params.id); const extractionId = requireUuid(req.params.extractionId); const rows = await query<any>`UPDATE document_extractions SET status='revoked',confirmed_at=NULL,updated_at=now() WHERE id=${extractionId} AND document_id=${id} AND user_id=${req.user!.id} RETURNING id,status,updated_at`; if (!rows.length) throw notFound('Extraction not found'); await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.consent_revoked','student_document',${id},${JSON.stringify({extractionId})}::jsonb)`; res.json({ extraction: rows[0], message: 'Document-analysis consent revoked; this extraction is no longer usable.' }); }));
 
-router.delete('/:id', requireCsrf, asyncRoute(async (req, res) => { const id = requireUuid(req.params.id); const rows = await query`UPDATE student_documents SET deleted_at=now(),updated_at=now() WHERE id=${id} AND user_id=${req.user!.id} AND deleted_at IS NULL RETURNING id`; if (!rows.length) throw notFound('Document not found'); await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.deleted','student_document',${id},'{}'::jsonb)`; res.status(204).end(); }));
+router.delete('/:id', requireCsrf, asyncRoute(async (req, res) => {
+  const id = requireUuid(req.params.id);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const removed = await client.query('DELETE FROM student_documents WHERE id=$1 AND user_id=$2 RETURNING id', [id, req.user!.id]);
+    if (!removed.rowCount) throw notFound('Document not found');
+    await client.query(
+      "INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES($1,'student_document.deleted','student_document',$2,'{}'::jsonb)",
+      [req.user!.id, id],
+    );
+    await client.query('COMMIT');
+    res.status(204).end();
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}));
 
 export default router;

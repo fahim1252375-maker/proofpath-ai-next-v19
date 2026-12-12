@@ -51,7 +51,7 @@ describe('Copilot provider boundary', () => {
     expect(provider).not.toBeNull();
     const events = [];
     for await (const event of provider!.stream([{ role: 'user', content: 'Hello?' }], new AbortController().signal)) events.push(event);
-    expect(events).toEqual([{ type: 'delta', delta: 'Hello' }, { type: 'delta', delta: ' world' }, { type: 'completed', usage: { inputTokens: 12, outputTokens: 4, totalTokens: 16, responseId: 'resp_test' } }]);
+    expect(events).toEqual([{ type: 'delta', delta: 'Hello' }, { type: 'delta', delta: ' world' }, { type: 'completed', usage: { inputTokens: 12, outputTokens: 4, totalTokens: 16, neurons: null, responseId: 'resp_test' } }]);
     expect(calls[0].headers).toMatchObject({ authorization: 'Bearer test-only', accept: 'text/event-stream' });
     expect(JSON.parse(String(calls[0].body))).toMatchObject({ model: 'test-model', stream: true, max_output_tokens: 800 });
   });
@@ -92,5 +92,97 @@ describe('Copilot provider boundary', () => {
   it('refuses embeddings when the model is not configured', async () => {
     const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'openai', OPENAI_API_KEY: 'server-only', OPENAI_MODEL: 'gpt-test' }, async () => new Response('{}'));
     await expect(provider!.embed('synthetic text', new AbortController().signal)).rejects.toMatchObject({ code: 'AI_EMBEDDING_UNCONFIGURED', status: 503 });
+  });
+
+  it('enables Cloudflare only with the server-side account, token and reviewed free model', async () => {
+    const base = { AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token' };
+    expect(getAiProviderStatus({ AI_PROVIDER: 'cloudflare', AI_MODEL: base.AI_MODEL, CLOUDFLARE_API_TOKEN: base.CLOUDFLARE_API_TOKEN })).toMatchObject({ state: 'unconfigured', provider: 'cloudflare', liveInvocation: false });
+    expect(getAiProviderStatus(base)).toMatchObject({ state: 'configured', configured: true, provider: 'cloudflare', model: base.AI_MODEL, liveInvocation: true });
+    expect(getAiProviderStatus({ ...base, AI_MODEL: '@cf/zai-org/glm-5.3' })).toMatchObject({ state: 'adapter_pending', configured: false, liveInvocation: false });
+    expect(JSON.stringify(getAiProviderStatus(base))).not.toContain('server-only-token');
+  });
+
+  it('streams Cloudflare Chat Completions usage and neuron metadata without using the Responses endpoint', async () => {
+    let requestedUrl = '';
+    let requestInit: RequestInit | undefined;
+    const fetchMock = async (input: string | URL, init?: RequestInit) => {
+      requestedUrl = String(input);
+      requestInit = init;
+      return new Response([
+        'data: {"id":"cf_stream","choices":[{"delta":{"content":"Grounded "}}]}',
+        '',
+        'data: {"id":"cf_stream","choices":[{"delta":{"content":"answer"}}]}',
+        '',
+        'data: {"id":"cf_stream","choices":[],"usage":{"prompt_tokens":21,"completion_tokens":5,"total_tokens":26,"neurons":1.25}}',
+        '',
+        'data: [DONE]',
+        '',
+      ].join('\n'), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    };
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token', AI_MAX_RETRIES: '0' }, fetchMock);
+    expect(provider?.name).toBe('cloudflare');
+    const events = [];
+    for await (const event of provider!.stream([{ role: 'user', content: 'Find a published programme.' }], new AbortController().signal)) events.push(event);
+    expect(requestedUrl).toBe('https://api.cloudflare.com/client/v4/accounts/account-test/ai/v1/chat/completions');
+    expect(requestedUrl).not.toContain('/responses');
+    expect(requestInit?.headers).toMatchObject({ authorization: 'Bearer server-only-token', accept: 'text/event-stream' });
+    expect(JSON.parse(String(requestInit?.body))).toMatchObject({ model: '@cf/zai-org/glm-4.7-flash', stream: true, max_completion_tokens: 800, options: { rejectIfBusy: true } });
+    expect(events).toEqual([
+      { type: 'delta', delta: 'Grounded ' },
+      { type: 'delta', delta: 'answer' },
+      { type: 'completed', usage: { inputTokens: 21, outputTokens: 5, totalTokens: 26, neurons: 1.25, responseId: 'cf_stream' } },
+    ]);
+  });
+
+  it('uses Cloudflare JSON mode and returns validated function-call data for the read-only tool executor', async () => {
+    let requestBody: Record<string, any> = {};
+    const fetchMock = async (_input: string | URL, init?: RequestInit) => {
+      requestBody = JSON.parse(String(init?.body));
+      return new Response(JSON.stringify({ id: 'cf_tool', choices: [{ message: { content: null, tool_calls: [{ id: 'call_1', type: 'function', function: { name: 'search_universities', arguments: '{"query":"Helsinki","limit":2}' } }] } }], usage: { prompt_tokens: 8, completion_tokens: 4, total_tokens: 12, neurons: 0.75 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token', AI_MAX_RETRIES: '0' }, fetchMock);
+    const completion = await provider!.complete([{ role: 'developer', content: 'Use approved catalogue tools.' }, { role: 'user', content: 'Search published universities.' }], new AbortController().signal, undefined, [{ type: 'function', function: { name: 'search_universities', description: 'Read published universities only.', parameters: { type: 'object', properties: { query: { type: 'string' } }, additionalProperties: false } } }]);
+    expect(requestBody).toMatchObject({ stream: false, tools: [{ type: 'function', function: { name: 'search_universities' } }], tool_choice: 'auto', options: { rejectIfBusy: true } });
+    expect(completion).toMatchObject({ text: '', toolCalls: [{ id: 'call_1', type: 'function', function: { name: 'search_universities', arguments: '{"query":"Helsinki","limit":2}' } }], usage: { inputTokens: 8, outputTokens: 4, totalTokens: 12, neurons: 0.75, responseId: 'cf_tool' } });
+  });
+
+  it('assembles streamed Cloudflare function-call fragments for the server-side executor', async () => {
+    const fetchMock = async (_input: string | URL, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body)).tools).toHaveLength(1);
+      return new Response([
+        'data: {"id":"cf_tool_stream","choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_stream","type":"function","function":{"name":"search_universities","arguments":"{\\"query\\":"}}]}}]}',
+        '',
+        'data: {"id":"cf_tool_stream","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"Helsinki\\",\\"limit\\":2}"}}]}}]}',
+        '',
+        'data: {"id":"cf_tool_stream","choices":[],"usage":{"prompt_tokens":10,"completion_tokens":3,"total_tokens":13,"neurons":0.9}}',
+        '',
+        'data: [DONE]',
+        '',
+      ].join('\n'), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    };
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token', AI_MAX_RETRIES: '0' }, fetchMock);
+    const events = [];
+    for await (const event of provider!.stream([{ role: 'user', content: 'Find Helsinki universities.' }], new AbortController().signal, [{ type: 'function', function: { name: 'search_universities', description: 'Search published universities.', parameters: { type: 'object' } } }])) events.push(event);
+    expect(events).toEqual([{ type: 'completed', usage: { inputTokens: 10, outputTokens: 3, totalTokens: 13, neurons: 0.9, responseId: 'cf_tool_stream' }, toolCalls: [{ id: 'call_stream', type: 'function', function: { name: 'search_universities', arguments: '{"query":"Helsinki","limit":2}' } }] }]);
+  });
+
+  it('uses provider JSON mode for structured responses and stops on the free daily quota error', async () => {
+    let body: Record<string, any> = {};
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token', AI_MAX_RETRIES: '2' }, async (_input, init) => {
+      body = JSON.parse(String(init?.body));
+      return new Response(JSON.stringify({ id: 'cf_json', choices: [{ message: { content: '{"answer":"Unknown","confidence":"unknown"}' } }], usage: { prompt_tokens: 5, completion_tokens: 5, total_tokens: 10, neurons: 0.5 } }), { status: 200 });
+    });
+    const structured = await provider!.complete([{ role: 'user', content: 'Return a JSON answer.' }], new AbortController().signal, { name: 'answer', schema: { type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'] } });
+    expect(body.response_format).toEqual({ type: 'json_object' });
+    expect(body.messages[0].content).toContain('matching this schema');
+    expect(structured.text).toBe('{"answer":"Unknown","confidence":"unknown"}');
+
+    let attempts = 0;
+    const limited = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'cloudflare', AI_MODEL: '@cf/zai-org/glm-4.7-flash', CLOUDFLARE_ACCOUNT_ID: 'account-test', CLOUDFLARE_API_TOKEN: 'server-only-token', AI_MAX_RETRIES: '2' }, async () => {
+      attempts += 1;
+      return new Response(JSON.stringify({ success: false, errors: [{ code: 3036 }] }), { status: 429 });
+    });
+    await expect(limited!.complete([{ role: 'user', content: 'try' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_DAILY_QUOTA_EXHAUSTED', retryable: false });
+    expect(attempts).toBe(1);
   });
 });

@@ -7,7 +7,7 @@
   --ap-muted: var(--pp-slate);
   --ap-line: var(--pp-border);
   --ap-navy: var(--pp-midnight);
-  --ap-lime: var(--pp-jade);
+  --ap-lime: var(--pp-primary);
   --ap-teal: var(--pp-jade);
   background: var(--pp-porcelain);
   color: var(--pp-midnight);
@@ -17,9 +17,9 @@
 .atlas-public-brand strong { font-family: var(--pp-font-display); letter-spacing: .12em; }
 .atlas-public-mark { background: var(--pp-jade); border-radius: 10px; color: #fff; font-family: var(--pp-font-display); }
 .atlas-public-brand small, .atlas-public-nav a, .atlas-public-signin { color: var(--pp-slate); }
-.atlas-public-nav a:hover, .atlas-public-signin:hover { color: var(--pp-jade); }
-.atlas-public-cta { background: var(--pp-midnight); border-color: var(--pp-midnight); border-radius: 10px; box-shadow: var(--pp-shadow-sm); }
-.atlas-public-cta:hover { background: var(--pp-jade); border-color: var(--pp-jade); box-shadow: var(--pp-shadow-md); }
+.atlas-public-nav a:hover, .atlas-public-signin:hover { color: var(--pp-primary); }
+.atlas-public-cta { background: var(--pp-primary); border-color: var(--pp-primary); border-radius: 10px; box-shadow: var(--pp-shadow-sm); }
+.atlas-public-cta:hover { background: var(--pp-primary-hover); border-color: var(--pp-primary-hover); box-shadow: var(--pp-shadow-md); }
 .atlas-public-hero { background: radial-gradient(circle at 82% 25%, rgba(23, 107, 98, .12), transparent 34%), var(--pp-porcelain); border-bottom: 1px solid var(--pp-border); }
 .atlas-public-hero h1, .atlas-public-section-head h2, .atlas-public-final-cta h2, .atlas-pathway-detail h3, .atlas-public-feature-grid h3, .atlas-public-trust-grid h3 { font-family: var(--pp-font-display); font-weight: 600; }
 .atlas-public-hero h1 em, .atlas-public-section-head h2 em, .atlas-public-final-cta h2 em { color: var(--pp-jade); font-style: normal; }
@@ -123,14 +123,14 @@
 /* Workspace alignment. */
 .atlas-workspace { --aw-bg: var(--pp-porcelain); --aw-surface: var(--pp-white); --aw-surface-soft: #eef2ef; --aw-ink: var(--pp-midnight); --aw-ink-soft: var(--pp-atlantic); --aw-muted: var(--pp-slate); --aw-line: var(--pp-border); --aw-accent: var(--pp-jade); --aw-accent-soft: var(--pp-jade-soft); --aw-navy: var(--pp-midnight); --aw-shadow: var(--pp-shadow-sm); background: var(--aw-bg); color: var(--aw-ink); }
 .atlas-workspace .sidebar { background: var(--pp-midnight); }
-.atlas-workspace .side-link.side-active { background: rgba(23, 107, 98, .28); box-shadow: inset 3px 0 var(--pp-jade); color: #e9f4ef; }
+.atlas-workspace .side-link.side-active { background: color-mix(in srgb, var(--pp-primary) 22%, transparent); box-shadow: inset 3px 0 var(--pp-primary); color: #e9efff; }
 .atlas-workspace .avatar, .atlas-workspace .sidebar-brand .brand-mark { background: var(--pp-jade); color: #fff; }
 .atlas-workspace .page-content { max-width: 1520px; }
 .atlas-workspace .card, .atlas-workspace .opportunity-card, .atlas-workspace .atlas-stage-list, .atlas-workspace .atlas-stage-detail { border-radius: var(--pp-radius-md); box-shadow: var(--pp-shadow-sm); }
-.atlas-workspace .button-primary { background: var(--pp-midnight) !important; color: #fff !important; }
-.atlas-workspace .button-primary:hover { background: var(--pp-jade) !important; }
+.atlas-workspace .button-primary { background: var(--pp-primary) !important; border-color: var(--pp-primary) !important; color: #fff !important; }
+.atlas-workspace .button-primary:hover { background: var(--pp-primary-hover) !important; border-color: var(--pp-primary-hover) !important; }
 .atlas-workspace .button-secondary { background: var(--pp-white) !important; border-color: var(--pp-border) !important; color: var(--pp-midnight) !important; }
-.atlas-workspace .button-secondary:hover { border-color: var(--pp-jade) !important; color: var(--pp-jade) !important; }
+.atlas-workspace .button-secondary:hover { border-color: var(--pp-primary) !important; color: var(--pp-primary) !important; }
 .atlas-workspace .eyebrow, .atlas-workspace .atlas-pathfinder-eyebrow { color: var(--pp-jade); }
 .atlas-workspace .page-heading h1, .atlas-workspace .card h2, .atlas-workspace .card h3 { font-family: var(--pp-font-display); }
 .atlas-workspace .preview-banner { background: var(--pp-jade-soft); border-color: #b8d3cc; color: var(--pp-atlantic); }
@@ -151,7 +151,7 @@
 .atlas-chapter-heading span { color: var(--pp-slate); font: 9px var(--pp-font-mono); }
 .atlas-stage-list-body { padding: 0 10px 12px; }
 .atlas-stage-list-body button { min-height: 50px; }
-.atlas-stage-list-body button.is-selected { background: var(--pp-jade-soft); }
+.atlas-stage-list-body button.is-selected { background: var(--pp-primary-soft); }
 .atlas-stage-detail { background: var(--pp-white); }
 .atlas-stage-facts { border-color: var(--pp-border); }
 .atlas-stage-facts small { color: var(--pp-jade); }

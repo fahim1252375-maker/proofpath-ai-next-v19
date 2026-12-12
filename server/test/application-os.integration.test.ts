@@ -37,4 +37,16 @@ describe('Slice 5 student application and document OS',()=>{
   const beforeReadiness=await pool.query('SELECT count(*)::int AS count FROM readiness_assessments WHERE user_id=$1',[userId]);const readiness=await agent.get('/api/readiness');expect(readiness.status).toBe(200);expect(readiness.body.persisted).toBe(false);expect(['READY','NEEDS_ATTENTION','INCOMPLETE','NOT_ESTABLISHED']).toContain(readiness.body.readiness.status);const afterReadiness=await pool.query('SELECT count(*)::int AS count FROM readiness_assessments WHERE user_id=$1',[userId]);expect(afterReadiness.rows[0].count).toBe(beforeReadiness.rows[0].count);csrf=await token();const persisted=await agent.post('/api/readiness/assess').set('x-csrf-token',csrf).send({applicationId});expect(persisted.status).toBe(201);expect(persisted.body.persisted).toBe(true);
   const consistency=await agent.get('/api/readiness/consistency');expect(consistency.status).toBe(200);expect(consistency.body.policy).toMatch(/silently/i);
  });
+ it('permanently removes a deleted document and its derived private copies in one transaction',async()=>{
+  const version=await agent.post(`/api/documents/${documentId}/versions`).set('x-csrf-token',csrf).send({fileName:'transcript-v2.txt',mimeType:'text/plain',contentBase64:Buffer.from('Updated transcript fixture').toString('base64')});
+  expect(version.status,JSON.stringify(version.body)).toBe(201);
+  const before=await pool.query('SELECT (SELECT count(*)::int FROM student_document_versions WHERE document_id=$1) AS versions,(SELECT count(*)::int FROM document_extractions WHERE document_id=$1) AS extractions,(SELECT count(*)::int FROM application_documents WHERE document_id=$1) AS application_links',[documentId]);
+  expect(before.rows[0]).toMatchObject({versions:1,extractions:1,application_links:1});
+  const removed=await agent.delete(`/api/documents/${documentId}`).set('x-csrf-token',csrf);
+  expect(removed.status).toBe(204);
+  expect((await agent.get(`/api/documents/${documentId}`)).status).toBe(404);
+  expect((await agent.get(`/api/documents/${documentId}/download`)).status).toBe(404);
+  const after=await pool.query('SELECT (SELECT count(*)::int FROM student_documents WHERE id=$1) AS documents,(SELECT count(*)::int FROM student_document_versions WHERE document_id=$1) AS versions,(SELECT count(*)::int FROM document_extractions WHERE document_id=$1) AS extractions,(SELECT count(*)::int FROM application_documents WHERE document_id=$1) AS application_links,(SELECT count(*)::int FROM audit_events WHERE actor_id=$2 AND action=\'student_document.deleted\' AND target_id=$1) AS audit_events',[documentId,userId]);
+  expect(after.rows[0]).toMatchObject({documents:0,versions:0,extractions:0,application_links:0,audit_events:1});
+ });
 });

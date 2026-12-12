@@ -1,0 +1,157 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { Pool } from 'pg';
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+
+const base = process.env.FINAL_RELEASE_BASE ?? 'http://127.0.0.1:4180';
+const outputDir = process.env.FINAL_RELEASE_ARTIFACT_DIR ?? 'artifacts/ultimate-completion/browser';
+const databaseUrl = process.env.DATABASE_URL;
+const parsedDatabase = databaseUrl ? new URL(databaseUrl) : null;
+if (!parsedDatabase || !['127.0.0.1', 'localhost', '::1'].includes(parsedDatabase.hostname) || !parsedDatabase.pathname.includes('proofpath_test')) {
+  throw new Error('Browser QA requires a loopback-only DATABASE_URL whose database name contains proofpath_test.');
+}
+if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
+  throw new Error('Browser QA may only access the local loopback application.');
+}
+
+const widths = [360, 390, 768, 1024, 1280, 1440];
+const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo'];
+const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
+const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
+const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo']);
+const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/documents','/app/copilot','/app/applications','/app/settings']);
+const responsiveAdmin = new Set(['/app/admin','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics']);
+const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/ai-architecture','/book-demo'];
+const pool = new Pool({ connectionString: databaseUrl, max: 2 });
+const browser = await chromium.launch({ headless: true });
+const accounts = [];
+const result = { schema: 'proofpath.ultimate-completion.browser-audit.v1', base, widths, publicRoutes, studentRoutes, adminRoutes, routes: [], accessibility: [], syntheticOnly: true };
+await mkdir(outputDir, { recursive: true });
+
+async function register(role) {
+  const email = `ultimate-${role}-${Date.now()}-${randomBytes(4).toString('hex')}@proofpath.invalid`;
+  const password = `Local-QA-${randomBytes(18).toString('base64url')}-71!`;
+  const api = await import('playwright').then(({ request }) => request.newContext({ baseURL: base }));
+  const csrfResponse = await api.get('/api/auth/csrf');
+  if (!csrfResponse.ok()) throw new Error(`${role} QA account could not initialize CSRF (${csrfResponse.status()}).`);
+  const csrf = (await csrfResponse.json()).csrfToken;
+  const created = await api.post('/api/auth/register', { headers: { 'x-csrf-token': csrf }, data: { email, password, termsAccepted: true } });
+  if (created.status() !== 201) throw new Error(`${role} QA account registration failed (${created.status()}).`);
+  if (role === 'admin') await pool.query("UPDATE users SET role='admin' WHERE email=$1", [email]);
+  accounts.push(email);
+  const storageState = await api.storageState();
+  const identityResponse = await api.get('/api/auth/me');
+  const identity = identityResponse.ok() ? await identityResponse.json() : null;
+  result.authenticatedRoles ??= {};
+  result.authenticatedRoles[role] = identity?.user?.role ?? null;
+  if (identity?.user?.role !== role) throw new Error(`${role} QA session was not authenticated as the expected role.`);
+  await api.dispose();
+  return storageState;
+}
+
+function capturePage(page, route, role) {
+  let errors = [];
+  let failedRequests = [];
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push({ url: request.url(), failure: request.failure()?.errorText ?? 'unknown' }));
+  page.on('response', response => { if (response.status() >= 500) errors.push(`HTTP ${response.status()} ${response.url()}`); });
+  return async (width, screenshot = false) => {
+    errors = [];
+    failedRequests = [];
+    await page.setViewportSize({ width, height: 900 });
+    let status = null;
+    let navigationError = null;
+    let authenticatedRole = null;
+    try {
+      const response = await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+      status = response?.status() ?? null;
+      await page.locator('body').waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(() => document.readyState === 'complete', undefined, { timeout: 10000 });
+      if (role === 'student' || role === 'admin') {
+        await page.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
+        authenticatedRole = (await page.locator('.account-row small').innerText()).trim();
+      }
+      await page.waitForTimeout(180);
+    } catch (error) {
+      navigationError = error instanceof Error ? error.message : String(error);
+    }
+    const state = await page.evaluate(() => {
+      const unnamedControls = [...document.querySelectorAll('button,input,select,textarea,[role="button"]')].filter(element => {
+        const label = element.getAttribute('aria-label') || element.getAttribute('name') || element.getAttribute('title');
+        const labelledBy = element.getAttribute('aria-labelledby');
+        const text = element.textContent?.trim();
+        const associatedLabel = element.closest('label')?.textContent?.trim();
+        return !label && !labelledBy && !text && !associatedLabel;
+      }).length;
+      return { width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, title: document.title, h1: document.querySelector('h1')?.textContent?.trim() ?? '', unnamedControls };
+    });
+    const expectedRole = role === 'admin' ? 'Administrator' : role === 'student' ? 'Student account' : null;
+    const finalPath = new URL(page.url()).pathname;
+    const rolePass = !expectedRole || (authenticatedRole === expectedRole && finalPath.startsWith('/app'));
+    const pass = !navigationError && status !== null && status < 400 && state.scrollWidth <= state.width && state.unnamedControls === 0 && errors.length === 0 && rolePass;
+    const entry = { role, route, status, navigationError, finalPath, authenticatedRole, ...state, horizontalOverflow: state.scrollWidth > state.width, unnamedControls: state.unnamedControls, errors, failedRequests, pass };
+    result.routes.push(entry);
+    if (screenshot) await page.screenshot({ path: `${outputDir}/${role}-${route.replaceAll('/', '_') || 'home'}-${width}.png`, fullPage: true });
+    return entry;
+  };
+}
+
+try {
+  const studentState = await register('student');
+  const adminState = await register('admin');
+  const studentContext = await browser.newContext({ storageState: studentState, viewport: { width: 390, height: 900 } });
+  const studentPage = await studentContext.newPage();
+  for (const route of publicRoutes) {
+    const check = capturePage(studentPage, route, 'public');
+    const routeWidths = responsivePublic.has(route) ? widths : [390, 1440];
+    for (const width of routeWidths) await check(width, route === '/' && [390, 1440].includes(width));
+  }
+  for (const route of studentRoutes) {
+    const check = capturePage(studentPage, route, 'student');
+    const routeWidths = responsiveStudent.has(route) ? widths : [390, 1440];
+    for (const width of routeWidths) await check(width, route === '/app/pathfinder' && [390, 1440].includes(width));
+  }
+  await studentPage.setViewportSize({ width: 390, height: 900 });
+  const deniedResponse = await studentPage.goto(`${base}/app/admin/research-review`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await studentPage.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
+  result.studentVisibleRole = (await studentPage.locator('.account-row small').innerText()).trim();
+  await studentPage.waitForTimeout(250);
+  const deniedLayout = await studentPage.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, title: document.title }));
+  const deniedApiResponse = await studentContext.request.get(`${base}/api/admin/research-review/packet`);
+  result.studentAdminApiStatus = deniedApiResponse.status();
+  result.studentAdminApiDenied = [401, 403].includes(deniedApiResponse.status());
+  const studentAccessDenied = await studentPage.getByText(/administrator access required/i).count();
+  result.studentAdminRouteDenied = studentAccessDenied > 0 && result.studentVisibleRole === 'Student account';
+  result.routes.push({ role: 'student', route: '/app/admin/research-review', status: deniedResponse?.status() ?? null, ...deniedLayout, horizontalOverflow: deniedLayout.scrollWidth > deniedLayout.width, unnamedControls: 0, adminApiStatus: result.studentAdminApiStatus, errors: [], failedRequests: [], pass: result.studentAdminRouteDenied && result.studentAdminApiDenied && deniedLayout.scrollWidth <= deniedLayout.width });
+
+  const adminContext = await browser.newContext({ storageState: adminState, viewport: { width: 390, height: 900 } });
+  const adminPage = await adminContext.newPage();
+  for (const route of adminRoutes) {
+    const check = capturePage(adminPage, route, 'admin');
+    const routeWidths = responsiveAdmin.has(route) ? widths : [390, 1440];
+    for (const width of routeWidths) await check(width, route === '/app/admin/research-review' && [390, 1440].includes(width));
+  }
+  for (const route of axeRoutes) {
+    const page = route.startsWith('/app/admin') ? adminPage : route.startsWith('/app') ? studentPage : adminPage;
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.locator('body').waitFor({ state: 'visible', timeout: 10000 });
+    const report = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+    result.accessibility.push({ route, violations: report.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, targets: item.nodes.map(node => node.target) })) });
+  }
+  await studentContext.close();
+  await adminContext.close();
+} finally {
+  await browser.close();
+  await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [accounts]);
+  await pool.end();
+}
+
+result.failedRoutes = result.routes.filter(item => !item.pass);
+result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
+console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
+if (result.status !== 'PASS') process.exitCode = 1;
