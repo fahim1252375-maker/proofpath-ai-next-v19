@@ -48,6 +48,7 @@ import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-li
 import { responseCompression } from './http/compression.js';
 import commercialRouter, { adminCommercialRouter } from './modules/commercial/routes.js';
 import universityDiscoveryRouter from './modules/discovery/routes.js';
+import workspacesRouter from './modules/workspaces/routes.js';
 
 export function createApp(){
  const app=express();
@@ -97,6 +98,7 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/discovery',universityDiscoveryRouter);
  app.use('/api/contact',contactRouter);
  app.use('/api/commercial',commercialRouter);
+ app.use('/api/workspaces',workspacesRouter);
  app.use('/api/education',educationRouter);
  app.use('/api/scholarships',scholarshipsRouter);
  app.use('/api/test-plans',testPlansRouter);

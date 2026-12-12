@@ -6,7 +6,7 @@
 | OpenAI/Cloudflare AI | Server-side adapters and usage safeguards | Owner-managed secret, model/terms/quota review, live grounded QA | Not verified |
 | University search | Feature-gated source adapter | Provider account/key, current plan/terms, quota decision | Not enabled or tested live |
 | Email delivery | Server provider abstraction | Verified sender/domain, provider configuration and consent-compliant templates | No message sent |
-| Agency/institution collaboration | CRM foundations only | Reconciled workspace/consent migrations, tenant security review, human operations | Missing in available checkout |
+| Agency/institution collaboration | New local workspace/consent routes, UI and migrations | Owner verification flow, adult age-assurance policy, terms/retention review, independent tenant security review, operational support | Local foundation implemented; not deployed and not ready for real student data |
 | Payments | Plan/subscription records | Merchant account, signed webhook secret, legal/finance decision and sandbox/live QA | Disabled |
 | University direct application | External-channel tracking concepts | Institution contract/API authorization | Not implemented |
 | Staging/production | Render deployment config in repo | Owner approval for deployment and migration, rollback plan | Not performed |

@@ -12,7 +12,7 @@
 
 ## Data and boundaries
 
-Student profile, application and task data is account-scoped in the current role model. Public catalogue APIs are intended to expose published records; research review and reviewer ledgers are administrator-only. Current inspected source ends at migration `0037_commercial_crm_pilot_foundations.sql`. The workspace and consent migrations described by the unavailable V30 reference archive are not present, so no agency/institution tenant boundary is claimed.
+Student profile, application and task data remains account-scoped. Public catalogue APIs expose published records; research review and reviewer ledgers are administrator-only. Local additive migrations `0038_customer_workspaces.sql` and `0039_workspace_student_data_consent.sql` add agency/institution workspace memberships, hashed invitations, append-only audit events, and a sequence-ordered consent ledger bound to a membership instance. Agency managers see only the explicitly consented summary scopes; counsellors require assignment; analysts and institution workspaces cannot access individual study records. Removing and re-inviting a student does not revive a prior consent. Creating a workspace does not verify the organization. These migrations are local branch work and have not been applied to shared Neon.
 
 ## AI and retrieval
 
@@ -20,4 +20,4 @@ Provider adapters are server-side. Retrieval is PostgreSQL-based and published-d
 
 ## Deployment
 
-Render configuration exists in `render.yaml`, but this work did not inspect or modify Render. Container startup invokes database migrations, so deployment must be an explicit owner action after reviewing migrations and rollback procedures. No cloud migration or deployment was performed.
+Render configuration exists in `render.yaml`, but this work did not inspect or modify Render. Container startup invokes database migrations, so deployment must be an explicit owner action after reviewing migrations and rollback procedures. A fresh disposable PostgreSQL rehearsal applied migrations through `0039`; no cloud migration or deployment was performed.

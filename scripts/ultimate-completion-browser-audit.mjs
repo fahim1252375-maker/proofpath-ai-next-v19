@@ -17,15 +17,16 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
 
 const widths = [360, 390, 768, 1024, 1280, 1440];
 const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo'];
-const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
+const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/workspaces','/app/help','/app/pilot-feedback'];
 const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
 const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo']);
-const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings']);
+const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings','/app/workspaces']);
 const responsiveAdmin = new Set(['/app/admin','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics']);
-const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/benchmark','/ai-architecture','/book-demo'];
+const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/workspaces','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/benchmark','/ai-architecture','/book-demo'];
 const pool = new Pool({ connectionString: databaseUrl, max: 2 });
 const browser = await chromium.launch({ headless: true });
 const accounts = [];
+const workspaceIds = [];
 const result = { schema: 'proofpath.ultimate-completion.browser-audit.v1', base, widths, publicRoutes, studentRoutes, adminRoutes, routes: [], accessibility: [], syntheticOnly: true };
 await mkdir(outputDir, { recursive: true });
 
@@ -113,6 +114,7 @@ try {
     for (const width of routeWidths) await check(width, ['/', '/benchmark'].includes(route) && [390, 1440].includes(width));
   }
   await studentPage.goto(`${base}/benchmark`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await studentPage.locator('.benchmark-card').first().waitFor({ state: 'visible', timeout: 10000 });
   const initialBenchmarkCards = await studentPage.locator('.benchmark-card').count();
   await studentPage.getByRole('button', { name: 'Agency', exact: true }).click();
   const agencyBenchmarkCards = await studentPage.locator('.benchmark-card').count();
@@ -139,6 +141,18 @@ try {
   await studentPage.getByRole('button', { name: /Search university pages/i }).click();
   await studentPage.getByText(/Live university discovery is not configured/i).waitFor({ state: 'visible', timeout: 8000 });
   result.universityDiscoveryDisabledFallbackVerified = true;
+  await studentPage.goto(`${base}/app/workspaces`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const workspaceName = `Synthetic Local Agency ${Date.now()}`;
+  await studentPage.getByLabel('Workspace name').fill(workspaceName);
+  await studentPage.getByLabel('Workspace type').selectOption('agency');
+  await studentPage.getByRole('button', { name: /Create workspace/i }).click();
+  await studentPage.getByRole('heading', { name: workspaceName }).waitFor({ state: 'visible', timeout: 8000 });
+  const workspaceCreated = await studentPage.getByText(/Organization verification: not verified by ProofPath/i).count() > 0;
+  const workspaceId = (await studentPage.locator('.workspace-id-line code').innerText()).trim();
+  workspaceIds.push(workspaceId);
+  result.workspaceUiSmoke = { created: workspaceCreated, pass: workspaceCreated };
+  await studentPage.screenshot({ path: `${outputDir}/student-_app_workspaces-390.png`, fullPage: true });
+  if (!workspaceCreated) throw new Error('Workspace create flow did not display the unverified-organization state.');
   await studentPage.setViewportSize({ width: 390, height: 900 });
   const deniedResponse = await studentPage.goto(`${base}/app/admin/research-review`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await studentPage.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
@@ -184,13 +198,14 @@ try {
   await adminContext.close();
 } finally {
   await browser.close();
+  if (workspaceIds.length) await pool.query('DELETE FROM customer_workspaces WHERE id = ANY($1::uuid[])', [workspaceIds]);
   await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [accounts]);
   await pool.end();
 }
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.workspaceUiSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;

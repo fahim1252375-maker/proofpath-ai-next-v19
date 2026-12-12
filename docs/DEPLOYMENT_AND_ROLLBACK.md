@@ -4,7 +4,7 @@ No Render action or shared Neon change was performed during this local V30 work.
 
 ## Local verification boundary
 
-The disposable PostgreSQL instance was bound to loopback, named `proofpath_test`, used only for local migration and synthetic browser/server tests, and has no persistent volume. The application was run against loopback with sanitized environment values. Do not reuse that database URL or local synthetic values outside this rehearsal.
+The disposable PostgreSQL instance was bound to loopback, used only for local migration and synthetic browser/server tests, and has no persistent volume. The fresh rehearsal includes migrations 0038 and 0039. The application was run against loopback with synthetic environment values. Do not reuse that database URL or local test values outside this rehearsal.
 
 ## Future deployment gate
 
