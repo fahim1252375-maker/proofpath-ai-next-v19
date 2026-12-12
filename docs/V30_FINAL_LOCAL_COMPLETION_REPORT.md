@@ -10,7 +10,7 @@
 - Working branch: `codex/final-ultimate-product-completion-20261212`.
 - V29 baseline: `b335744a0ddcba829e206542b09f48d6daafd871`.
 - Local V30 commits before final packaging: `611d60c` and `ced4c1b`.
-- The branch tracks `origin/codex/v9-completion-20261208` and is two commits ahead and two behind its fetched tip (`e5cda74`, the docs-only PR #12 merge). No remote branch or pull request was changed.
+- Local commits: `611d60c`, `ced4c1b`, and `87cfbc0` (`87cfbc02dd02caa763338c220c427b7a64c6a34e`). The branch tracks `origin/codex/v9-completion-20261208` and is three commits ahead and two behind its fetched tip (`e5cda74`, the docs-only PR #12 merge). No remote branch or pull request was changed.
 
 The historical V30 ZIP remains in the separate local ref `codex/v30-global-completion-20261212`. Its SHA-256 is `c1013769722d1faa379fea3029b22fe1386f485fe9c2a985d31b81bb5c87a532`; this matches its checksum sidecar and `unzip -t` passes. The archive was inspected read-only and preserved unchanged. The current V30 worktree, based on the V29 merge, is the source of this local implementation; the sibling archive is historical reference material.
 
@@ -38,6 +38,14 @@ The historical archive and this worktree have incompatible definitions for migra
 - Final browser evidence: `artifacts/v30/browser-final-20261212-j/browser-audit.json` and its screenshots.
 
 The catalogue discovery provider was disabled during local QA; its expected 503 fallback was observed. These results do not verify Render, Neon, live AI/email/payment providers, external security, legal compliance, user outcomes, or production data.
+
+## Local review archive
+
+- Archive: `release/proofpath-ai-v30-local-review-20261212.zip`.
+- Source commit inside the archive: `87cfbc02dd02caa763338c220c427b7a64c6a34e`.
+- SHA-256: `e1ad95dc9bf7093ba57539819c6928f7e008fb1c67f4bcd8371c7429bccfde27`; sidecar: `release/proofpath-ai-v30-local-review-20261212.zip.sha256`.
+- Integrity check passed for all 588 ZIP entries and all 587 manifest-listed payloads. The included tracked research handoff ZIP matches its own original sidecar. Environment files, Git metadata, build outputs, and prior release ZIPs are excluded.
+- This is a local review package; its contents do not authorize publication, shared database changes, or deployment.
 
 ## Incomplete product and release gates
 

@@ -13,4 +13,4 @@
 | Research approvals/publication | BLOCKED BY HUMAN ACTION | No reviewer decision, import or publication performed |
 | Accessibility and browser QA | VERIFIED LOCALLY | 295 browser route checks, zero failed routes; six viewports; 25 Axe routes, zero violations; Evidence Passport, workspace UI and student/admin boundaries exercised; see reports and screenshots |
 | Staging/production | NOT VERIFIED | No remote deployment or shared database access |
-| Release archive | IN PROGRESS | Historical V30 archive is preserved; a new local-completion archive is prepared after final source/docs commit and verified separately |
+| Release archive | VERIFIED LOCALLY | `release/proofpath-ai-v30-local-review-20261212.zip`; SHA-256 `e1ad95dc9bf7093ba57539819c6928f7e008fb1c67f4bcd8371c7429bccfde27`; integrity, sidecar, 587 payload hashes, and included research handoff checksum verified; review only, not deployment-ready |
