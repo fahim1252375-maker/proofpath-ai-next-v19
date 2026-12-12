@@ -1,0 +1,26 @@
+name: Feature request
+description: Propose a user need or product improvement.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include personal student information or secret credentials.
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Who experiences this problem, and in what workflow?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested outcome
+      description: Describe the useful outcome. Implementation details are optional.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Evidence and constraints
+      description: Share relevant evidence, accessibility, privacy or data-source constraints.
