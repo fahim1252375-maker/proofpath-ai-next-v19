@@ -100,4 +100,21 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
    for(const name of names){const value=previous[name];if(value===undefined)delete process.env[name];else process.env[name]=value;}
   }
  });
+
+ it('keeps aggregated AI operations metrics administrator-only',async()=>{
+  expect((await request(app).get('/api/admin/copilot/usage')).status).toBe(401);
+  expect((await student.get('/api/admin/copilot/usage')).status).toBe(403);
+  const response=await admin.get('/api/admin/copilot/usage');
+  expect(response.status).toBe(200);
+  expect(response.body.windowDays).toBe(30);
+  expect(response.body.usage).toEqual(expect.any(Array));
+  for(const row of response.body.usage){
+   expect(row).toHaveProperty('provider');
+   expect(row).toHaveProperty('model');
+   expect(row).toHaveProperty('status');
+   expect(row).toHaveProperty('requests');
+   expect(row).not.toHaveProperty('user_id');
+   expect(row).not.toHaveProperty('email');
+  }
+ });
 });
