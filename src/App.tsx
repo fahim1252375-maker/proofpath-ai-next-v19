@@ -73,6 +73,7 @@ const PromptLibraryPage=lazy(()=>import('./components/PromptLibraryPage').then(m
 const DataLifecyclePage=lazy(()=>import('./components/DataLifecyclePage').then(m=>({default:m.DataLifecyclePage})));
 const TechnicalDocsPage=lazy(()=>import('./components/TechnicalDocsPage').then(m=>({default:m.TechnicalDocsPage})));
 const AtlasPreviewPage=lazy(()=>import('./components/AtlasFoundation').then(m=>({default:m.AtlasPreviewPage})));
+const CompetitorBenchmarkPage=lazy(()=>import('./components/CompetitorBenchmarkPage').then(m=>({default:m.CompetitorBenchmarkPage})));
 const offlinePreviewModulePath='/src/components/OfflineCompletionPreview.tsx';
 const OfflineCompletionPreview=import.meta.env.DEV?lazy(()=>import(/* @vite-ignore */ offlinePreviewModulePath).then(m=>({default:m.OfflineCompletionPreview}))):null;
 
@@ -87,6 +88,7 @@ function DevelopmentCompletionRoute(){if(!import.meta.env.DEV||!OfflineCompletio
 function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/" element={<SuspenseView><LandingPage/></SuspenseView>}/>
  <Route path="/about" element={<PublicLayout><PublicAboutPage/></PublicLayout>}/>
+ <Route path="/benchmark" element={<PublicLayout><CompetitorBenchmarkPage/></PublicLayout>}/>
  <Route path="/search" element={<PublicLayout><PublicCataloguePage/></PublicLayout>}/>
  <Route path="/universities" element={<PublicLayout><PublicCataloguePage kind="universities"/></PublicLayout>}/>
  <Route path="/universities/:id" element={<PublicLayout><PublicRecordDetail kind="universities"/></PublicLayout>}/>

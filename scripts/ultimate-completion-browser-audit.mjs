@@ -16,13 +16,13 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
 }
 
 const widths = [360, 390, 768, 1024, 1280, 1440];
-const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo'];
+const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo'];
 const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
 const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
-const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo']);
+const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo']);
 const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings']);
 const responsiveAdmin = new Set(['/app/admin','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics']);
-const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/ai-architecture','/book-demo'];
+const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/benchmark','/ai-architecture','/book-demo'];
 const pool = new Pool({ connectionString: databaseUrl, max: 2 });
 const browser = await chromium.launch({ headless: true });
 const accounts = [];
@@ -110,8 +110,25 @@ try {
   for (const route of publicRoutes) {
     const check = capturePage(studentPage, route, 'public');
     const routeWidths = responsivePublic.has(route) ? widths : [390, 1440];
-    for (const width of routeWidths) await check(width, route === '/' && [390, 1440].includes(width));
+    for (const width of routeWidths) await check(width, ['/', '/benchmark'].includes(route) && [390, 1440].includes(width));
   }
+  await studentPage.goto(`${base}/benchmark`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const initialBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  await studentPage.getByRole('button', { name: 'Agency', exact: true }).click();
+  const agencyBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  await studentPage.getByRole('searchbox', { name: 'Search organizations or capabilities' }).fill('tracking');
+  const trackingBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  const scenarioHours = await studentPage.locator('.benchmark-scenario-result > strong').first().innerText();
+  const scenarioValue = await studentPage.locator('.benchmark-scenario-money').innerText();
+  result.benchmarkSmoke = {
+    initialCards: initialBenchmarkCards,
+    agencyCards: agencyBenchmarkCards,
+    agencyCardsMatchingTracking: trackingBenchmarkCards,
+    scenarioHours,
+    scenarioValue,
+    pass: initialBenchmarkCards === 10 && agencyBenchmarkCards === 2 && trackingBenchmarkCards === 2 && scenarioHours.includes('3.6') && scenarioValue.includes('1,800'),
+  };
+  if (!result.benchmarkSmoke.pass) throw new Error(`Benchmark interaction checks failed: ${JSON.stringify(result.benchmarkSmoke)}`);
   for (const route of studentRoutes) {
     const check = capturePage(studentPage, route, 'student');
     const routeWidths = responsiveStudent.has(route) ? widths : [390, 1440];
@@ -148,7 +165,20 @@ try {
     await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.locator('body').waitFor({ state: 'visible', timeout: 10000 });
     const report = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-    result.accessibility.push({ route, violations: report.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, targets: item.nodes.map(node => node.target) })) });
+    result.accessibility.push({ route, violations: report.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      help: item.help,
+      nodes: item.nodes.length,
+      targets: item.nodes.map(node => node.target),
+      failureSummaries: item.nodes.map(node => node.failureSummary),
+      contrast: item.nodes.flatMap(node => node.any.map(check => check.data).filter(data => data && typeof data.contrastRatio === 'number').map(data => ({
+        foreground: data.fgColor,
+        background: data.bgColor,
+        ratio: data.contrastRatio,
+        expected: data.expectedContrastRatio,
+      }))),
+    })) });
   }
   await studentContext.close();
   await adminContext.close();
@@ -160,7 +190,7 @@ try {
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;
