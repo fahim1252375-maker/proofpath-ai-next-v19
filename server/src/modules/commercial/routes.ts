@@ -71,22 +71,31 @@ router.post('/pilot-feedback', requireAuth, feedbackLimit, requireCsrf, asyncRou
 export const adminCommercialRouter = Router();
 adminCommercialRouter.use(requireAuth, requireAdmin);
 
+adminCommercialRouter.get('/assignees', asyncRoute(async (_req, res) => {
+  const result = await pool.query("SELECT u.id,left(coalesce(nullif(p.display_name,''),split_part(u.email,'@',1)),28) AS name FROM users u LEFT JOIN student_profiles p ON p.user_id=u.id WHERE u.role='admin' ORDER BY name");
+  res.json({ assignees: result.rows });
+}));
+
 adminCommercialRouter.get('/leads', asyncRoute(async (req, res) => {
   const segment = typeof req.query.segment === 'string' ? req.query.segment : '';
   const stage = typeof req.query.stage === 'string' ? req.query.stage : '';
   if (segment && !['student','university','agency','partnership'].includes(segment)) throw badRequest('Choose a valid lead segment.');
   if (stage && !['new','contacted','qualified','meeting','proposal','pilot','converted','lost'].includes(stage)) throw badRequest('Choose a valid lead stage.');
   const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0,100) : '';
+  const assignee = typeof req.query.assignee === 'string' ? req.query.assignee : '';
+  if (assignee && assignee !== 'unassigned' && !/^[0-9a-f-]{36}$/i.test(assignee)) throw badRequest('Choose a valid lead assignee filter.');
   const result = await pool.query(
-    `SELECT l.id,l.segment,l.status,l.priority,l.source,l.organization_name,l.created_at,l.updated_at,
+    `SELECT l.id,l.segment,l.status,l.priority,l.source,l.organization_name,l.assigned_to,coalesce(nullif(ap.display_name,''),au.email) AS assignee_name,l.created_at,l.updated_at,
             c.name,c.email,c.subject,c.message,c.created_at AS submitted_at,
             (SELECT count(*)::int FROM crm_tasks t WHERE t.lead_id=l.id AND t.completed_at IS NULL) AS open_tasks,
             coalesce((SELECT json_agg(json_build_object('id',t.id,'title',t.title,'due_at',t.due_at,'completed_at',t.completed_at) ORDER BY t.created_at DESC) FROM crm_tasks t WHERE t.lead_id=l.id),'[]'::json) AS tasks,
             coalesce((SELECT json_agg(json_build_object('id',a.id,'activity_type',a.activity_type,'content',a.content,'created_at',a.created_at) ORDER BY a.created_at DESC) FROM crm_lead_activities a WHERE a.lead_id=l.id),'[]'::json) AS activities
        FROM crm_leads l JOIN contact_messages c ON c.id=l.contact_message_id
+       LEFT JOIN users au ON au.id=l.assigned_to LEFT JOIN student_profiles ap ON ap.user_id=au.id
       WHERE ($1='' OR l.segment=$1) AND ($2='' OR l.status=$2)
         AND ($3='' OR c.name ILIKE '%'||$3||'%' OR c.email ILIKE '%'||$3||'%' OR c.subject ILIKE '%'||$3||'%' OR coalesce(l.organization_name,'') ILIKE '%'||$3||'%')
-      ORDER BY CASE WHEN l.status='new' THEN 0 ELSE 1 END,l.created_at DESC LIMIT 100`, [segment,stage,search],
+        AND CASE WHEN $4='' THEN true WHEN $4='unassigned' THEN l.assigned_to IS NULL ELSE l.assigned_to=$4::uuid END
+      ORDER BY CASE WHEN l.status='new' THEN 0 ELSE 1 END,l.created_at DESC LIMIT 100`, [segment,stage,search,assignee],
   );
   res.json({ leads: result.rows });
 }));
@@ -94,7 +103,7 @@ adminCommercialRouter.get('/leads', asyncRoute(async (req, res) => {
 adminCommercialRouter.get('/leads/:id', asyncRoute(async (req, res) => {
   const id = requireUuid(req.params.id);
   const [lead, activities, tasks] = await Promise.all([
-    pool.query('SELECT l.id,l.segment,l.status,l.priority,l.source,l.organization_name,l.created_at,l.updated_at,c.name,c.email,c.subject,c.message FROM crm_leads l JOIN contact_messages c ON c.id=l.contact_message_id WHERE l.id=$1',[id]),
+    pool.query("SELECT l.id,l.segment,l.status,l.priority,l.source,l.organization_name,l.assigned_to,coalesce(nullif(p.display_name,''),u.email) AS assignee_name,l.created_at,l.updated_at,c.name,c.email,c.subject,c.message FROM crm_leads l JOIN contact_messages c ON c.id=l.contact_message_id LEFT JOIN users u ON u.id=l.assigned_to LEFT JOIN student_profiles p ON p.user_id=u.id WHERE l.id=$1",[id]),
     pool.query('SELECT id,actor_id,activity_type,content,created_at FROM crm_lead_activities WHERE lead_id=$1 ORDER BY created_at DESC LIMIT 100',[id]),
     pool.query('SELECT id,title,assigned_to,due_at,completed_at,created_at FROM crm_tasks WHERE lead_id=$1 ORDER BY completed_at NULLS FIRST,due_at NULLS LAST,created_at DESC',[id]),
   ]);
@@ -104,18 +113,24 @@ adminCommercialRouter.get('/leads/:id', asyncRoute(async (req, res) => {
 
 adminCommercialRouter.patch('/leads/:id', requireCsrf, asyncRoute(async (req, res) => {
   const id = requireUuid(req.params.id);
-  const parsed = z.object({ status: z.enum(['new','contacted','qualified','meeting','proposal','pilot','converted','lost']).optional(), priority: z.enum(['low','normal','high']).optional() }).refine(value => Object.keys(value).length > 0).safeParse(req.body);
-  if (!parsed.success) throw badRequest('Choose a valid lead stage or priority.');
+  const parsed = z.object({ status: z.enum(['new','contacted','qualified','meeting','proposal','pilot','converted','lost']).optional(), priority: z.enum(['low','normal','high']).optional(), assignedTo: z.string().uuid().nullable().optional() }).refine(value => Object.keys(value).length > 0).safeParse(req.body);
+  if (!parsed.success) throw badRequest('Choose a valid lead stage, priority or administrator assignee.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const current = await client.query('SELECT status,priority FROM crm_leads WHERE id=$1 FOR UPDATE',[id]);
+    const current = await client.query('SELECT status,priority,assigned_to FROM crm_leads WHERE id=$1 FOR UPDATE',[id]);
     if (!current.rowCount) throw notFound('CRM lead not found.');
+    const nextAssignee = parsed.data.assignedTo === undefined ? current.rows[0].assigned_to : parsed.data.assignedTo;
+    if (nextAssignee && !(await client.query("SELECT id FROM users WHERE id=$1 AND role='admin'",[nextAssignee])).rowCount) throw badRequest('Leads can only be assigned to an active administrator.');
     const nextStatus = parsed.data.status ?? current.rows[0].status;
     const nextPriority = parsed.data.priority ?? current.rows[0].priority;
-    const updated = await client.query('UPDATE crm_leads SET status=$1,priority=$2,updated_at=now() WHERE id=$3 RETURNING id,status,priority,updated_at',[nextStatus,nextPriority,id]);
+    const updated = await client.query('UPDATE crm_leads SET status=$1,priority=$2,assigned_to=$3,updated_at=now() WHERE id=$4 RETURNING id,status,priority,assigned_to,updated_at',[nextStatus,nextPriority,nextAssignee,id]);
     if (nextStatus !== current.rows[0].status) await client.query("INSERT INTO crm_lead_activities(lead_id,actor_id,activity_type,content) VALUES($1,$2,'stage_change',$3)",[id,req.user!.id,`Stage changed from ${current.rows[0].status} to ${nextStatus}.`]);
-    await client.query("INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES($1,'crm.lead.updated','crm_lead',$2,$3::jsonb)",[req.user!.id,id,JSON.stringify({ fromStatus:current.rows[0].status,toStatus:nextStatus,priority:nextPriority })]);
+    if (String(nextAssignee ?? '') !== String(current.rows[0].assigned_to ?? '')) {
+      const name = nextAssignee ? (await client.query("SELECT coalesce(nullif(p.display_name,''),u.email) AS name FROM users u LEFT JOIN student_profiles p ON p.user_id=u.id WHERE u.id=$1",[nextAssignee])).rows[0]?.name : null;
+      await client.query("INSERT INTO crm_lead_activities(lead_id,actor_id,activity_type,content) VALUES($1,$2,'system',$3)",[id,req.user!.id,name?`Assigned to ${name}.`:'Lead assignment cleared.']);
+    }
+    await client.query("INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES($1,'crm.lead.updated','crm_lead',$2,$3::jsonb)",[req.user!.id,id,JSON.stringify({ fromStatus:current.rows[0].status,toStatus:nextStatus,priority:nextPriority,assignedTo:nextAssignee })]);
     await client.query('COMMIT');
     res.json({ lead: updated.rows[0] });
   } catch (error) { await client.query('ROLLBACK'); throw error; }

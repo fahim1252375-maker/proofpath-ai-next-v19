@@ -60,6 +60,7 @@ const ScholarshipMatchingPage=lazy(()=>import('./components/PhaseDExtensionPages
 const GlobalAtlas=lazy(()=>import('./components/PhaseDExtensionPages').then(m=>({default:m.GlobalAtlas})));
 const PathfinderRoadmap=lazy(()=>import('./components/PhaseDExtensionPages').then(m=>({default:m.PathfinderRoadmap})));
 const IntelligencePage=lazy(()=>import('./components/IntelligencePage').then(m=>({default:m.IntelligencePage})));
+const UniversityDiscoveryPage=lazy(()=>import('./components/UniversityDiscoveryPage').then(m=>({default:m.UniversityDiscoveryPage})));
 const ApplicationCommandCenterPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ApplicationCommandCenterPage})));
 const DocumentVaultPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.DocumentVaultPage})));
 const WritingStudioPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.WritingStudioPage})));
@@ -101,7 +102,6 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/for-consultants" element={<PublicLayout><BusinessPage page="consultants"/></PublicLayout>}/>
  <Route path="/pricing" element={<PublicLayout><BusinessPage page="pricing"/></PublicLayout>}/>
  <Route path="/trust" element={<PublicLayout><BusinessPage page="trust"/></PublicLayout>}/>
- <Route path="/about" element={<PublicLayout><BusinessPage page="about"/></PublicLayout>}/>
  <Route path="/faq" element={<PublicLayout><BusinessPage page="faq"/></PublicLayout>}/>
  <Route path="/ai-architecture" element={<PublicLayout><BusinessPage page="ai"/></PublicLayout>}/>
  <Route path="/book-demo" element={<PublicLayout><BusinessPage page="demo"/></PublicLayout>}/>
@@ -155,6 +155,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="pathfinder" element={<AtlasPathfinderPage/>}/>
   <Route path="pathfinder/matcher" element={<PathfinderPage/>}/>
   <Route path="intelligence" element={<IntelligencePage/>}/>
+  <Route path="discover-universities" element={<UniversityDiscoveryPage/>}/>
   <Route path="profile" element={<ProfilePage/>}/>
   <Route path="settings" element={<><SettingsPage/><SuspenseView><WorkspaceThemeControl/></SuspenseView></>}/>
   <Route path="admin" element={<AdminPage/>}/>

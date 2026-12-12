@@ -46,6 +46,7 @@ import promptLibraryRouter from './modules/prompts/routes.js';
 import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-lifecycle/routes.js';
 import { responseCompression } from './http/compression.js';
 import commercialRouter, { adminCommercialRouter } from './modules/commercial/routes.js';
+import universityDiscoveryRouter from './modules/discovery/routes.js';
 
 export function createApp(){
  const app=express();
@@ -92,6 +93,7 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/compare',compareRouter);
  app.use('/api/currencies',currenciesRouter);
  app.use('/api/intelligence',intelligenceRouter);
+ app.use('/api/discovery',universityDiscoveryRouter);
  app.use('/api/contact',contactRouter);
  app.use('/api/commercial',commercialRouter);
  app.use('/api/education',educationRouter);
