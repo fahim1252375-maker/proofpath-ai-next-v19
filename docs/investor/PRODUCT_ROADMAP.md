@@ -22,6 +22,9 @@ Trust before breadth; evidence before publication; human approval before catalog
 
 ## Technical backlog from the current audit
 
+- V29 checkpoint: account-derived dashboard action and V29 palette are implemented; focused unit checks and production build pass. The full test suite needs an isolated local PostgreSQL URL; homepage only received a 390 px smoke check. See [V29 completion report](../V29_COMPLETION_REPORT.md).
+- Restore GitHub access and open the V29 draft PR before requesting owner review of a concrete diff.
+- Extend the dashboard’s account-scoped signals only from real saved records, tasks, application and document data; capture authenticated browser and accessibility evidence.
 - Run local route and role QA on the current merged branch, then staging QA only after migration/deploy approval.
 - Surface the admin-only integration status endpoint in an administrator operations view if owner workflow research supports it.
 - Implement actual plan entitlements and tenant/workspace boundaries before exposing agency or institution access.
