@@ -79,4 +79,42 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
   expect(metrics.body.users.total).toBeGreaterThanOrEqual(2);expect(metrics.body.catalogue).toHaveProperty('universities');expect(metrics.body.billing.liveCheckoutEnabled).toBe(false);
   expect(metrics.body.trackingGaps).toEqual(expect.arrayContaining([expect.stringContaining('Catalogue search terms')]));
  });
+
+ it('keeps integration configuration details behind administrator authorization',async()=>{
+  expect((await request(app).get('/api/admin/integrations/readiness')).status).toBe(401);
+  expect((await student.get('/api/admin/integrations/readiness')).status).toBe(403);
+  const names=['EMAIL_PROVIDER','EMAIL_API_KEY','EMAIL_FROM','AI_PROVIDER','AI_MODEL','AI_API_KEY'] as const;
+  const previous=Object.fromEntries(names.map(name=>[name,process.env[name]]));
+  const sentinels=['V28_EMAIL_SECRET_SENTINEL','V28_AI_SECRET_SENTINEL'];
+  try{
+   Object.assign(process.env,{EMAIL_PROVIDER:'resend',EMAIL_API_KEY:sentinels[0],EMAIL_FROM:'ProofPath <test@example.invalid>',AI_PROVIDER:'openai',AI_MODEL:'synthetic-model',AI_API_KEY:sentinels[1]});
+   const response=await admin.get('/api/admin/integrations/readiness');
+   expect(response.status).toBe(200);
+   expect(response.body.email).toMatchObject({configurationReady:true,provider:'resend',verification:'configuration_only; no delivery attempted'});
+   expect(response.body.ai).toMatchObject({state:'configured',provider:'openai',model:'synthetic-model',configuredForInvocation:true,verification:'configuration_only; no provider request made'});
+   expect(response.body.universityDiscovery).toMatchObject({verification:'configuration_only; no search request made'});
+   expect(response.body.payments).toMatchObject({checkoutEnabled:false});
+   const serialized=JSON.stringify(response.body);
+   for(const sentinel of sentinels) expect(serialized).not.toContain(sentinel);
+  }finally{
+   for(const name of names){const value=previous[name];if(value===undefined)delete process.env[name];else process.env[name]=value;}
+  }
+ });
+
+ it('keeps aggregated AI operations metrics administrator-only',async()=>{
+  expect((await request(app).get('/api/admin/copilot/usage')).status).toBe(401);
+  expect((await student.get('/api/admin/copilot/usage')).status).toBe(403);
+  const response=await admin.get('/api/admin/copilot/usage');
+  expect(response.status).toBe(200);
+  expect(response.body.windowDays).toBe(30);
+  expect(response.body.usage).toEqual(expect.any(Array));
+  for(const row of response.body.usage){
+   expect(row).toHaveProperty('provider');
+   expect(row).toHaveProperty('model');
+   expect(row).toHaveProperty('status');
+   expect(row).toHaveProperty('requests');
+   expect(row).not.toHaveProperty('user_id');
+   expect(row).not.toHaveProperty('email');
+  }
+ });
 });

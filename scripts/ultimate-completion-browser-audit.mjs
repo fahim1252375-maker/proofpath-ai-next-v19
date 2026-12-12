@@ -73,6 +73,10 @@ function capturePage(page, route, role) {
         await page.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
         authenticatedRole = (await page.locator('.account-row small').innerText()).trim();
       }
+      if (role === 'admin' && route === '/app/admin/analytics') {
+        await page.getByRole('heading', { name: 'Recorded provider usage' }).waitFor({ state: 'visible', timeout: 8000 });
+        result.aiOperationsPanelVisible = true;
+      }
       await page.waitForTimeout(180);
     } catch (error) {
       navigationError = error instanceof Error ? error.message : String(error);
@@ -136,7 +140,7 @@ try {
   for (const route of adminRoutes) {
     const check = capturePage(adminPage, route, 'admin');
     const routeWidths = responsiveAdmin.has(route) ? widths : [390, 1440];
-    for (const width of routeWidths) await check(width, route === '/app/admin/research-review' && [390, 1440].includes(width));
+    for (const width of routeWidths) await check(width, ['/app/admin/research-review', '/app/admin/analytics'].includes(route) && [390, 1440].includes(width));
   }
   for (const route of axeRoutes) {
     const page = route.startsWith('/app/admin') ? adminPage : route.startsWith('/app') ? studentPage : adminPage;
@@ -156,7 +160,7 @@ try {
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;

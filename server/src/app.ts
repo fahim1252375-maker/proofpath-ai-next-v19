@@ -42,6 +42,7 @@ import researchReviewRouter from './modules/research-review/routes.js';
 import { studentResearchPreviewRouter } from './modules/research-review/student-preview.js';
 import { emailProviderState } from './modules/auth/email.js';
 import { getAiProviderStatus } from './modules/copilot/provider.js';
+import { universityDiscoveryEnabled } from './modules/discovery/university-search.js';
 import promptLibraryRouter from './modules/prompts/routes.js';
 import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-lifecycle/routes.js';
 import { responseCompression } from './http/compression.js';
@@ -115,7 +116,33 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/admin/completion',completionRouter);
  app.use('/api/admin/research-review',researchReviewRouter);
  app.use('/api/research-review/preview',studentResearchPreviewRouter);
- const admin=express.Router();admin.use(requireAdmin);admin.get('/audit',asyncRoute(async(req,res)=>{const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);res.json({events:rows.rows});}));admin.use('/opportunities',adminOpportunityRouter);admin.use('/contact-messages',adminContactRouter);admin.use('/commercial',adminCommercialRouter);admin.use('/education',adminEducationRouter);admin.use('/scholarships',adminScholarshipRouter);admin.use('/copilot',adminCopilotRouter);admin.use('/intelligence',adminIntelligenceRouter);app.use('/api/admin',admin);
+ const admin=express.Router();
+ admin.use(requireAdmin);
+ admin.get('/audit',asyncRoute(async(req,res)=>{
+  const limit=Math.max(1,Math.min(100,Number(req.query.limit)||50));
+  const rows=await db.execute(sql`SELECT id,actor_id,action,target_type,target_id,metadata,created_at FROM audit_events ORDER BY created_at DESC LIMIT ${limit}`);
+  res.json({events:rows.rows});
+ }));
+ admin.get('/integrations/readiness',asyncRoute(async(_req,res)=>{
+  const email=emailProviderState();
+  const ai=getAiProviderStatus();
+  const discoveryEnabled=universityDiscoveryEnabled();
+  res.json({
+   generatedAt:new Date().toISOString(),
+   email:{configurationReady:email.configured,provider:email.provider,missing:email.missing??[],verification:'configuration_only; no delivery attempted'},
+   ai:{state:ai.state,provider:ai.provider,model:ai.model,configuredForInvocation:ai.liveInvocation,verification:'configuration_only; no provider request made'},
+   universityDiscovery:{enabled:discoveryEnabled,providerConfigured:discoveryEnabled,verification:'configuration_only; no search request made'},
+   payments:{checkoutEnabled:false,reason:'No payment processor or approved checkout is implemented.'},
+  });
+ }));
+ admin.use('/opportunities',adminOpportunityRouter);
+ admin.use('/contact-messages',adminContactRouter);
+ admin.use('/commercial',adminCommercialRouter);
+ admin.use('/education',adminEducationRouter);
+ admin.use('/scholarships',adminScholarshipRouter);
+ admin.use('/copilot',adminCopilotRouter);
+ admin.use('/intelligence',adminIntelligenceRouter);
+ app.use('/api/admin',admin);
  const staticRoot=join(process.cwd(),'dist');
  if(existsSync(join(staticRoot,'index.html'))){app.use(express.static(staticRoot,{index:false,setHeaders:(res,filePath)=>{if(/(?:-|\.)[A-Za-z0-9_-]{8,}\.(?:js|css|map|png|jpg|jpeg|webp|avif|svg|woff2?)$/i.test(filePath)){res.setHeader('Cache-Control','public, max-age=31536000, immutable');}else{res.setHeader('Cache-Control','no-cache');}}}));app.use((req,res,next)=>{if(req.method==='GET'&&!req.path.startsWith('/api')){res.setHeader('Cache-Control','no-cache');return res.sendFile('index.html',{root:staticRoot});}next();});}
  app.use((_req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Resource not found.'}}));
