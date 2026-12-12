@@ -17,12 +17,12 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
 
 const widths = [360, 390, 768, 1024, 1280, 1440];
 const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo'];
-const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
+const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
 const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
 const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo']);
-const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/documents','/app/copilot','/app/applications','/app/settings']);
+const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings']);
 const responsiveAdmin = new Set(['/app/admin','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics']);
-const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/ai-architecture','/book-demo'];
+const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/ai-architecture','/book-demo'];
 const pool = new Pool({ connectionString: databaseUrl, max: 2 });
 const browser = await chromium.launch({ headless: true });
 const accounts = [];
@@ -111,8 +111,13 @@ try {
   for (const route of studentRoutes) {
     const check = capturePage(studentPage, route, 'student');
     const routeWidths = responsiveStudent.has(route) ? widths : [390, 1440];
-    for (const width of routeWidths) await check(width, route === '/app/pathfinder' && [390, 1440].includes(width));
+    for (const width of routeWidths) await check(width, route === '/app/pathfinder' && [390, 1440].includes(width) || route === '/app/discover-universities' && [390, 1440].includes(width));
   }
+  await studentPage.goto(`${base}/app/discover-universities`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await studentPage.getByLabel('Subject or field').fill('Computer Science');
+  await studentPage.getByRole('button', { name: /Search university pages/i }).click();
+  await studentPage.getByText(/Live university discovery is not configured/i).waitFor({ state: 'visible', timeout: 8000 });
+  result.universityDiscoveryDisabledFallbackVerified = true;
   await studentPage.setViewportSize({ width: 390, height: 900 });
   const deniedResponse = await studentPage.goto(`${base}/app/admin/research-review`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await studentPage.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
@@ -151,7 +156,7 @@ try {
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;

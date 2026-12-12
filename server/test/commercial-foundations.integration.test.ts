@@ -50,9 +50,16 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
   const listed=await admin.get('/api/admin/commercial/leads?segment=student');
   expect(listed.status).toBe(200);expect(listed.body.leads).toEqual(expect.arrayContaining([expect.objectContaining({email:studentEmail,segment:'student',status:'new'})]));
   const lead=listed.body.leads.find((item:{email:string})=>item.email===studentEmail);
+  expect((await student.get('/api/admin/commercial/assignees')).status).toBe(403);
+  const assigneeResponse=await admin.get('/api/admin/commercial/assignees');expect(assigneeResponse.status).toBe(200);
+  const adminId=(await pool.query('SELECT id FROM users WHERE email=$1',[adminEmail])).rows[0].id as string;
+  const adminAssignee=assigneeResponse.body.assignees.find((item:{id:string})=>item.id===adminId);expect(adminAssignee?.id).toBeTruthy();
+  const studentId=(await pool.query('SELECT id FROM users WHERE email=$1',[studentEmail])).rows[0].id as string;
   expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).send({status:'qualified'})).status).toBe(403);
-  const updated=await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({status:'qualified',priority:'high'});
-  expect(updated.status).toBe(200);expect(updated.body.lead).toMatchObject({status:'qualified',priority:'high'});
+  const updated=await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({status:'qualified',priority:'high',assignedTo:adminAssignee.id});
+  expect(updated.status).toBe(200);expect(updated.body.lead).toMatchObject({status:'qualified',priority:'high',assigned_to:adminAssignee.id});
+  expect((await admin.get(`/api/admin/commercial/leads?assignee=${adminAssignee.id}`)).body.leads).toEqual(expect.arrayContaining([expect.objectContaining({id:lead.id,assignee_name:adminEmail})]));
+  expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({assignedTo:studentId})).status).toBe(400);
   const note=await admin.post(`/api/admin/commercial/leads/${lead.id}/activities`).set('x-csrf-token',await csrf(admin)).send({type:'note',content:'Synthetic test note; do not contact.'});
   expect(note.status).toBe(201);
   const task=await admin.post(`/api/admin/commercial/leads/${lead.id}/tasks`).set('x-csrf-token',await csrf(admin)).send({title:'Synthetic follow-up'});
@@ -60,7 +67,7 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
   const done=await admin.patch(`/api/admin/commercial/tasks/${task.body.task.id}`).set('x-csrf-token',await csrf(admin)).send({completed:true});
   expect(done.status).toBe(200);expect(done.body.task.completed_at).toEqual(expect.any(String));
   const detail=await admin.get(`/api/admin/commercial/leads/${lead.id}`);
-  expect(detail.status).toBe(200);expect(detail.body.activities).toHaveLength(3);expect(detail.body.activities.map((item:{activity_type:string})=>item.activity_type)).toEqual(expect.arrayContaining(['system','stage_change','note']));expect(detail.body.tasks[0].completed_at).toEqual(expect.any(String));
+  expect(detail.status).toBe(200);expect(detail.body.activities).toHaveLength(4);expect(detail.body.activities.map((item:{activity_type:string})=>item.activity_type)).toEqual(expect.arrayContaining(['system','stage_change','note']));expect(detail.body.tasks[0].completed_at).toEqual(expect.any(String));
  });
 
  it('stores private feedback and serves only factual database metrics to administrators',async()=>{
