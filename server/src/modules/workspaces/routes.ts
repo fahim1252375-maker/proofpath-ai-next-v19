@@ -14,7 +14,7 @@ const CONSENT_NOTICE_VERSION = 'workspace-sharing-v1-2026-12-12';
 const CONSENT_NOTICE = 'Your selected study-planning information will be visible to authorized managers and, when assigned, counsellors in this agency workspace. Only the scopes you choose are shared. Document contents and files, passwords, financial account details, private Copilot conversations and research-review records are never included. Workspace membership alone does not share information. You can withdraw consent at any time; access to shared fields stops immediately. This is a local product consent notice and does not replace professional legal review.';
 const CONSENT_NOTICE_SHA256 = sha256(CONSENT_NOTICE);
 const CONSENT_SCOPES = ['profile_summary', 'applications', 'tasks', 'document_status', 'pathfinder_progress'] as const;
-type WorkspaceRole = 'owner' | 'manager' | 'counsellor' | 'analyst' | 'student';
+type WorkspaceRole = 'owner' | 'admin' | 'manager' | 'counsellor' | 'staff' | 'analyst' | 'student';
 type WorkspaceAccess = { workspaceId: string; workspaceType: 'agency' | 'institution'; role: WorkspaceRole };
 
 async function accessTo(workspaceId: string, userId: string): Promise<WorkspaceAccess> {
@@ -43,7 +43,7 @@ async function lockAccess(client: PoolClient, workspaceId: string, userId: strin
 }
 
 function managerOnly(access: WorkspaceAccess) {
-  if (!['owner', 'manager'].includes(access.role)) throw forbidden('Workspace owner or manager role required.');
+  if (!['owner', 'admin', 'manager'].includes(access.role)) throw forbidden('Workspace owner, admin, or manager role required.');
 }
 
 function ownerOnly(access: WorkspaceAccess) {
@@ -112,10 +112,14 @@ router.get('/:workspaceId', asyncRoute(async (req, res) => {
   const workspaceId = requireUuid(req.params.workspaceId);
   const access = await accessTo(workspaceId, req.user!.id);
   const workspace = await pool.query(
-    'SELECT id,name,workspace_type AS type,status,created_at,updated_at FROM customer_workspaces WHERE id=$1',
+    `SELECT w.id,w.name,w.workspace_type AS type,w.status,w.created_at,w.updated_at,
+            coalesce(v.status,'not_submitted') AS identity_verification_status,
+            (v.status='verified') AS organization_verified
+       FROM customer_workspaces w LEFT JOIN workspace_institution_verifications v ON v.workspace_id=w.id
+      WHERE w.id=$1`,
     [workspaceId],
   );
-  res.json({ workspace: workspace.rows[0], membershipRole: access.role, organizationVerified: false });
+  res.json({ workspace: workspace.rows[0], membershipRole: access.role, organizationVerified: workspace.rows[0].organization_verified ?? false });
 }));
 
 router.get('/:workspaceId/members', asyncRoute(async (req, res) => {
@@ -165,10 +169,11 @@ router.post('/:workspaceId/invitations', workspaceLimit, requireCsrf, asyncRoute
   managerOnly(access);
   const parsed = z.object({
     email: z.string().trim().email().max(254),
-    role: z.enum(['manager', 'counsellor', 'analyst', 'student']),
+    role: z.enum(['admin', 'manager', 'counsellor', 'staff', 'analyst', 'student']),
   }).safeParse(req.body);
   if (!parsed.success) throw badRequest('Enter a valid email address and workspace role.');
-  if (parsed.data.role === 'manager' && access.role !== 'owner') throw forbidden('Only the workspace owner can invite another manager.');
+  if (['admin','manager'].includes(parsed.data.role) && access.role !== 'owner') throw forbidden('Only the workspace owner can invite an admin or manager.');
+  if (['admin','staff'].includes(parsed.data.role) && access.workspaceType !== 'agency') throw badRequest('Admin and staff roles are available only for agency workspaces.');
   const email = parsed.data.email.toLowerCase();
   const inviteToken = randomToken(32);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -177,7 +182,7 @@ router.post('/:workspaceId/invitations', workspaceLimit, requireCsrf, asyncRoute
     await client.query('BEGIN');
     const lockedAccess = await lockAccess(client, workspaceId, req.user!.id);
     managerOnly(lockedAccess);
-    if (parsed.data.role === 'manager' && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can invite another manager.');
+    if (['admin','manager'].includes(parsed.data.role) && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can invite an admin or manager.');
     const existingMember = await client.query(
       'SELECT 1 FROM workspace_memberships m JOIN users u ON u.id=m.user_id WHERE m.workspace_id=$1 AND lower(u.email)=$2',
       [workspaceId, email],
@@ -264,7 +269,7 @@ router.delete('/:workspaceId/invitations/:invitationId', requireCsrf, asyncRoute
     managerOnly(lockedAccess);
     const invite = await client.query("SELECT id,membership_role FROM workspace_invitations WHERE id=$1 AND workspace_id=$2 AND status='pending' FOR UPDATE", [invitationId, workspaceId]);
     if (!invite.rowCount) throw notFound('Pending invitation not found.');
-    if (invite.rows[0].membership_role === 'manager' && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can revoke a manager invitation.');
+    if (['admin','manager'].includes(invite.rows[0].membership_role) && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can revoke an admin or manager invitation.');
     await client.query("UPDATE workspace_invitations SET status='revoked' WHERE id=$1", [invitationId]);
     await recordWorkspaceEvent(client, workspaceId, req.user!.id, 'workspace.invitation.revoked', 'invitation', invitationId);
     await client.query('COMMIT');
@@ -293,7 +298,7 @@ router.delete('/:workspaceId/members/:memberId', requireCsrf, asyncRoute(async (
     if (!target.rowCount) throw notFound('Workspace member not found.');
     const targetRole = target.rows[0].role as WorkspaceRole;
     if (targetRole === 'owner' && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can remove another owner.');
-    if (targetRole === 'manager' && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can remove a manager.');
+    if (['admin','manager'].includes(targetRole) && lockedAccess.role !== 'owner') throw forbidden('Only the workspace owner can remove an admin or manager.');
     if (targetRole === 'owner') {
       const count = await client.query("SELECT count(*)::int AS owners FROM workspace_memberships WHERE workspace_id=$1 AND role='owner' AND status='active'", [workspaceId]);
       if (count.rows[0].owners <= 1) throw badRequest('A workspace must retain at least one active owner.');
@@ -438,6 +443,90 @@ router.post('/:workspaceId/student/consent', workspaceLimit, requireCsrf, asyncR
   } finally {
     client.release();
   }
+}));
+
+router.get('/:workspaceId/counsellor/students', asyncRoute(async (req, res) => {
+  const workspaceId = requireUuid(req.params.workspaceId);
+  const access = await accessTo(workspaceId, req.user!.id);
+  if (access.workspaceType !== 'agency') throw forbidden('Counsellor caseloads are available only in agency workspaces.');
+  if (access.role !== 'counsellor') throw forbidden('Counsellor role required.');
+
+  const result = await pool.query(
+    `SELECT m.user_id AS student_user_id,
+            CASE WHEN 'profile_summary'=ANY(consent.scopes) THEN profile.display_name END AS display_name,
+            CASE WHEN 'profile_summary'=ANY(consent.scopes) THEN profile.country_code END AS country_code,
+            CASE WHEN 'profile_summary'=ANY(consent.scopes) THEN profile.education_level END AS education_level,
+            consent.scopes,
+            assignment.updated_at AS assigned_at,
+            CASE WHEN 'applications'=ANY(consent.scopes) THEN
+              (SELECT count(*)::int FROM applications a WHERE a.user_id=m.user_id) END AS application_count,
+            CASE WHEN 'tasks'=ANY(consent.scopes) THEN
+              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL) END AS open_task_count,
+            CASE WHEN 'tasks'=ANY(consent.scopes) THEN
+              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL AND t.due_at<now()) END AS overdue_task_count,
+            CASE WHEN 'tasks'=ANY(consent.scopes) THEN
+              (SELECT min(t.due_at) FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL AND t.due_at>=now()) END AS next_task_due_at,
+            CASE WHEN 'document_status'=ANY(consent.scopes) THEN
+              (SELECT count(*)::int FROM student_documents d WHERE d.user_id=m.user_id AND d.deleted_at IS NULL) END AS document_count,
+            CASE WHEN 'pathfinder_progress'=ANY(consent.scopes) THEN
+              (SELECT count(*)::int FROM pathfinder_milestones milestone WHERE milestone.user_id=m.user_id AND milestone.status='completed') END AS completed_milestone_count
+       FROM workspace_student_assignments assignment
+       JOIN workspace_memberships m ON m.workspace_id=assignment.workspace_id AND m.user_id=assignment.student_user_id
+       JOIN LATERAL (
+         SELECT ledger.scopes
+           FROM workspace_student_consent_ledger ledger
+          WHERE ledger.workspace_id=assignment.workspace_id AND ledger.student_user_id=assignment.student_user_id
+            AND ledger.membership_id=m.id
+          ORDER BY ledger.sequence_no DESC LIMIT 1
+       ) consent ON true
+       LEFT JOIN student_profiles profile ON profile.user_id=m.user_id
+      WHERE assignment.workspace_id=$1 AND assignment.counsellor_user_id=$2
+        AND m.role='student' AND m.status='active' AND consent.scopes IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM workspace_student_consent_ledger active
+           WHERE active.membership_id=m.id AND active.sequence_no=(
+             SELECT max(latest.sequence_no) FROM workspace_student_consent_ledger latest WHERE latest.membership_id=m.id
+           ) AND active.action='grant'
+        )
+      ORDER BY next_task_due_at NULLS LAST,assignment.updated_at DESC,m.user_id
+      LIMIT 100`,
+    [workspaceId, req.user!.id],
+  );
+  res.json({ students: result.rows, limit: 100, truncated: result.rowCount === 100 });
+}));
+
+router.get('/:workspaceId/agency/overview', asyncRoute(async (req, res) => {
+  const workspaceId = requireUuid(req.params.workspaceId);
+  const access = await accessTo(workspaceId, req.user!.id);
+  if (access.workspaceType !== 'agency') throw forbidden('Agency workload is available only in agency workspaces.');
+  managerOnly(access);
+
+  const result = await pool.query(
+    `WITH active_students AS (
+       SELECT m.user_id,latest.scopes,assignment.counsellor_user_id
+         FROM workspace_memberships m
+         JOIN LATERAL (
+           SELECT ledger.action,ledger.scopes
+             FROM workspace_student_consent_ledger ledger
+            WHERE ledger.membership_id=m.id
+            ORDER BY ledger.sequence_no DESC LIMIT 1
+         ) latest ON latest.action='grant'
+         LEFT JOIN workspace_student_assignments assignment
+           ON assignment.workspace_id=m.workspace_id AND assignment.student_user_id=m.user_id
+        WHERE m.workspace_id=$1 AND m.role='student' AND m.status='active'
+     )
+     SELECT
+       count(*)::int AS consented_student_count,
+       count(*) FILTER (WHERE counsellor_user_id IS NOT NULL)::int AS assigned_student_count,
+       count(*) FILTER (WHERE counsellor_user_id IS NULL)::int AS unassigned_student_count,
+       coalesce(sum((SELECT count(*)::int FROM applications a WHERE a.user_id=s.user_id)) FILTER (WHERE 'applications'=ANY(s.scopes)),0)::int AS shared_application_count,
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL)) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_open_task_count,
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL AND t.due_at<now())) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_overdue_task_count,
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL AND t.due_at>=now() AND t.due_at<now()+interval '30 days')) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_tasks_due_30_days
+       FROM active_students s`,
+    [workspaceId],
+  );
+  res.json({ overview: result.rows[0], basis: 'Current active student memberships and current explicit sharing consent only.', generatedAt: new Date().toISOString() });
 }));
 
 router.get('/:workspaceId/students/:studentId/summary', asyncRoute(async (req, res) => {

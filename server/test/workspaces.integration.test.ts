@@ -8,11 +8,13 @@ import { closeDatabase, pool } from '../db/index.js';
 const app = createApp();
 const stamp = Date.now();
 const ownerEmail = `workspace-owner-${stamp}@proofpath.invalid`;
+const managerEmail = `workspace-manager-${stamp}@proofpath.invalid`;
 const studentEmail = `workspace-student-${stamp}@proofpath.invalid`;
 const counsellorEmail = `workspace-counsellor-${stamp}@proofpath.invalid`;
 const analystEmail = `workspace-analyst-${stamp}@proofpath.invalid`;
 const password = 'Disposable-workspace-test-Password-74';
 const owner = request.agent(app);
+const manager = request.agent(app);
 const student = request.agent(app);
 const counsellor = request.agent(app);
 const analyst = request.agent(app);
@@ -35,7 +37,7 @@ async function register(agent: typeof owner, email: string) {
   expect(response.status, JSON.stringify(response.body)).toBe(201);
   return response.body.user.id as string;
 }
-async function issueInvite(role: 'counsellor' | 'analyst' | 'student', email: string) {
+async function issueInvite(role: 'manager' | 'counsellor' | 'analyst' | 'student', email: string) {
   const response = await withCsrf(owner, token => owner.post(`/api/workspaces/${workspaceId}/invitations`).set('x-csrf-token', token).send({ email, role }));
   expect(response.status, JSON.stringify(response.body)).toBe(201);
   expect(response.body.delivery).toEqual({ emailSent: false, manualShareRequired: true });
@@ -49,6 +51,7 @@ async function accept(agent: typeof student, invitation: { invitation: { id: str
 beforeAll(async () => {
   await pool.query('SELECT 1');
   await register(owner, ownerEmail);
+  await register(manager, managerEmail);
   studentId = await register(student, studentEmail);
   await register(counsellor, counsellorEmail);
   await register(analyst, analystEmail);
@@ -56,7 +59,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (workspaceId || institutionId) await pool.query('DELETE FROM customer_workspaces WHERE id=ANY($1::uuid[])', [[workspaceId, institutionId].filter(Boolean)]);
-  await pool.query('DELETE FROM users WHERE email=ANY($1::text[])', [[ownerEmail, studentEmail, counsellorEmail, analystEmail]]);
+  await pool.query('DELETE FROM users WHERE email=ANY($1::text[])', [[ownerEmail, managerEmail, studentEmail, counsellorEmail, analystEmail]]);
   await closeDatabase();
 });
 
@@ -67,6 +70,9 @@ describe('agency/institution workspaces and scoped student consent', () => {
     expect(created.status, JSON.stringify(created.body)).toBe(201);
     workspaceId = created.body.workspace.id;
     expect(created.body.organizationVerified).toBe(false);
+
+    const managerInvite = await issueInvite('manager', managerEmail);
+    expect((await accept(manager, managerInvite)).status).toBe(200);
 
     const studentInvite = await issueInvite('student', studentEmail);
     const stored = await pool.query('SELECT token_sha256 FROM workspace_invitations WHERE id=$1', [studentInvite.invitation.id]);
@@ -92,7 +98,7 @@ describe('agency/institution workspaces and scoped student consent', () => {
 
     await pool.query("UPDATE users SET age_band='18_plus' WHERE id=$1", [studentId]);
     await pool.query("UPDATE student_profiles SET display_name='Synthetic Consented Student',country_code='BD',education_level='Undergraduate' WHERE user_id=$1", [studentId]);
-    await pool.query("INSERT INTO application_tasks(user_id,title,due_at) VALUES($1,'Synthetic consented task','2027-01-20')", [studentId]);
+    await pool.query("INSERT INTO application_tasks(user_id,title,due_at) VALUES($1,'Synthetic consented task','2000-01-20')", [studentId]);
     studentConsentNotice = { version: initialNotice.body.version, sha256: initialNotice.body.sha256 };
     const grant = await withCsrf(student, token => student.post(`/api/workspaces/${workspaceId}/student/consent`).set('x-csrf-token', token).send({
       action: 'grant', scopes: ['profile_summary', 'tasks'], noticeVersion: initialNotice.body.version, noticeSha256: initialNotice.body.sha256,
@@ -108,12 +114,34 @@ describe('agency/institution workspaces and scoped student consent', () => {
     expect(ownerView.body.summary).not.toHaveProperty('conversations');
     expect((await analyst.get(`/api/workspaces/${workspaceId}/students/${studentId}/summary`)).status).toBe(403);
     expect((await counsellor.get(`/api/workspaces/${workspaceId}/students/${studentId}/summary`)).status).toBe(404);
+    expect((await counsellor.get(`/api/workspaces/${workspaceId}/counsellor/students`)).body.students).toEqual([]);
+    expect((await analyst.get(`/api/workspaces/${workspaceId}/counsellor/students`)).status).toBe(403);
     const counsellorId = (await pool.query('SELECT id FROM users WHERE email=$1', [counsellorEmail])).rows[0].id;
     const assigned = await withCsrf(owner, token => owner.put(`/api/workspaces/${workspaceId}/students/${studentId}/assignment`)
       .set('x-csrf-token', token).send({ counsellorUserId: counsellorId }));
     expect(assigned.status, JSON.stringify(assigned.body)).toBe(200);
     const counsellorView = await counsellor.get(`/api/workspaces/${workspaceId}/students/${studentId}/summary`);
     expect(counsellorView.status).toBe(200);
+    const caseload = await counsellor.get(`/api/workspaces/${workspaceId}/counsellor/students`);
+    expect(caseload.status).toBe(200);
+    expect(caseload.body.students).toHaveLength(1);
+    expect(caseload.body.students[0]).toMatchObject({
+      student_user_id: studentId,
+      display_name: 'Synthetic Consented Student',
+      country_code: 'BD',
+      open_task_count: 1,
+      application_count: null,
+      document_count: null,
+    });
+    const overview = await owner.get(`/api/workspaces/${workspaceId}/agency/overview`);
+    expect(overview.status, JSON.stringify(overview.body)).toBe(200);
+    expect(overview.body.overview).toMatchObject({ consented_student_count: 1, assigned_student_count: 1, unassigned_student_count: 0, shared_application_count: 0, shared_open_task_count: 1, shared_overdue_task_count: 1, shared_tasks_due_30_days: 0 });
+    expect(overview.body).toHaveProperty('basis', 'Current active student memberships and current explicit sharing consent only.');
+    expect(overview.body.overview).not.toHaveProperty('student_user_id');
+    expect((await manager.get(`/api/workspaces/${workspaceId}/agency/overview`)).status).toBe(200);
+    expect((await analyst.get(`/api/workspaces/${workspaceId}/agency/overview`)).status).toBe(403);
+    expect((await counsellor.get(`/api/workspaces/${workspaceId}/agency/overview`)).status).toBe(403);
+    expect((await student.get(`/api/workspaces/${workspaceId}/agency/overview`)).status).toBe(403);
     expect((await owner.get(`/api/workspaces/${workspaceId}/members`)).body.members.find((m: { user_id: string }) => m.user_id === studentId).counsellor_user_id).toBeTruthy();
 
     const removed = await withCsrf(owner, token => owner.delete(`/api/workspaces/${workspaceId}/members/${studentId}`).set('x-csrf-token', token));
@@ -137,6 +165,9 @@ describe('agency/institution workspaces and scoped student consent', () => {
     expect(withdrew.body.consent.active).toBe(false);
     expect((await owner.get(`/api/workspaces/${workspaceId}/students/${studentId}/summary`)).status).toBe(403);
     expect((await counsellor.get(`/api/workspaces/${workspaceId}/students/${studentId}/summary`)).status).toBe(403);
+    expect((await counsellor.get(`/api/workspaces/${workspaceId}/counsellor/students`)).body.students).toEqual([]);
+    const withdrawnOverview = await owner.get(`/api/workspaces/${workspaceId}/agency/overview`);
+    expect(withdrawnOverview.body.overview).toMatchObject({ consented_student_count: 0, assigned_student_count: 0, unassigned_student_count: 0, shared_application_count: 0, shared_open_task_count: 0, shared_overdue_task_count: 0, shared_tasks_due_30_days: 0 });
     const ledger = await pool.query('SELECT id,action,sequence_no,membership_id,notice_version,notice_sha256,supersedes_consent_id FROM workspace_student_consent_ledger WHERE workspace_id=$1 AND student_user_id=$2 ORDER BY sequence_no', [workspaceId, studentId]);
     expect(ledger.rows.map(row => row.action)).toEqual(['grant', 'grant', 'withdraw']);
     expect(ledger.rows[0].membership_id).not.toBe(ledger.rows[1].membership_id);
@@ -152,6 +183,7 @@ describe('agency/institution workspaces and scoped student consent', () => {
     expect((await owner.get(`/api/workspaces/${institutionId}/students/${studentId}/summary`)).status).toBe(403);
     expect((await student.get(`/api/workspaces/${institutionId}/student/consent/notice`)).status).toBe(404);
     expect((await owner.get(`/api/workspaces/${institutionId}/student/consent/notice`)).status).toBe(403);
+    expect((await owner.get(`/api/workspaces/${institutionId}/agency/overview`)).status).toBe(403);
     expect((await owner.get(`/api/workspaces/${workspaceId}/events`)).body.events.length).toBeGreaterThan(0);
     expect((await student.get(`/api/workspaces/${workspaceId}/events`)).status).toBe(403);
     const pendingInvite = await issueInvite('analyst', `workspace-pending-${stamp}@proofpath.invalid`);

@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { sql } from 'drizzle-orm';
 import { db } from '../db/index.js';
-import { optionalAuth, requireAdmin } from './auth.js';
+import { optionalAuth, requireAdmin, requireCsrf } from './auth.js';
 import { asyncRoute } from './lib.js';
 import authRouter from './modules/auth/routes.js';
 import profilesRouter from './modules/profiles/routes.js';
@@ -49,6 +49,16 @@ import { responseCompression } from './http/compression.js';
 import commercialRouter, { adminCommercialRouter } from './modules/commercial/routes.js';
 import universityDiscoveryRouter from './modules/discovery/routes.js';
 import workspacesRouter from './modules/workspaces/routes.js';
+import agencyWorkspaceCrmRouter from './modules/workspaces/agency-crm-routes.js';
+import institutionWorkspaceOperationsRouter, { adminInstitutionVerificationRouter } from './modules/workspaces/institution-routes.js';
+import { adminCatalogueCorrectionRouter, catalogueCorrectionRouter } from './modules/catalogue-corrections/routes.js';
+import studentJourneyRouter from './modules/student-journey/routes.js';
+import visaGuidanceRouter, { adminVisaGuidanceRouter } from './modules/student-journey/visa-guidance-routes.js';
+import { sslCommerzSandboxState } from './modules/commercial/sslcommerz-sandbox.js';
+import paymentRouter from './modules/commercial/payment-routes.js';
+import dataRetentionRouter from './modules/data-lifecycle/retention-routes.js';
+import documentScanAdminRouter from './modules/documents/scan-admin-routes.js';
+import adminPaymentRouter from './modules/commercial/admin-payment-routes.js';
 
 export function createApp(){
  const app=express();
@@ -76,6 +86,9 @@ export function createApp(){
   }
   next();
  });
+ // Document uploads carry base64 overhead on top of the 5 MB binary limit.
+ // Keep the larger parser scoped to this route family; other JSON APIs remain 2 MB.
+ app.use('/api/documents',express.json({limit:'7mb'}));
  app.use(express.json({limit:'2mb'}));app.use(cookieParser());
  app.use('/api',optionalAuth);
  app.get('/api/health',asyncRoute(async(_req,res)=>{await db.execute(sql`SELECT 1`);res.json({status:'ok',database:'connected'});}));
@@ -98,13 +111,19 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/discovery',universityDiscoveryRouter);
  app.use('/api/contact',contactRouter);
  app.use('/api/commercial',commercialRouter);
+ app.use('/api/commercial/checkout',paymentRouter);
  app.use('/api/workspaces',workspacesRouter);
+ app.use('/api/workspaces',agencyWorkspaceCrmRouter);
+ app.use('/api/workspaces',institutionWorkspaceOperationsRouter);
  app.use('/api/education',educationRouter);
+ app.use('/api/catalogue/corrections',catalogueCorrectionRouter);
  app.use('/api/scholarships',scholarshipsRouter);
  app.use('/api/test-plans',testPlansRouter);
  app.use('/api/budgets',budgetsRouter);
  app.use('/api/research',researchRouter);
  app.use('/api/pathfinder',pathfinderRouter);
+app.use('/api/student-journey',studentJourneyRouter);
+app.use('/api/student-journey/visa-guidance',visaGuidanceRouter);
  app.use('/api/cvs',cvStudioRouter);
  app.use('/api/documents',documentsRouter);
  app.use('/api/writing',writingRouter);
@@ -114,6 +133,8 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/admin/catalogue/records',catalogueRecordRouter);
  app.use('/api/admin/catalogue-review',catalogueReviewRouter);
  app.use('/api/admin/data-lifecycle',adminDataLifecycleRouter);
+ app.use('/api/admin/data-retention',dataRetentionRouter);
+ app.use('/api/admin/document-scans',documentScanAdminRouter);
  app.use('/api/admin/catalogue-gates',catalogueGatesRouter);
  app.use('/api/admin/completion',completionRouter);
  app.use('/api/admin/research-review',researchReviewRouter);
@@ -129,18 +150,31 @@ app.use('/api/mcp',catalogueMcpRouter);
   const email=emailProviderState();
   const ai=getAiProviderStatus();
   const discoveryEnabled=universityDiscoveryEnabled();
+  const paymentSandbox=sslCommerzSandboxState();
   res.json({
    generatedAt:new Date().toISOString(),
    email:{configurationReady:email.configured,provider:email.provider,missing:email.missing??[],verification:'configuration_only; no delivery attempted'},
    ai:{state:ai.state,provider:ai.provider,model:ai.model,configuredForInvocation:ai.liveInvocation,verification:'configuration_only; no provider request made'},
    universityDiscovery:{enabled:discoveryEnabled,providerConfigured:discoveryEnabled,verification:'configuration_only; no search request made'},
-   payments:{checkoutEnabled:false,reason:'No payment processor or approved checkout is implemented.'},
+   payments:{checkoutEnabled:false,checkoutLifecycleImplemented:true,sandbox:{provider:paymentSandbox.provider,configured:paymentSandbox.configured,enabled:paymentSandbox.enabled,missing:paymentSandbox.missing,environment:paymentSandbox.environment},verification:'not_performed',reason:'Sandbox checkout lifecycle is implemented but currently unavailable because plans are unpriced and sandbox credentials/end-to-end provider validation are not verified. Live checkout remains disabled.'},
   });
+ admin.post('/integrations/email/preflight',requireCsrf,asyncRoute(async(_req,res)=>{
+  const email=emailProviderState();
+  const sender=(process.env.EMAIL_FROM??'').trim();
+  const senderAddress=sender.match(/<([^>]+)>/)?.[1]?.trim()??sender;
+  const senderSyntaxValid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderAddress);
+  const configured=email.configured&&senderSyntaxValid;
+  res.status(configured?200:503).json({provider:email.provider,configurationReady:configured,senderSyntaxValid,missing:[...(email.missing??[]),...(!senderSyntaxValid?['EMAIL_FROM sender syntax']:[])],verifiedSender:false,liveDeliveryVerified:false,deliveryAttempted:false,message:configured?'Configuration shape is valid. Sender ownership and mailbox delivery still require provider confirmation; this preflight sent no email.':'Email configuration is incomplete. No email was sent.'});
+ }));
  }));
  admin.use('/opportunities',adminOpportunityRouter);
+ admin.use('/catalogue-corrections',adminCatalogueCorrectionRouter);
  admin.use('/contact-messages',adminContactRouter);
  admin.use('/commercial',adminCommercialRouter);
+ admin.use('/billing',adminPaymentRouter);
  admin.use('/education',adminEducationRouter);
+ admin.use('/institution-verifications',adminInstitutionVerificationRouter);
+ admin.use('/visa-guidance',adminVisaGuidanceRouter);
  admin.use('/scholarships',adminScholarshipRouter);
  admin.use('/copilot',adminCopilotRouter);
  admin.use('/intelligence',adminIntelligenceRouter);

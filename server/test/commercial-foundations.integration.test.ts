@@ -75,8 +75,15 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
   const feedback=await student.post('/api/commercial/pilot-feedback').set('x-csrf-token',await csrf(student)).send({audience:'student',productArea:'discovery',rating:4,comment:'Synthetic-only feedback for the integration test.'});
   expect(feedback.status).toBe(201);
   const adminFeedback=await admin.get('/api/admin/commercial/pilot-feedback');expect(adminFeedback.status).toBe(200);expect(adminFeedback.body.feedback).toEqual(expect.arrayContaining([expect.objectContaining({audience:'student',rating:4})]));
+  const studentId=(await pool.query('SELECT id FROM users WHERE email=$1',[studentEmail])).rows[0].id as string;
+  await pool.query("UPDATE user_subscriptions SET ends_at=now()+interval '15 days' WHERE user_id=$1",[studentId]);
+  await pool.query("INSERT INTO billing_transactions(user_id,plan_code,provider,idempotency_key,transaction_type,status,amount,currency) VALUES($1,'premium_student','synthetic',$2,'checkout','succeeded',5.00,'USD'),($1,'premium_student','synthetic',$3,'checkout','failed',3.00,'USD'),($1,'premium_student','synthetic',$4,'refund','refunded',1.00,'EUR')",[studentId,`analytics-success-${studentEmail}`,`analytics-failed-${studentEmail}`,`analytics-refund-${studentEmail}`]);
+  await pool.query("INSERT INTO ai_usage_events(user_id,provider,model,neurons_used,status) VALUES($1,'cloudflare','@cf/zai-org/glm-4.7-flash',12.5,'completed')",[studentId]);
   const metrics=await admin.get('/api/admin/commercial/analytics');expect(metrics.status).toBe(200);
   expect(metrics.body.users.total).toBeGreaterThanOrEqual(2);expect(metrics.body.catalogue).toHaveProperty('universities');expect(metrics.body.billing.liveCheckoutEnabled).toBe(false);
+  expect(Number(metrics.body.ai.neurons_last_30_days)).toBe(12.5);expect(metrics.body.aiQuota.daily_limit_neurons).toBe(10000);
+  expect(metrics.body.subscriptions).toEqual(expect.arrayContaining([expect.objectContaining({code:'free_student',subscription_status:'active',ending_next_30_days:1})]));
+  expect(metrics.body.billing.byCurrency).toEqual(expect.arrayContaining([expect.objectContaining({currency:'USD',successful_paid_transactions:1,recorded_successful_payments:'5.00',failed_payments:1}),expect.objectContaining({currency:'EUR',refunded_transactions:1,recorded_refunds:'1.00'})]));
   expect(metrics.body.trackingGaps).toEqual(expect.arrayContaining([expect.stringContaining('Catalogue search terms')]));
  });
 

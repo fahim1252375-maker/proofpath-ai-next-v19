@@ -173,24 +173,25 @@ adminCommercialRouter.get('/pilot-feedback', asyncRoute(async (_req, res) => {
 }));
 
 adminCommercialRouter.get('/analytics', asyncRoute(async (_req, res) => {
-  const [users, activity, onboarding, applications, catalogue, ai, pipeline, subscriptions, billing, feedback] = await Promise.all([
+  const [users, activity, onboarding, applications, catalogue, ai, aiQuota, pipeline, subscriptions, billing, feedback] = await Promise.all([
     pool.query("SELECT count(*)::int AS total,count(*) FILTER (WHERE created_at>=now()-interval '30 days')::int AS registered_last_30_days FROM users"),
     pool.query("SELECT count(DISTINCT user_id)::int AS active_users_last_30_days FROM sessions WHERE last_seen_at>=now()-interval '30 days' AND expires_at>now()"),
     pool.query("SELECT count(*)::int AS completed FROM onboarding_progress WHERE completed_at IS NOT NULL"),
     pool.query("SELECT count(*)::int AS total,count(*) FILTER (WHERE status IN ('researching','preparing'))::int AS in_progress FROM applications"),
     pool.query("SELECT (SELECT count(*)::int FROM universities WHERE status='published') AS universities,(SELECT count(*)::int FROM academic_programs WHERE status='published') AS programmes,(SELECT count(*)::int FROM scholarships WHERE status='published') AS scholarships"),
-    pool.query("SELECT count(*) FILTER (WHERE status='completed')::int AS completed_last_30_days,count(DISTINCT user_id) FILTER (WHERE status='completed')::int AS users_last_30_days FROM ai_usage_events WHERE created_at>=now()-interval '30 days'"),
+    pool.query("SELECT count(*) FILTER (WHERE status='completed')::int AS completed_last_30_days,count(DISTINCT user_id) FILTER (WHERE status='completed')::int AS users_last_30_days,coalesce(sum(neurons_used) FILTER (WHERE status='completed'),0)::text AS neurons_last_30_days FROM ai_usage_events WHERE created_at>=now()-interval '30 days'"),
+    pool.query("SELECT d.quota_date::text,coalesce(q.reserved_neurons,0)::text AS reserved_neurons,coalesce(q.used_neurons,0)::text AS used_neurons,10000::int AS daily_limit_neurons FROM (SELECT (now() AT TIME ZONE 'UTC')::date AS quota_date) d LEFT JOIN ai_daily_neuron_usage q USING(quota_date)"),
     pool.query('SELECT segment,status,count(*)::int AS count FROM crm_leads GROUP BY segment,status ORDER BY segment,status'),
-    pool.query('SELECT p.code,p.name,p.status,count(s.user_id)::int AS subscribers FROM subscription_plans p LEFT JOIN user_subscriptions s ON s.plan_code=p.code GROUP BY p.code,p.name,p.status ORDER BY p.code'),
-    pool.query("SELECT count(*) FILTER (WHERE status='succeeded')::int AS successful_transactions,coalesce(sum(amount) FILTER (WHERE status='succeeded'),0)::text AS recorded_gross_revenue, min(currency) FILTER (WHERE status='succeeded') AS recorded_currency FROM billing_transactions"),
+    pool.query("SELECT p.code,p.name,p.status AS plan_status,s.status AS subscription_status,count(s.user_id)::int AS subscribers,count(s.user_id) FILTER (WHERE s.status IN ('active','pending','past_due','grace','cancelled') AND s.ends_at>=now() AND s.ends_at<now()+interval '30 days')::int AS ending_next_30_days FROM subscription_plans p LEFT JOIN user_subscriptions s ON s.plan_code=p.code GROUP BY p.code,p.name,p.status,s.status ORDER BY p.code,s.status NULLS FIRST"),
+    pool.query("SELECT btrim(currency) AS currency,count(*) FILTER (WHERE status='succeeded' AND transaction_type IN ('checkout','renewal'))::int AS successful_paid_transactions,coalesce(sum(amount) FILTER (WHERE status='succeeded' AND transaction_type IN ('checkout','renewal')),0)::text AS recorded_successful_payments,count(*) FILTER (WHERE status='failed' AND transaction_type IN ('checkout','renewal'))::int AS failed_payments,count(*) FILTER (WHERE status='pending' AND transaction_type IN ('checkout','renewal'))::int AS pending_payments,count(*) FILTER (WHERE transaction_type='refund' AND status IN ('succeeded','refunded'))::int AS refunded_transactions,coalesce(sum(amount) FILTER (WHERE transaction_type='refund' AND status IN ('succeeded','refunded')),0)::text AS recorded_refunds FROM billing_transactions GROUP BY btrim(currency) ORDER BY btrim(currency)"),
     pool.query('SELECT count(*)::int AS total FROM pilot_feedback'),
   ]);
   res.json({
     generatedAt: new Date().toISOString(),
-    users: users.rows[0], activity: activity.rows[0], onboarding: onboarding.rows[0], applications: applications.rows[0], catalogue: catalogue.rows[0], ai: ai.rows[0],
-    crmPipeline: pipeline.rows, subscriptions: subscriptions.rows, billing: { ...billing.rows[0], liveCheckoutEnabled:false }, pilotFeedback: feedback.rows[0],
-    definitions: { activeUsers:'Distinct accounts with a non-expired session seen in the previous 30 days.', recordedGrossRevenue:'Sum of locally recorded succeeded transactions only; it is not a bank settlement reconciliation.' },
-    trackingGaps: ['Catalogue search terms and filters are not currently persisted as product events.','Comparison and milestone activity counts are not yet instrumented as analytics events.','Retention cohorts and lead-to-paid conversion are unavailable until event instrumentation and an approved payment provider exist.'],
+    users: users.rows[0], activity: activity.rows[0], onboarding: onboarding.rows[0], applications: applications.rows[0], catalogue: catalogue.rows[0], ai: ai.rows[0], aiQuota: aiQuota.rows[0],
+    crmPipeline: pipeline.rows, subscriptions: subscriptions.rows, billing: { byCurrency:billing.rows, liveCheckoutEnabled:false }, pilotFeedback: feedback.rows[0],
+    definitions: { activeUsers:'Distinct accounts with a non-expired session seen in the previous 30 days.', successfulPayments:'Locally recorded succeeded checkout and renewal transactions, grouped by currency; not a bank settlement reconciliation.', refunds:'Locally recorded successful or refunded refund transactions, grouped by currency.', endingNext30Days:'Subscription records with an end date in the next 30 days, including cancelled records not yet ended.', crmConverted:'An administrator-set CRM lead stage; it does not imply a paid customer.' },
+    trackingGaps: ['Catalogue search terms and filters are not currently persisted as product events.','Comparison and milestone activity counts are not yet instrumented as analytics events.','Retention cohorts and paid customer conversion are unavailable until event instrumentation and an approved payment provider exist.'],
   });
 }));
 
