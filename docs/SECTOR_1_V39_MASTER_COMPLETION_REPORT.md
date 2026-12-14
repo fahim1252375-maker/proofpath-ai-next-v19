@@ -6,9 +6,9 @@ Date: 2026-12-14. This continues the V38 implementation; it is not a production 
 
 - Worktree: `~/.codex/worktrees/v30-ultimate-product-completion/proofpath-ai-next-v19`.
 - Branch: `codex/proofpath-v39-sector1-backend`.
-- Report snapshot tip: `c2a251c` (`docs: record V39 pull request delivery`).
+- Report snapshot tip: `49f9b2d` (`docs: record V39 frontend integration commits`).
 - V38 implementation already included migrations 0001–0066 and broad student, agency, institution, research, AI/RAG, documents, notifications and commercial infrastructure. No V39 migration or provider activation was needed in this pass.
-- Existing unrelated work was preserved. The first feature commit included one previously staged frontend file (`src/components/CommercialAdminPages.tsx`); other frontend changes remain uncommitted. No reset, clean, stash, overwrite, deployment or shared database write occurred.
+- Existing unrelated work was preserved. The first feature commit included the previously staged `src/components/CommercialAdminPages.tsx`; later commits added Student Journey and owner-only Institution Verification UI. Other frontend/package/browser work remains uncommitted. No reset, clean, stash, overwrite, deployment or shared database write occurred.
 
 ## V39 results
 
@@ -31,12 +31,12 @@ Date: 2026-12-14. This continues the V38 implementation; it is not a production 
 | Database | Fresh disposable V39 database replayed migrations 0001–0066; second run was a no-op. |
 | Authenticated QA | Server synthetic tests exist; browser roles not run. |
 | Production operations | Runbooks exist; schedules, backups, monitoring and production providers not configured. |
-| GitHub delivery | Commits `604334d`, `7ffdb05`, `c2a251c`, `d94a009`, `ef50997` and `37e03d9` are pushed; draft PR #13 is open. |
+| GitHub delivery | Commits `604334d`, `7ffdb05`, `c2a251c`, `d94a009`, `ef50997`, `37e03d9` and `49f9b2d` are pushed; draft PR #13 is open. |
 
 ## Changed files and final state
 
-This report set is the only V39-authored change. The repository includes extensive pre-existing V30–V38 modifications, so a safe source commit requires a deliberate path-reviewed staging list; generated browser artifacts must remain excluded. Current branch/HEAD and full status are recorded in `SECTOR_1_V39_GITHUB_DELIVERY_REPORT.md`.
+V39 frontend integration paths are `src/App.tsx`, `src/components/Workspace.tsx`, `src/components/WorkspacesPage.tsx`, `src/components/StudentJourneyPage.tsx`, `src/components/student-journey.css`, `src/components/InstitutionVerificationPanel.tsx` and `src/components/institution-verification.css`. The Student Journey route is lazy-loaded at `/app/student-journey`; the verification panel is owner-only. Backend implementation/migrations/tests and docs are in commit `604334d`. The working tree still contains unrelated pre-existing frontend edits and generated artifacts; they were not all included in the PR. Current branch, commits and draft PR are recorded in `SECTOR_1_V39_GITHUB_DELIVERY_REPORT.md`.
 
 ## Release decision
 
-**Not production ready and not yet fully integrated.** Complete the blocked local regression/migration checks, reconcile Sector 2 changes without disturbing its worktree, run authenticated end-to-end tests, obtain owner/provider/legal actions, and pass independent security review before release.
+**Not production ready and not yet fully integrated.** Reconcile remaining Sector 2 changes without disturbing its worktree, run authenticated end-to-end tests, obtain owner/provider/legal actions, and pass independent security review before release.
