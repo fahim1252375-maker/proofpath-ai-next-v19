@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateCatalogueGates, isValidLifecycleTransition } from '../src/modules/catalogue-gates/evaluator.js';
 import { recordDuplicateIssuesResolved } from '../src/modules/catalogue-gates/duplicates.js';
+import { requiredFieldEvidenceIsBound } from '../src/modules/catalogue-gates/evidence-bindings.js';
 
 const complete = {
   officialEvidenceCurrent: true,
@@ -54,5 +55,21 @@ describe('unified catalogue lifecycle gates', () => {
     expect(isValidLifecycleTransition('VERIFIED', 'IMPORT_READY')).toBe(true);
     expect(isValidLifecycleTransition('CANDIDATE', 'PUBLISHED')).toBe(false);
     expect(isValidLifecycleTransition('PUBLISHED', 'APPROVED')).toBe(false);
+  });
+
+  it('requires every approved field claim to cite a verified source attached to that record', () => {
+    const required = ['official_name', 'country_code'];
+    const sources = new Set(['source-university']);
+    const approved = new Set(required);
+    const evidence = [
+      { field_name: 'official_name', source_id: 'source-university', verification_status: 'officially_verified', checked_at: '2026-12-14T00:00:00.000Z' },
+      { field_name: 'country_code', source_id: 'source-university', verification_status: 'officially_verified', checked_at: '2026-12-14T00:00:00.000Z' },
+    ];
+
+    expect(requiredFieldEvidenceIsBound(required, evidence, sources, approved)).toBe(true);
+    expect(requiredFieldEvidenceIsBound(required, [{ ...evidence[1], source_id: 'another-record-source' }, evidence[0]], sources, approved)).toBe(false);
+    expect(requiredFieldEvidenceIsBound(required, [{ ...evidence[1], source_id: null }, evidence[0]], sources, approved)).toBe(false);
+    expect(requiredFieldEvidenceIsBound(required, [{ ...evidence[1], verification_status: 'unverified' }, evidence[0]], sources, approved)).toBe(false);
+    expect(requiredFieldEvidenceIsBound(required, evidence, sources, new Set(['official_name']))).toBe(false);
   });
 });

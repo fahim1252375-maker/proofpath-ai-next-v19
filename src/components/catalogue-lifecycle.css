@@ -1,0 +1,15 @@
+.catalogue-lifecycle-panel{border:1px solid #d9e2e8;border-radius:12px;background:#f8fbfc;padding:16px;margin-top:18px}
+.catalogue-lifecycle-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.catalogue-lifecycle-heading h4{margin:5px 0 0;font-size:17px;color:#19334b}
+.catalogue-lifecycle-state,.catalogue-lifecycle-note{font-size:12px;line-height:1.55;color:#617282}
+.catalogue-lifecycle-gates{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.catalogue-lifecycle-gates>li{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid #e3e9ed;border-radius:8px;padding:10px}
+.catalogue-lifecycle-gates>li>span{display:flex;flex:none;margin-top:1px}
+.catalogue-lifecycle-gates .is-allowed>span{color:#147754}
+.catalogue-lifecycle-gates .is-blocked>span{color:#87651a}
+.catalogue-lifecycle-gates b{font-size:11px;color:#263d52}
+.catalogue-lifecycle-gates ul{margin:5px 0 0;padding-left:18px;color:#687888;font-size:11px;line-height:1.5}
+.catalogue-lifecycle-panel .field{margin:12px 0}
+.catalogue-lifecycle-panel button{margin-right:8px;margin-top:4px}
+.catalogue-lifecycle-note{display:flex;gap:6px;align-items:flex-start}
+@media(max-width:640px){.catalogue-lifecycle-panel{padding:12px}.catalogue-lifecycle-heading{align-items:flex-start}.catalogue-lifecycle-panel button{width:100%;margin:7px 0 0}}
