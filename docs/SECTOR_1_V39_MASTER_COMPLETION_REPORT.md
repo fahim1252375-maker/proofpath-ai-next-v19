@@ -27,7 +27,7 @@ Date: 2026-12-14. This continues the V38 implementation; it is not a production 
 | Payment/storage/scanner/OCR | Architecture and local tests exist; no live provider verification. |
 | Catalogue/Visa governance | Review-first; no records published. |
 | AI/RAG/MCP | Published-record controls retained; no live provider call or human-labelled benchmark. |
-| Sector 2 frontend | Student Journey page/route/sidebar integrated and built; remaining Sector 2 screens and authenticated end-to-end QA are outstanding. |
+| Sector 2 frontend | Student Journey and owner-only institution verification are integrated and built; remaining Sector 2 screens and authenticated end-to-end QA are outstanding. |
 | Database | Fresh disposable V39 database replayed migrations 0001–0066; second run was a no-op. |
 | Authenticated QA | Server synthetic tests exist; browser roles not run. |
 | Production operations | Runbooks exist; schedules, backups, monitoring and production providers not configured. |
