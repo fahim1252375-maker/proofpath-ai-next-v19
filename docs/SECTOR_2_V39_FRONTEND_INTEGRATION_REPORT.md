@@ -8,7 +8,7 @@ The separate Sector 2 V38 reports and worktree status were reviewed read-only. S
 
 ## Current integration state
 
-The frontend/API mapping is documented in `SECTOR_1_V37_API_INTEGRATION_CONTRACT.md`, `SECTOR_1_V37_FRONTEND_INTEGRATION_MATRIX.md` and `SECTOR_2_V38_API_INTEGRATION_REPORT.md`. The current backend checkout build passes, but its globe bundle remains static and the full Sector 2 implementation is not reconciled into the same checkout. Authenticated UI-to-API flows were not run.
+The frontend/API mapping is documented in `SECTOR_1_V37_API_INTEGRATION_CONTRACT.md`, `SECTOR_1_V37_FRONTEND_INTEGRATION_MATRIX.md` and `SECTOR_2_V38_API_INTEGRATION_REPORT.md`. The current checkout build passes, but its globe bundle remains static and the full Sector 2 implementation is not reconciled into the same checkout. The pre-staged `src/components/CommercialAdminPages.tsx` change was included in the backend/docs commit; remaining frontend deltas are not in the PR. Authenticated UI-to-API flows were not run.
 
 ## Required frontend completion
 
