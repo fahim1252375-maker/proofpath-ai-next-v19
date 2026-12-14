@@ -4,6 +4,7 @@
 
 - Branch: `codex/proofpath-final-free-staging-readiness`.
 - Verified base and latest merged integration commit: `30eb8eccee423de0eb140b2d79bc8de1d53cf6d2` (PR #20 merged into `codex/v9-completion-20261208`).
+- Implementation commit: `b6ebf9efa20e0385b2f1d23a9b1b7cbed6d663ff`; Draft PR #21: https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/21.
 - Current work is limited to five files: one front-end font preload, a Student discovery race fix, and three QA/upgrade-harness corrections. No package, server, migration SQL, research evidence, or backend route was changed.
 - Final source verification: production build passed; full server suite previously passed (83 files, 303 tests passed; one file and two tests skipped); disposable PostgreSQL replay/upgrade/backup/restore passed through migration 0068; `npm audit` reported zero vulnerabilities.
 - Current broad browser audit: 332 checks passed, zero failures; 25 Axe routes; zero serious/critical findings; Student access to admin routes remained denied. Focused Student, Agency, Institution, Pathfinder, Document Intelligence, visa, commercial roadmap and Globe tests passed at the widths listed in the [QA report](05_AUTHENTICATED_QA_REPORT.md).
