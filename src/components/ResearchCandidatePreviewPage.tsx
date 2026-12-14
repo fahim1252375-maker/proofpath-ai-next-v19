@@ -12,7 +12,7 @@ type PreviewCandidate = { previewId: string; type: PreviewType; title: string; c
 type PreviewResponse = { preview: true; label: string; candidates: PreviewCandidate[]; counts: { universities: number; programmes: number; scholarships: number; total: number } };
 const categoryLabel: Record<PreviewType, string> = { university: 'Universities', programme: 'Programmes', scholarship: 'Scholarships & awards' };
 const compareField: Record<PreviewType, AcademicSelectionField> = { university: 'previewCompareUniversities', programme: 'previewComparePrograms', scholarship: 'previewCompareScholarships' };
-const emptySelection = (): AcademicSelection => ({ savedUniversities: [], savedPrograms: [], compareUniversities: [], comparePrograms: [], previewCompareUniversities: [], previewComparePrograms: [], previewCompareScholarships: [] });
+const emptySelection = (): AcademicSelection => ({ savedUniversities: [], savedPrograms: [], compareUniversities: [], comparePrograms: [], compareScholarships: [], previewCompareUniversities: [], previewComparePrograms: [], previewCompareScholarships: [] });
 
 export function ResearchCandidatePreviewPage() {
   const { previewId } = useParams(); const { user } = useAuth();

@@ -1,0 +1,34 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AlertTriangle, CheckCheck, Clock3, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../auth';
+import { api } from '../lib/api';
+import { Button, Card, Eyebrow, StatePanel } from './ui';
+import './catalogue-corrections.css';
+
+type ReportStatus = 'submitted' | 'under_review' | 'resolved' | 'not_actionable';
+type Report = { id:string;record_type:'university'|'program'|'scholarship';record_id:string;issue_type:string;field_name:string|null;source_id:string|null;explanation:string;status:ReportStatus;submitted_at:string;updated_at:string;record_title:string|null;source_url:string|null;submitter_email:string|null;history:Array<{id:string;actor_email:string|null;event_type:string;from_status:string|null;to_status:string;reviewer_note:string;created_at:string}> };
+const issueLabel=(value:string)=>({incorrect_information:'Incorrect information',broken_official_source:'Broken official source',outdated_information:'Possibly outdated',conflicting_information:'Conflicting information'}[value]??value.replaceAll('_',' '));
+const statusLabel=(value:string)=>value.replaceAll('_',' ');
+const detailPath=(report:Report)=>report.record_type==='university'?`/app/universities/${report.record_id}`:report.record_type==='program'?`/app/programs/${report.record_id}`:`/app/scholarships/${report.record_id}`;
+const nextStatuses:Record<ReportStatus,ReportStatus[]>={submitted:['under_review','not_actionable'],under_review:['resolved','not_actionable'],resolved:['under_review'],not_actionable:['under_review']};
+
+export function AdminCatalogueCorrectionsPage(){
+ const {user}=useAuth();
+ const [reports,setReports]=useState<Report[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busyId,setBusyId]=useState(''),[includeClosed,setIncludeClosed]=useState(false),[notes,setNotes]=useState<Record<string,string>>({});
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const query=includeClosed?'?all=true':'';const result=await api<{reports:Report[]}>(`/admin/catalogue-corrections${query}`);setReports(result.reports)}catch(cause){setError(cause instanceof Error?cause.message:'Could not load correction reports.')}finally{setLoading(false)}},[includeClosed]);
+ useEffect(()=>{if(user?.role==='admin')void load();else setLoading(false)},[user?.role,load]);
+ async function review(report:Report,status:ReportStatus){const reviewerNote=notes[report.id]?.trim()??'';if(reviewerNote.length<10){setNotice('Add a review note of at least 10 characters before saving.');return;}setBusyId(report.id);setNotice('');try{await api(`/admin/catalogue-corrections/${report.id}`,{method:'PATCH',body:JSON.stringify({status,reviewerNote})});setNotice(`Report status saved: ${statusLabel(status)}. The catalogue record was not changed.`);setNotes(current=>({...current,[report.id]:''}));await load()}catch(cause){setNotice(cause instanceof Error?cause.message:'Could not save the reviewer decision.')}finally{setBusyId('')}}
+ if(user?.role!=='admin')return <div className="page-content"><StatePanel tone="error" title="Administrator access required" text="Correction reports and reviewer notes are private to authorized administrators."/></div>;
+ return <div className="page-content catalog-page"><div className="page-heading"><div><Eyebrow>ADMINISTRATION · EVIDENCE PASSPORT</Eyebrow><h1>Catalogue correction reports</h1><p>Review student-submitted concerns about published catalogue records. A report never edits, approves, or republishes catalogue data.</p></div><Button variant="secondary" disabled={loading} onClick={()=>void load()}><RefreshCw size={14}/> Refresh</Button></div>
+  <Card className="correction-queue-tools"><label><input type="checkbox" checked={includeClosed} onChange={event=>setIncludeClosed(event.target.checked)}/> Include resolved and not-actionable reports</label><span>{reports.length} report{reports.length===1?'':'s'}{includeClosed?'':' awaiting review'}</span></Card>
+  {notice&&<p className="inline-notice catalog-correction-notice" role="status">{notice}</p>}{error?<StatePanel tone="error" title="Correction queue unavailable" text={error}/>:loading?<StatePanel tone="loading" title="Loading correction reports" text="Retrieving private report history…"/>:reports.length?<div className="catalog-correction-admin-list">{reports.map(report=><Card className="catalog-correction-admin-card" key={report.id}>
+   <div className="catalog-correction-admin-head"><div><Eyebrow>{report.record_type.toUpperCase()} · {issueLabel(report.issue_type)}</Eyebrow><h2><Link to={detailPath(report)}>{report.record_title||'Published catalogue record'}</Link></h2></div><span className="correction-status-tag">{statusLabel(report.status)}</span></div>
+   <div className="correction-report-meta"><span>{report.field_name?.replaceAll('_',' ')||'Source report'}</span><span>Submitted {new Date(report.submitted_at).toLocaleString()}</span><span>By {report.submitter_email||'Account removed'}</span>{report.source_url&&<a href={report.source_url} target="_blank" rel="noreferrer">Open reported source</a>}</div>
+   <p><b>Student explanation</b><br/>{report.explanation}</p>
+   {report.history.length>0&&<ol className="correction-history" aria-label="Reviewer decision history">{report.history.map(event=><li key={event.id}><b>{event.event_type==='report_submitted'?'Report submitted':`${statusLabel(event.from_status??'')} → ${statusLabel(event.to_status)}`}</b>{event.actor_email?` · ${event.actor_email}`:''} · {new Date(event.created_at).toLocaleString()}{event.reviewer_note&&<p>{event.reviewer_note}</p>}</li>)}</ol>}
+   <form className="correction-review-form" onSubmit={event=>event.preventDefault()}><label className="field"><span>Reviewer rationale</span><textarea rows={2} minLength={10} maxLength={2000} value={notes[report.id]??''} onChange={event=>setNotes(current=>({...current,[report.id]:event.target.value}))} placeholder="Record what was checked and why this status is appropriate." required/></label><span className="correction-status-actions">{nextStatuses[report.status].map(status=><Button key={status} variant={status==='resolved'?'primary':'secondary'} disabled={busyId===report.id} onClick={()=>void review(report,status)}>{status==='under_review'?<><Clock3 size={13}/> Start or reopen</>:status==='resolved'?<><CheckCheck size={13}/> Resolve</>:<><AlertTriangle size={13}/> Not actionable</>}</Button>)}</span></form>
+  </Card>)}</div>:<StatePanel title="No correction reports" text="Student-submitted reports for published catalogue records will appear here for human review."/>}
+  <p className="catalog-caution"><ShieldCheck size={14}/> Status decisions are recorded in an immutable history and audit log. They do not modify the catalogue record or its publication state.</p>
+ </div>;
+}

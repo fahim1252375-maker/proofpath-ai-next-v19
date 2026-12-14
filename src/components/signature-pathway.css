@@ -1,0 +1,115 @@
+.atlas-signature-pathway {
+  --journey-ink: #f4f7f7;
+  --journey-muted: #aab8c8;
+  --journey-line: rgba(198, 220, 233, .16);
+  --journey-mint: #a8f0df;
+  background: radial-gradient(ellipse at 80% 14%, rgba(54, 123, 139, .2), transparent 38%), #0b1730;
+  color: var(--journey-ink);
+  overflow: hidden;
+  padding: clamp(76px, 9vw, 124px) clamp(22px, 7vw, 105px);
+  position: relative;
+}
+
+.atlas-signature-pathway::before {
+  border: 1px solid rgba(168, 240, 223, .08);
+  border-radius: 50%;
+  content: "";
+  height: 700px;
+  pointer-events: none;
+  position: absolute;
+  right: -350px;
+  top: 210px;
+  width: 700px;
+}
+
+.atlas-signature-head,
+.atlas-signature-tabs,
+.atlas-signature-panel { margin-inline: auto; max-width: 1240px; position: relative; }
+.atlas-signature-head { max-width: 750px; }
+.atlas-signature-head .atlas-public-eyebrow { color: #91d9ce; }
+.atlas-signature-head h2 { color: var(--journey-ink); font: 400 clamp(40px, 6vw, 76px)/.98 "Instrument Serif", Georgia, serif; letter-spacing: -.055em; margin: 17px 0 18px; }
+.atlas-signature-head h2 em { color: #aab9da; }
+.atlas-signature-head p { color: var(--journey-muted); font: 14px/1.75 "Sora", Inter, system-ui, sans-serif; margin: 0; max-width: 580px; }
+
+.atlas-signature-tabs { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 34px; }
+.atlas-signature-tabs button { align-items: center; background: rgba(255, 255, 255, .045); border: 1px solid var(--journey-line); border-radius: 10px; color: #d2dce5; cursor: pointer; display: flex; gap: 11px; justify-content: flex-start; min-height: 52px; padding: 0 16px; text-align: left; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.atlas-signature-tabs button > svg:last-child { margin-left: auto; }
+.atlas-signature-tabs button:hover { background: rgba(255, 255, 255, .09); transform: translateY(-1px); }
+.atlas-signature-tabs button[aria-selected="true"] { background: rgba(168, 240, 223, .12); border-color: rgba(168, 240, 223, .6); color: #fff; }
+.atlas-signature-tabs button[aria-selected="true"] > svg:first-child { color: var(--journey-mint); }
+.atlas-signature-tabs button:focus-visible,
+.atlas-signature-rail button:focus-visible,
+.atlas-signature-cta:focus-visible { outline: 3px solid var(--journey-mint); outline-offset: 3px; }
+.atlas-signature-tabs span { font: 600 11px/1.3 "Sora", Inter, system-ui, sans-serif; }
+
+.atlas-signature-panel { border: 1px solid rgba(198, 220, 233, .2); border-radius: 18px; display: grid; grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr); margin-top: 16px; min-height: 480px; overflow: hidden; }
+.atlas-signature-rail-wrap { background: linear-gradient(150deg, #121f3b, #182d49 72%, #16354b); min-width: 0; overflow: hidden; padding: 24px 22px 20px; position: relative; }
+.atlas-signature-rail-wrap::before { background-image: linear-gradient(rgba(187, 218, 231, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(187, 218, 231, .045) 1px, transparent 1px); background-size: 32px 32px; content: ""; inset: 0; mask-image: linear-gradient(135deg, #000, transparent 88%); pointer-events: none; position: absolute; }
+.atlas-signature-rail-head { align-items: center; color: #b8c8d8; display: flex; font: 700 8px/1.3 "Sora", Inter, system-ui, sans-serif; justify-content: space-between; letter-spacing: .12em; position: relative; z-index: 1; }
+.atlas-signature-rail-head small { color: #a9b8c7; font: 9px/1.3 ui-monospace, SFMono-Regular, monospace; letter-spacing: .04em; }
+.atlas-signature-orbit { border: 1px solid rgba(117, 220, 199, .3); border-radius: 50%; height: 390px; left: 50%; pointer-events: none; position: absolute; top: 49%; transform: translate(-50%, -50%) rotate(-24deg); width: 500px; }
+.atlas-signature-orbit::before,
+.atlas-signature-orbit::after { border: 1px solid rgba(134, 160, 210, .2); border-radius: 50%; content: ""; inset: 20% 14%; position: absolute; transform: rotate(47deg); }
+.atlas-signature-orbit::after { inset: 31% 5%; transform: rotate(-35deg); }
+.atlas-signature-orbit span,
+.atlas-signature-orbit i,
+.atlas-signature-orbit b { background: var(--journey-mint); border-radius: 50%; box-shadow: 0 0 16px rgba(168, 240, 223, .85); height: 7px; left: 29%; position: absolute; top: 22%; width: 7px; }
+.atlas-signature-orbit i { background: #d8bd80; height: 5px; left: 72%; top: 64%; width: 5px; }
+.atlas-signature-orbit b { background: #91a9ea; height: 4px; left: 55%; top: 86%; width: 4px; }
+.atlas-signature-rail { display: grid; gap: 3px; margin-top: 18px; max-height: 400px; overflow: auto; padding: 3px 4px 3px 1px; position: relative; scrollbar-color: rgba(168, 240, 223, .4) transparent; scrollbar-width: thin; z-index: 1; }
+.atlas-signature-rail button { align-items: center; background: rgba(7, 18, 37, .42); border: 1px solid transparent; border-radius: 8px; color: #c3cedb; cursor: pointer; display: grid; gap: 9px; grid-template-columns: 28px minmax(0, 1fr) auto; min-height: 40px; padding: 6px 9px; text-align: left; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.atlas-signature-rail button:hover { background: rgba(255, 255, 255, .085); }
+.atlas-signature-rail button.is-selected { background: rgba(168, 240, 223, .13); border-color: rgba(168, 240, 223, .46); color: #fff; }
+.atlas-signature-node { align-items: center; border: 1px solid rgba(168, 240, 223, .4); border-radius: 50%; color: var(--journey-mint); display: grid; font: 9px ui-monospace, SFMono-Regular, monospace; height: 25px; justify-items: center; width: 25px; }
+.atlas-signature-step-name { font: 500 10px/1.4 "Sora", Inter, system-ui, sans-serif; }
+.atlas-signature-step-state { color: #9bb7b4; font: 8px/1.25 "Sora", Inter, system-ui, sans-serif; text-align: right; }
+.atlas-signature-step-state.state-unavailable { color: #e6c28f; }
+.atlas-signature-step-state.state-guidance { color: #b9c6e5; }
+
+.atlas-signature-detail { align-content: start; background: linear-gradient(145deg, rgba(17, 32, 56, .98), rgba(10, 23, 44, .98)); display: flex; flex-direction: column; min-width: 0; padding: clamp(24px, 4vw, 48px); position: relative; }
+.atlas-signature-detail::before { background: radial-gradient(ellipse at 84% 7%, rgba(45, 151, 141, .14), transparent 35%); content: ""; inset: 0; pointer-events: none; position: absolute; }
+.atlas-signature-detail > * { position: relative; }
+.atlas-signature-detail-top { align-items: flex-start; color: #93aaa9; display: flex; flex-wrap: wrap; font: 700 8px/1.5 "Sora", Inter, system-ui, sans-serif; gap: 12px; justify-content: space-between; letter-spacing: .11em; }
+.atlas-signature-state { align-items: center; border: 1px solid rgba(168, 240, 223, .32); border-radius: 999px; color: #b8ecde; display: inline-flex; font: 500 8px/1.3 "Sora", Inter, system-ui, sans-serif; gap: 5px; letter-spacing: 0; padding: 5px 8px; }
+.atlas-signature-state.state-unavailable { border-color: rgba(230, 194, 143, .4); color: #e6c28f; }
+.atlas-signature-state.state-guidance { border-color: rgba(185, 198, 229, .35); color: #c8d1ed; }
+.atlas-signature-detail h3 { color: #f8faf8; font: 400 clamp(32px, 4vw, 50px)/1.02 "Instrument Serif", Georgia, serif; letter-spacing: -.045em; margin: 30px 0 12px; max-width: 620px; }
+.atlas-signature-purpose { color: #c7d2dd; font: 13px/1.7 "Sora", Inter, system-ui, sans-serif; margin: 0; max-width: 600px; }
+.atlas-signature-action,
+.atlas-signature-evidence { border-top: 1px solid var(--journey-line); margin-top: 22px; padding-top: 16px; }
+.atlas-signature-action small,
+.atlas-signature-evidence small { color: #8bd9cb; display: block; font: 700 8px/1.4 "Sora", Inter, system-ui, sans-serif; letter-spacing: .14em; }
+.atlas-signature-action p,
+.atlas-signature-evidence p { color: #d5dde5; font: 11px/1.65 "Sora", Inter, system-ui, sans-serif; margin: 7px 0 0; max-width: 620px; }
+.atlas-signature-evidence p { color: #aab8c8; }
+.atlas-signature-cta { align-items: center; align-self: flex-start; background: var(--journey-mint); border-radius: 8px; color: #0b1730 !important; display: inline-flex; font: 700 10px/1.2 "Sora", Inter, system-ui, sans-serif; gap: 12px; margin-top: 23px; padding: 12px 14px; text-decoration: none; }
+.atlas-signature-cta:hover { background: #c6faee; }
+.atlas-signature-unavailable { align-items: flex-start; color: #e7c794; display: flex; font: 10px/1.55 "Sora", Inter, system-ui, sans-serif; gap: 7px; margin-top: 22px; max-width: 520px; }
+.atlas-signature-unavailable svg,
+.atlas-signature-boundary svg { flex: 0 0 auto; }
+.atlas-signature-boundary { align-items: flex-start; border-top: 1px solid var(--journey-line); color: #9cacc0; display: flex; font: 9px/1.6 "Sora", Inter, system-ui, sans-serif; gap: 8px; margin: auto 0 0; padding-top: 18px; }
+.atlas-signature-boundary svg { color: #8bd9cb; margin-top: 1px; }
+
+@media (max-width: 780px) {
+  .atlas-signature-panel { grid-template-columns: minmax(0, 1fr); }
+  .atlas-signature-rail-wrap { padding: 21px 18px; }
+  .atlas-signature-rail { max-height: 430px; }
+  .atlas-signature-detail { min-height: 390px; }
+}
+@media (max-width: 540px) {
+  .atlas-signature-pathway { padding: 68px 16px; }
+  .atlas-signature-rail { max-height: none; overflow: visible; }
+  .atlas-signature-tabs { gap: 6px; margin-top: 25px; }
+  .atlas-signature-tabs button { align-items: flex-start; flex-direction: column; gap: 7px; justify-content: center; min-height: 74px; padding: 9px; }
+  .atlas-signature-tabs button > svg:last-child { display: none; }
+  .atlas-signature-tabs span { font-size: 9px; }
+  .atlas-signature-rail button { gap: 7px; grid-template-columns: 26px minmax(0, 1fr) auto; min-height: 44px; padding-inline: 6px; }
+  .atlas-signature-step-name { font-size: 9px; }
+  .atlas-signature-step-state { font-size: 7px; max-width: 58px; }
+  .atlas-signature-detail { min-height: 0; padding: 23px 18px; }
+  .atlas-signature-detail-top { flex-direction: column; gap: 8px; }
+  .atlas-signature-boundary { margin-top: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-signature-pathway *, .atlas-signature-pathway *::before, .atlas-signature-pathway *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

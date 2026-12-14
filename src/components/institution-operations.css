@@ -1,0 +1,35 @@
+.institution-ops{display:grid;gap:1.1rem;margin-top:1.15rem;padding:clamp(1rem,2.4vw,1.5rem);border:1px solid rgba(112,149,215,.28);border-radius:24px;background:linear-gradient(145deg,rgba(16,31,56,.98),rgba(10,20,39,.98));color:#eef4ff;box-shadow:0 22px 65px rgba(2,8,23,.25)}
+.institution-ops__header,.institution-ops__section-title,.institution-ops__summary-title{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.institution-ops__header h3{margin:.3rem 0;font-size:clamp(1.2rem,2vw,1.55rem)}
+.institution-ops__header p,.institution-ops__section-title p,.institution-ops__summary>p{margin:.3rem 0;color:#aabbd6;line-height:1.55;font-size:.88rem;max-width:75ch}
+.institution-ops__summary,.institution-ops__section{padding:1rem;border:1px solid rgba(128,157,205,.18);border-radius:17px;background:rgba(255,255,255,.025)}
+.institution-ops__summary-title,.institution-ops__section-title{justify-content:flex-start;color:#bfd5ff}
+.institution-ops__metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0}
+.institution-ops__metrics article{display:grid;gap:.35rem;padding:.8rem;border-radius:12px;background:rgba(78,111,166,.14)}
+.institution-ops__metrics span,.institution-ops__record small{color:#aabbd6;font-size:.78rem}
+.institution-ops__metrics strong{font-size:1.35rem;color:#f7faff}
+.institution-ops__section h4{margin:0;color:#f4f7ff;font-size:1.02rem;text-transform:capitalize}
+.institution-ops__form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:1rem}
+.institution-ops__form label,.institution-ops__record label{display:grid;gap:.35rem;color:#c8d6eb;font-size:.8rem;min-width:0}
+.institution-ops input,.institution-ops select,.institution-ops textarea{width:100%;min-width:0;border:1px solid rgba(143,170,214,.3);border-radius:10px;background:#0b172b;color:#f1f6ff;padding:.7rem .75rem;font:inherit;font-size:.88rem}
+.institution-ops input:focus,.institution-ops select:focus,.institution-ops textarea:focus{outline:2px solid #8bb9ff;outline-offset:1px}
+.institution-ops textarea{resize:vertical}
+.institution-ops .is-wide{grid-column:span 2}
+.institution-ops__form>.button,.institution-ops__form>button{align-self:end;justify-self:start;min-height:42px}
+.institution-ops__records{display:grid;gap:.65rem;margin-top:1rem}
+.institution-ops__record{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem;border:1px solid rgba(137,163,205,.17);border-radius:13px;background:rgba(7,16,31,.56)}
+.institution-ops__record h5{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .3rem;color:#f0f5ff;font-size:.95rem;text-transform:capitalize}
+.institution-ops__record h5 small{font-weight:400;text-transform:none}
+.institution-ops__record p{margin:0 0 .3rem;color:#aabbd6;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.institution-ops__record a{color:#9ac4ff}
+.institution-ops__inline-select{width:min(220px,100%)}
+.institution-ops__record-actions{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+.institution-ops__record-actions label{min-width:145px}
+.institution-ops__record--admission{display:grid;grid-template-columns:minmax(130px,1fr) minmax(140px,.4fr) minmax(180px,.8fr) auto;align-items:end}
+.institution-ops__notes{min-width:0}
+.institution-ops__empty,.institution-ops__privacy{display:flex;align-items:center;gap:.5rem;color:#aabbd6;font-size:.86rem}
+.institution-ops__message{margin:0;padding:.7rem .85rem;border:1px solid rgba(83,207,161,.35);border-radius:10px;background:rgba(24,121,91,.12);color:#a8f1d5;font-size:.86rem}
+.institution-ops__message.is-error{border-color:rgba(252,126,126,.38);background:rgba(159,45,45,.12);color:#ffc0c0}
+@media(max-width:760px){.institution-ops__form{grid-template-columns:repeat(2,minmax(0,1fr))}.institution-ops__record{align-items:flex-start;flex-direction:column}.institution-ops__record-actions{width:100%;align-items:flex-start}.institution-ops__record-actions label{flex:1}.institution-ops__record--admission{display:grid;grid-template-columns:1fr 1fr}.institution-ops__notes{grid-column:1/-1}}
+@media(max-width:1024px){.institution-ops__record--admission{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.institution-ops__record--admission>div:first-child{min-width:0}.institution-ops__notes{grid-column:1/-1}.institution-ops__record--admission>button{justify-self:start}}
+@media(max-width:440px){.institution-ops__header{align-items:flex-start;flex-direction:column}.institution-ops__metrics{grid-template-columns:1fr}.institution-ops__form{grid-template-columns:1fr}.institution-ops .is-wide{grid-column:auto}.institution-ops__record--admission{grid-template-columns:1fr}.institution-ops__notes{grid-column:auto}.institution-ops__record-actions{flex-direction:column}.institution-ops__record-actions label{width:100%}}

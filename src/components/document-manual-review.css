@@ -1,0 +1,19 @@
+.document-manual-review { display: grid; gap: 10px; margin-top: 14px; }
+.document-manual-review-panel { background: #f7f9fa; border: 1px solid #dfe6ea; border-radius: 10px; display: grid; gap: 12px; padding: 14px; }
+.document-manual-review-panel > p { color: #53647a; font-size: 10px; line-height: 1.6; margin: 0; }
+.document-review-consent { align-items: flex-start; color: #45566b; display: flex; font-size: 9px; gap: 8px; line-height: 1.5; }
+.document-review-consent input { flex: 0 0 auto; margin-top: 2px; }
+.document-review-message { background: #e9f6f1; border: 1px solid #bedfd4; border-radius: 7px; color: #165b4f !important; padding: 9px 10px; }
+.document-review-message.is-error { background: #fff0ed; border-color: #e4b7ae; color: #9b4036 !important; }
+.document-review-status { align-items: center; color: #0b1730; display: flex; font-size: 9px; gap: 7px; }
+.document-review-status svg { color: #0c806f; }
+.document-review-boundary { color: #637286 !important; font-size: 8px !important; }
+.document-review-uncertainties { color: #637286; font-size: 8px; line-height: 1.5; margin: 0; padding-left: 18px; }
+.document-review-fields { display: grid; gap: 10px; }
+.document-review-fields textarea { background: #fff; border: 1px solid #d2dce4; border-radius: 7px; color: #0b1730; font: 10px/1.55 "Sora", Inter, system-ui, sans-serif; padding: 9px; resize: vertical; width: 100%; }
+.document-review-fields textarea:focus-visible,.document-review-add-field input:focus-visible { border-color: #0c927d; outline: 3px solid rgba(12, 146, 125, .2); outline-offset: 1px; }
+.document-review-add-field { align-items: end; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+.document-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.document-review-actions > * { flex: 1 1 150px; }
+.document-manual-review-panel > small { color: #637286; font-size: 8px; }
+@media (max-width: 540px) { .document-review-add-field { grid-template-columns: minmax(0, 1fr); } }

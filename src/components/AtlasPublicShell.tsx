@@ -17,7 +17,7 @@ export function AtlasPublicHeader() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-  const links = [['Product', '/product'], ['How it works', '/how-it-works'], ['Students', '/for-students'], ['Partners', '/for-universities'], ['Pricing', '/pricing'], ['Catalogue', '/universities'], ['Benchmark', '/benchmark'], ['Trust', '/trust']];
+  const links = [['Product', '/product'], ['Pathways', '#audiences'], ['How it works', '/how-it-works'], ['Students', '/for-students'], ['Agencies', '/for-consultants'], ['Partners', '/for-universities'], ['Pricing', '/pricing'], ['Catalogue', '/universities'], ['Benchmark', '/benchmark'], ['Trust', '/trust']];
   return <header className="atlas-public-header"><AtlasBrand/><nav className={`atlas-public-nav ${open ? 'is-open' : ''}`} aria-label="Public navigation">{links.map(([label, href]) => href.startsWith('#') ? location.pathname === '/' ? <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a> : <Link key={label} to={`/${href}`} onClick={() => setOpen(false)}>{label}</Link> : <Link key={label} to={href} onClick={() => setOpen(false)}>{label}</Link>)}</nav><div className="atlas-public-actions"><Link className="atlas-public-signin" to="/login">Sign in</Link><Link className="atlas-public-cta atlas-public-cta-small" to="/register">Start your path <ArrowUpRight size={14}/></Link><button type="button" className="atlas-public-menu" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? <X size={19}/> : <Menu size={19}/>}</button></div></header>;
 }
 

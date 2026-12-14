@@ -45,10 +45,11 @@ export function emailTemplate(kind: 'verification' | 'recovery' | 'password_chan
   const safeTitle = escapeHtml(title);
   const safeBody = escapeHtml(body).replace(/\r?\n/g, '<br>');
   const footer = kind === 'reminder' ? 'You received this reminder because email notifications are enabled in your ProofPath preferences.' : 'ProofPath account security notification. If you did not request this, sign in and change your password.';
+  const safeFooter = escapeHtml(footer);
   return {
     subject: `ProofPath · ${title}`,
     text: body,
-    html: `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>${safeTitle}</title></head><body><div lang="en" dir="ltr" style="font-family:Arial,sans-serif;color:#202922;line-height:1.5"><h1>${safeTitle}</h1><p>${safeBody}</p><p style="color:#53635a;font-size:13px">${escapeHtml(footer)}</p></div></body></html>`,
+    html: `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>${safeTitle}</title></head><body><div lang="en" dir="ltr" style="font-family:Arial,sans-serif;color:#202922;line-height:1.5"><h1>${safeTitle}</h1><p>${safeBody}</p><p style="color:#53635a;font-size:13px">${safeFooter}</p></div></body></html>`,
     kind,
   };
 }

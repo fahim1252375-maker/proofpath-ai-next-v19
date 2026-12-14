@@ -1,12 +1,12 @@
 export type AcademicSelectionField =
   | 'savedUniversities' | 'savedPrograms'
-  | 'compareUniversities' | 'comparePrograms'
+  | 'compareUniversities' | 'comparePrograms' | 'compareScholarships'
   | 'previewCompareUniversities' | 'previewComparePrograms' | 'previewCompareScholarships';
 export type AcademicSelection = Record<AcademicSelectionField, string[]>;
 type StoredSelections = { version: 1; users: Record<string, Partial<AcademicSelection>> };
 export const ACADEMIC_SELECTION_STORAGE_KEY = 'proofpath.academic-selection.v1';
-const fields: AcademicSelectionField[] = ['savedUniversities','savedPrograms','compareUniversities','comparePrograms','previewCompareUniversities','previewComparePrograms','previewCompareScholarships'];
-const emptySelection = (): AcademicSelection => ({ savedUniversities: [], savedPrograms: [], compareUniversities: [], comparePrograms: [], previewCompareUniversities: [], previewComparePrograms: [], previewCompareScholarships: [] });
+const fields: AcademicSelectionField[] = ['savedUniversities','savedPrograms','compareUniversities','comparePrograms','compareScholarships','previewCompareUniversities','previewComparePrograms','previewCompareScholarships'];
+const emptySelection = (): AcademicSelection => ({ savedUniversities: [], savedPrograms: [], compareUniversities: [], comparePrograms: [], compareScholarships: [], previewCompareUniversities: [], previewComparePrograms: [], previewCompareScholarships: [] });
 
 function validIds(value: unknown, limit = 200): string[] {
   if (!Array.isArray(value)) return [];
@@ -39,6 +39,16 @@ export function toggleAcademicId(userId: string, field: AcademicSelectionField, 
 export function clearAcademicIds(userId: string, field: AcademicSelectionField, storage: Pick<Storage, 'getItem' | 'setItem'>) {
   const stored = parse(storage);
   const next = { ...readAcademicSelection(userId, storage), [field]: [] };
+  stored.users[userId] = next;
+  storage.setItem(ACADEMIC_SELECTION_STORAGE_KEY, JSON.stringify(stored));
+  return next;
+}
+
+export function replaceAcademicIds(userId: string, field: AcademicSelectionField, ids: unknown, storage: Pick<Storage, 'getItem' | 'setItem'>) {
+  const stored = parse(storage);
+  const current = readAcademicSelection(userId, storage);
+  const limit = field.startsWith('compare') || field.startsWith('previewCompare') ? 4 : 200;
+  const next = { ...current, [field]: validIds(ids, limit) };
   stored.users[userId] = next;
   storage.setItem(ACADEMIC_SELECTION_STORAGE_KEY, JSON.stringify(stored));
   return next;
