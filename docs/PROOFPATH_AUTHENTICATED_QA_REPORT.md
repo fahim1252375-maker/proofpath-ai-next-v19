@@ -1,40 +1,17 @@
-# Authenticated QA Report
+# ProofPath AI Authenticated QA Report
 
 Date: 2026-12-14 (Asia/Dhaka)
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-All browser runs used local loopback services, synthetic `proofpath.invalid` accounts and disposable local PostgreSQL databases. Student and Administrator sessions were created and verified independently.
+## Evidence inherited from merged V41–V45
 
-## Full route audit
+The merged release’s authenticated Chromium audit recorded 295 checks passed, 0 failed routes, 25 accessibility routes, and zero serious/critical accessibility findings. Student and Administrator were independently exercised; Student access to administrator routes was denied. Synthetic Agency and Institution browser suites passed for CRM, institution operations, visa/pre-departure, documents, tasks and application workflows. See the retained evidence under `artifacts/v41-v45/` and the historical V41–V45 master report.
 
-- PASS: 295 route/viewport checks; zero failures.
-- PASS: 25 Axe-enabled routes; zero serious or critical accessibility findings.
-- PASS: Student requests to protected Admin routes and APIs were denied.
-- Responsive public, Student and Admin routes were captured at 360, 390, 768, 1024, 1280 and 1440 px where configured.
-- Evidence: `artifacts/v41-v45/browser-release-final2/browser-audit.json` and adjacent screenshots.
+## Current branch QA
 
-## Focused browser workflows
+The new `/roadmap` public route was tested using Playwright and Axe. It shows 27 readiness items, and the search, filters, empty state, six responsive widths (360, 390, 768, 1024, 1280, 1440 px), overflow, accessibility and page-error checks passed. Screenshots are included under `artifacts/final-zero-cost-readiness-20261214/`.
 
-| Workflow | Result | Evidence |
-|---|---|---|
-| Calendar Settings eligibility and Admin isolation | 6 checks PASS; role scans clean | `artifacts/v41-v45/browser/calendar-settings-smoke.json` |
-| Intelligence, scholarship matching and Pathfinder evidence | 11 checks PASS; six widths; light/dark Axe | `artifacts/v41-v45/browser-rerun/intelligence-matching-final7/` |
-| Pathfinder task persistence and ownership | 6 checks PASS | `artifacts/v41-v45/browser-rerun/pathfinder-tasks-final/` |
-| Agency CRM | 7 checks PASS; six widths; cleanup verified | `artifacts/v41-v45/browser-rerun/agency-crm-final/` |
-| Institution operations | 9 checks PASS; six widths; cleanup verified | `artifacts/v41-v45/browser-rerun/institution-operations-final/` |
-| Visa and pre-departure prompts | 7 checks PASS; six widths; cleanup verified | `artifacts/v41-v45/browser-rerun/visa-predeparture-final/` |
-| Document Intelligence | 6 checks PASS; ownership denial, local OCR, consent, human review, erasure/audit, Axe, six widths and cleanup | `artifacts/v41-v45/browser-rerun/document-intelligence-final2/` |
-| 3D Atlas performance | 6 checks PASS; deferred chunk, reduced-motion single frame, offscreen suspension, Axe and six widths | `artifacts/v41-v45/browser-rerun/atlas-performance-final2/` |
-| Academic shortlist/comparison | 6 checks PASS | `artifacts/v41-v45/browser-rerun/academic-shortlist/` |
-
-These checks are synthetic local browser evidence, not live-user research, provider verification, legal advice or an independent security assessment. The Document Intelligence browser test now awaits the asynchronous revoke response before reading persisted state and verifies the audit entry.
-
-
-## Verification status
-
-- **Implemented:** Report records QA results; no production code is created by this document.
-- **Locally tested:** Local synthetic Student/Admin browser suites PASS.
-- **Authenticated browser tested:** 295 route/viewport checks, 25 Axe routes; zero failed/serious/critical findings.
-- **Provider sandbox tested:** Not tested.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** External user/device study and owner-authorized staging QA remain pending.
+The current follow-up did not reauthenticate student/admin accounts or rerun the full prior role suites. Those inherited results remain evidence for the merged V41–V45 code; they are not presented as newly executed on this feature branch. No hosted account or staging session was accessed.

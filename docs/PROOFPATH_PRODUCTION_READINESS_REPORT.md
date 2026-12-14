@@ -1,18 +1,29 @@
-# Production Readiness Report
+# ProofPath AI Production Readiness Report
 
 Date: 2026-12-14 (Asia/Dhaka)
+Repository: `fahim1252375-maker/proofpath-ai-next-v19`
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation SHA: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-Local implementation, production build, automated tests, package audit, disposable migration/restore, OCR runtime, and authenticated browser QA have passed as documented in the companion reports. This does not establish production readiness.
+## Status: NOT PRODUCTION READY
 
-Release remains blocked on owner-configured OAuth credentials and encryption key, external provider sandbox checks, original RAG evaluation assets and human labels, confirmed staging database isolation, and an owner-approved staged migration/deployment plan. No Render deployment, shared Neon write, external email, payment, catalogue import, or publication was performed. The 3D chunk warning and absence of a fresh Lighthouse/CWV run remain operational follow-ups.
+Local build, test suite, dependency audit, migration/restore rehearsal and responsive roadmap QA passed as documented. PR #19 remains a draft. No Render deployment, shared Neon change, hosted test, production data access, payment, real customer email, research import, or catalogue publication occurred.
 
+## Evidence categories
 
-## Verification status
+- **Operational and verified now (local):** typechecks/build, 299 server tests, live local Ollama and ClamAV paths, migrations 0001–0067, disposable backup/restore, `/roadmap` browser/accessibility check.
+- **Ready for activation:** provider adapters and workflows requiring owner-managed credentials, deployment configuration, data and sandbox checks. No external provider sandbox is claimed live.
+- **Future commercial capabilities:** previews on `/roadmap`; no price, checkout, partnership or paid service is active.
 
-- **Implemented:** Local implementation complete for this scope; not production-ready.
-- **Locally tested:** Build, tests, audit, migration rehearsal and browser QA PASS.
-- **Authenticated browser tested:** Authenticated local Student/Admin QA PASS.
-- **Provider sandbox tested:** Not tested live.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** Provider credentials, RAG labels, staging isolation and owner release approval are required.
+## Release blockers
+
+- Prove staging database and storage isolation; inspect environment and backup/rollback plan privately; then owner-approve a specific deployment SHA.
+- Recover original RAG data and human-labeled evaluation files; independently review current source evidence before any catalogue publication.
+- Complete provider sandbox verification and configure actual provider retention/security settings.
+- Obtain legal/privacy approval and independent penetration testing.
+- Measure Lighthouse and LCP/INP/CLS on an approved staging deployment; address the 543.62 kB minified Atlas chunk warning.
+- Verify production backup/restore, monitoring, alerting, worker operations, incident response and rollback against the actual environment.
+
+The legal drafts remain non-adopted. A successful local test or green CI does not establish production readiness.

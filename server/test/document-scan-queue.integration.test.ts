@@ -60,4 +60,21 @@ describe('durable document scan queue',()=>{
     expect((await pool.query('SELECT status FROM document_scan_jobs WHERE document_id=$1',[id])).rows[0].status).toBe('not_configured');
     expect((await pool.query('SELECT malware_scan_status FROM student_documents WHERE id=$1',[id])).rows[0].malware_scan_status).toBe('not_scanned');
   });
+
+  it.skipIf(process.env.CLAMAV_LIVE_TEST!=='1')('uses the real local ClamAV service and blocks an infected document',async()=>{
+    const clean=await agent.post('/api/documents').set('x-csrf-token',csrf).send({fileName:'clamav-clean.txt',category:'other',mimeType:'text/plain',contentBase64:Buffer.from('harmless local ClamAV queue integration fixture').toString('base64')});
+    expect(clean.status).toBe(201);
+    const cleanRun=await runDocumentScanWorkerOnce();
+    expect(cleanRun).toMatchObject({claimed:true,status:'clean',attempt:1});
+
+    const eicar=['X5O!P%@AP[4\\PZX54(P^)7CC)7}','$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!','$H+H*'].join('');
+    const infected=await agent.post('/api/documents').set('x-csrf-token',csrf).send({fileName:'clamav-test-signature.txt',category:'other',mimeType:'text/plain',contentBase64:Buffer.from(eicar,'ascii').toString('base64')});
+    expect(infected.status).toBe(201);
+    const infectedRun=await runDocumentScanWorkerOnce();
+    expect(infectedRun).toMatchObject({claimed:true,status:'infected',attempt:1});
+    const id=infected.body.document.id as string;
+    expect((await pool.query('SELECT status FROM document_scan_jobs WHERE document_id=$1',[id])).rows[0].status).toBe('infected');
+    expect((await pool.query('SELECT malware_scan_status FROM student_documents WHERE id=$1',[id])).rows[0].malware_scan_status).toBe('infected');
+    expect((await agent.get(`/api/documents/${id}/download`)).status).toBe(423);
+  });
 });

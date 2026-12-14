@@ -2,12 +2,14 @@
 
 Date: 2026-12-14 (Asia/Dhaka)
 
+> Historical milestone snapshot. PR #18 was still a draft when this report was first written; it has since merged at `0ddf314c7517405bee430b55fd8f6193c30a7f3c`. The current follow-up is on `codex/proofpath-final-zero-cost-readiness`, implementation commit `7e92f2ad3aae084a276f482ad50719ff81b67070`, with draft PR [#19](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19). Current statuses and follow-up evidence are in [the final master report](PROOFPATH_FINAL_MASTER_COMPLETION_REPORT.md).
+
 ## Delivery status
 
 - Repository: `fahim1252375-maker/proofpath-ai-next-v19`.
 - Branch: `codex/proofpath-v41-v45-final-release`.
 - Base: V40 merge `1462e4acb67ff40a48ff08f14c518bd829b36e6d` on `codex/v9-completion-20261208`.
-- Local implementation, verification and authorized GitHub delivery are complete. Commits `b46ab87cf1ddd5075cc6c0ad9541d9edc0d39221` and `d7f35b3d591f51a3ebb0299e36dac0e33041eda4` are pushed; draft PR [#18](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/18) targets the verified V40 base. CI now installs Chromium for PDF exports; both verify runs and both Gitleaks scans passed on the latest implementation commit. Local production build and all 262 server tests in CI scope passed on disposable PostgreSQL. Merge, staging and production deployment are not authorized.
+- Local V41–V45 implementation, verification and GitHub delivery were completed. Commits `b46ab87cf1ddd5075cc6c0ad9541d9edc0d39221` and `d7f35b3d591f51a3ebb0299e36dac0e33041eda4` were pushed; PR #18 later merged at `0ddf314c7517405bee430b55fd8f6193c30a7f3c`. CI installed Chromium for PDF exports; both verify runs and both Gitleaks scans passed on the final V41–V45 implementation commit. That merge did not deploy staging or production.
 
 ## Implemented
 

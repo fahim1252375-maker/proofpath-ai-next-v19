@@ -1,26 +1,21 @@
-# Database Migration Report
+# ProofPath AI Database and Migration Report
 
 Date: 2026-12-14 (Asia/Dhaka)
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-Migration `0067_calendar_oauth_connections.sql` creates:
+## Migration set
 
-- `calendar_oauth_states`: expiring state hash, user/session binding, encrypted PKCE verifier, and consumed timestamp.
-- `calendar_connections`: per-user/provider encrypted OAuth tokens, granted scopes, expiration and timestamps.
-- `calendar_task_event_links`: user/provider/task mapping with a composite ownership foreign key to `pathfinder_tasks`.
+The repository contains migrations `0001`–`0067`. This branch adds no schema migration. It refactors the runner so each migration SQL and its ledger row commit together, with advisory lock handling and a testable pool/directory boundary.
 
-The matching Drizzle schema declarations were added. Migration ledger count after applying migrations 0001–0067: 67. A second migration run applied zero additional migrations. Tests and schema verification ran on disposable local PostgreSQL only.
+## Disposable local PostgreSQL results
 
-A custom-format dump of the local integration database restored into a newly created disposable database. The restored database contained 67 migration ledger entries and all 3 calendar tables. Dump SHA-256: `2096079b3f63cb248040ff0f4ec83dc6bc22f59d4296411770e0de277d03edea`. Temporary dump is outside the repository at `/tmp/proofpath-v41-v45-rehearsal.dump` and is not part of release contents.
+- Fresh migration replay: `0001`–`0067` applied successfully; a repeat applied zero.
+- Upgrade rehearsal on a fresh loopback `proofpath_upgrade66` database: 66-row starting ledger; applied only `0067_calendar_oauth_connections.sql`; second run applied zero; final ledger 67; all three calendar tables verified.
+- Migration runner integration tests cover failure rollback, corrected retry, and repeat no-op.
+- Local custom-format backup: 604,085 bytes, SHA-256 `380e94871af360ae8b33e174d522d0a53f5d3b6e20cc802782b5fb20e8409c62`. Archive listing and checksum matched. Restore into fresh disposable `proofpath_restore_test` succeeded and verified 67 migration rows.
+- Dump and checksum were stored in the operating-system temporary directory, outside the repository. Runbook: [LOCAL_BACKUP_RESTORE.md](LOCAL_BACKUP_RESTORE.md).
 
-No migration was run against Neon, Render, staging, or production.
-
-
-## Verification status
-
-- **Implemented:** Migration 0067 and matching Drizzle schema implemented.
-- **Locally tested:** Migrations 0001–0067 replay/no-op and dump restore PASS on disposable PostgreSQL.
-- **Authenticated browser tested:** Browser routes exercised locally; no shared database touched.
-- **Provider sandbox tested:** Not applicable; no provider sandbox.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** Hosted schema application awaits confirmed isolated staging and owner approval.
+An initial rehearsal attempt without `DATABASE_URL` failed at startup; another reuse of an already-upgraded test DB failed its deliberate 66-row precondition. The explicitly disposable DB was recreated and the clean 0066→0067 rehearsal passed. No production or shared database was accessed or modified.

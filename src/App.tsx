@@ -8,6 +8,7 @@ import { AtlasPublicHeader, AtlasPublicFooter } from './components/AtlasPublicSh
 const LandingPage=lazy(()=>import('./components/AtlasPublicSite').then(m=>({default:m.AtlasHomePage})));
 const ContactPage=lazy(()=>import('./components/PublicSite').then(m=>({default:m.ContactPage})));
 const BusinessPage=lazy(()=>import('./components/BusinessPages').then(m=>({default:m.BusinessPage})));
+const CommercialReadinessPage=lazy(()=>import('./components/CommercialReadinessPage').then(m=>({default:m.CommercialReadinessPage})));
 const PublicCataloguePage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicCataloguePage})));
 const PublicRecordDetail=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicRecordDetail})));
 const PublicAboutPage=lazy(()=>import('./components/PublicCataloguePages').then(m=>({default:m.PublicAboutPage})));
@@ -106,6 +107,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
  <Route path="/for-universities" element={<PublicLayout><BusinessPage page="universities"/></PublicLayout>}/>
  <Route path="/for-consultants" element={<PublicLayout><BusinessPage page="consultants"/></PublicLayout>}/>
  <Route path="/pricing" element={<PublicLayout><BusinessPage page="pricing"/></PublicLayout>}/>
+ <Route path="/roadmap" element={<PublicLayout><CommercialReadinessPage/></PublicLayout>}/>
  <Route path="/trust" element={<PublicLayout><BusinessPage page="trust"/></PublicLayout>}/>
  <Route path="/faq" element={<PublicLayout><BusinessPage page="faq"/></PublicLayout>}/>
  <Route path="/ai-architecture" element={<PublicLayout><BusinessPage page="ai"/></PublicLayout>}/>

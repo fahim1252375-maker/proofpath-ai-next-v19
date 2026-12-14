@@ -1,5 +1,7 @@
 # External Provider Report
 
+> Historical V41–V45 provider snapshot. Since then, ClamAV was exercised against an isolated local Docker service and local Ollama against an already-installed model. Current levels and external blockers are in [provider integration](PROOFPATH_PROVIDER_INTEGRATION_REPORT.md). No hosted provider is claimed live.
+
 Date: 2026-12-14 (Asia/Dhaka)
 
 ## Implemented or already present
