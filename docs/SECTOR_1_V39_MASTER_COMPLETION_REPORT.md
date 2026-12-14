@@ -31,7 +31,7 @@ Date: 2026-12-14. This continues the V38 implementation; it is not a production 
 | Database | Fresh disposable V39 database replayed migrations 0001–0066; second run was a no-op. |
 | Authenticated QA | Server synthetic tests exist; browser roles not run. |
 | Production operations | Runbooks exist; schedules, backups, monitoring and production providers not configured. |
-| GitHub delivery | Backend/docs commits `604334d` and `7ffdb05` pushed; draft PR #13 is open. |
+| GitHub delivery | Commits `604334d`, `7ffdb05`, `c2a251c`, `d94a009`, `ef50997` and `37e03d9` are pushed; draft PR #13 is open. |
 
 ## Changed files and final state
 
