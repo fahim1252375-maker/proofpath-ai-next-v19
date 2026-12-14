@@ -17,6 +17,13 @@ The Sector 1 backend remains the PR #13 implementation. V40 reconciles its exist
 
 ## Delivery and readiness
 
+- Branch: `codex/proofpath-v40-full-reconciliation`.
+- HEAD: `ada4ee77d21d2475c8333f5ab22f685db10c280e`.
+- V40 delivery: [draft PR #14](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/14) against `codex/v9-completion-20261208`.
+- PR #13 remains open and unchanged at `bd0521320f9e0169dbb5115ff1dc883bb58ab13b`.
+- Commit contains 105 reviewed files. `package-lock.json`, migrations, default branch, and source worktrees were not changed by V40.
+- Worktree was clean immediately after the V40 implementation commit.
+
 No production services, shared databases, live payment, or real customer email were used. Provider-dependent live verification, independent penetration testing, final V40 push/PR verification, and production operations remain gated. The production-readiness status is **BLOCKED** pending owner actions listed in `PROOFPATH_V40_OWNER_ACTION_REGISTER.md`.
 
-The exact final Git commit, test count, changed-file inventory, and draft PR URL must be recorded after the final test and GitHub delivery steps.
+The GitHub PR is a draft and is not merged.
