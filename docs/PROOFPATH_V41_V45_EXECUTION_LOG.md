@@ -36,4 +36,4 @@ Date: 2026-12-14 (Asia/Dhaka)
 
 - Added Playwright Chromium installation to `.github/workflows/ci.yml`, matching the browser dependency required by the CV and writing PDF routes exercised in CI.
 - Rebuilt production successfully and reran all server CI tests using disposable PostgreSQL 17.6: 70 files and 262 tests passed. The two affected integration files passed separately (28 tests).
-- No application PDF behavior changed. GitHub CI must rerun on the pushed follow-up commit to verify the runner installation end to end.
+- No application PDF behavior changed. Follow-up commit `d7f35b3d591f51a3ebb0299e36dac0e33041eda4` passed both GitHub verify runs and both Gitleaks scans; CI installed Chromium and completed build, migrations, all 262 server tests and dependency audits.
