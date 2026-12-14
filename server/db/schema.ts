@@ -591,3 +591,13 @@ export const dataRetentionAuditEvents=pgTable('data_retention_audit_events',{
 export const dataDeletionEvidence=pgTable('data_deletion_evidence',{
   id:uuid().defaultRandom().primaryKey(),subjectType:text('subject_type').notNull(),subjectIdHash:char('subject_id_hash',{length:64}).notNull(),scope:text().notNull(),evidence:jsonb().notNull().default({}),actorId:uuid('actor_id').references(()=>users.id,{onDelete:'set null'}),completedAt:timestamp('completed_at',{withTimezone:true}).notNull().defaultNow(),
 },t=>[index('data_deletion_evidence_completed_idx').on(t.completedAt)]);
+
+export const calendarOAuthStates=pgTable('calendar_oauth_states',{
+  stateHash:text('state_hash').primaryKey(),userId:uuid('user_id').notNull().references(()=>users.id,{onDelete:'cascade'}),sessionId:uuid('session_id').notNull().references(()=>sessions.id,{onDelete:'cascade'}),provider:text().notNull(),codeVerifierCiphertext:text('code_verifier_ciphertext').notNull(),expiresAt:timestamp('expires_at',{withTimezone:true}).notNull(),consumedAt:timestamp('consumed_at',{withTimezone:true}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[index('calendar_oauth_states_expiry_idx').on(t.expiresAt)]);
+export const calendarConnections=pgTable('calendar_connections',{
+  userId:uuid('user_id').notNull().references(()=>users.id,{onDelete:'cascade'}),provider:text().notNull(),tokenCiphertext:text('token_ciphertext').notNull(),grantedScopes:text('granted_scopes').array().notNull().default([]),tokenExpiresAt:timestamp('token_expires_at',{withTimezone:true}).notNull(),connectedAt:timestamp('connected_at',{withTimezone:true}).notNull().defaultNow(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[primaryKey({columns:[t.userId,t.provider]})]);
+export const calendarTaskEventLinks=pgTable('calendar_task_event_links',{
+  userId:uuid('user_id').notNull(),provider:text().notNull(),taskId:uuid('task_id').notNull(),externalEventId:text('external_event_id').notNull(),syncedAt:timestamp('synced_at',{withTimezone:true}).notNull().defaultNow(),
+},t=>[primaryKey({columns:[t.userId,t.provider,t.taskId]}),foreignKey({columns:[t.taskId,t.userId],foreignColumns:[pathfinderTasks.id,pathfinderTasks.userId]}).onDelete('cascade'),index('calendar_task_event_links_owner_idx').on(t.userId,t.provider)]);

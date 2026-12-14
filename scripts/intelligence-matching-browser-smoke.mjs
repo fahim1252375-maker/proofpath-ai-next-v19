@@ -68,12 +68,20 @@ try {
   await pool.query("UPDATE student_profiles SET nationality_code='FI' WHERE user_id=$1", [fixtures.userId]);
   await pool.query("UPDATE scholarships SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [fixtures.scholarshipId]);
 
-  const pageContext = await browser.newContext({ storageState: await api.storageState(), viewport: { width: 390, height: 900 } });
+  const sessionState = await api.storageState();
+  const pageContext = await browser.newContext({ storageState: sessionState, viewport: { width: 390, height: 900 } });
   const page = await pageContext.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.goto(`${base}/app/intelligence`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { name: 'Published programme matches' }).waitFor({ state: 'visible', timeout: 15000 });
+  const browserIdentityResponse = await pageContext.request.get(`${base}/api/auth/me`);
+  const browserIdentityPayload = browserIdentityResponse.ok() ? await browserIdentityResponse.json() : null;
+  const intelligenceResponse = await page.goto(`${base}/app/intelligence`, { waitUntil: 'domcontentloaded' });
+  try {
+    await page.getByRole('heading', { name: 'Your grounded recommendations' }).waitFor({ state: 'visible', timeout: 15000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({ path: location.pathname, title: document.title, heading: document.querySelector('h1')?.textContent?.trim() ?? '', hasAccountBadge: Boolean(document.querySelector('.account-row small')) }));
+    throw new Error(`Intelligence page did not render its expected heading (HTTP ${intelligenceResponse?.status() ?? 'unknown'}, browserAuth=${browserIdentityResponse.status()}/${browserIdentityPayload?.user?.role ?? 'none'}, cookieNames=${JSON.stringify(sessionState.cookies.map(cookie => cookie.name))}, ${JSON.stringify(state)}, pageErrors=${JSON.stringify(pageErrors)}): ${error instanceof Error ? error.message : String(error)}`);
+  }
   const card = page.locator('.match-card').filter({ hasText: `Synthetic Local Computer Science ${suffix}` });
   await card.waitFor({ state: 'visible', timeout: 15000 });
   if (!(await card.getByText('Eligibility not assessed', { exact: true }).count())) throw new Error('The match card presented a result as an eligibility decision.');
@@ -90,13 +98,15 @@ try {
   const pathfinderCard = page.locator('.pathfinder-match').filter({ hasText: `Synthetic Local Computer Science ${suffix}` });
   await pathfinderCard.waitFor({ state: 'visible', timeout: 15000 });
   if (!(await pathfinderCard.getByText('Potential requirement gaps', { exact: true }).count())) throw new Error('Pathfinder did not distinguish a sourced score gap from an admission decision.');
-  if (await pathfinderCard.getByRole('link', { name: 'Synthetic local programme requirements' }).count() !== 2) throw new Error('Pathfinder did not show the programme and requirement-specific source links.');
+  await pathfinderCard.getByText('Comparison details and source evidence', { exact: true }).click();
+  if (await pathfinderCard.getByRole('link', { name: 'Synthetic local programme requirements' }).count() !== 2) throw new Error(`Pathfinder did not show the programme and requirement-specific source links (${JSON.stringify(await pathfinderCard.getByRole('link').allTextContents())}).`);
   const pathfinderEvidence = await pathfinderCard.innerText();
   if (!pathfinderEvidence.includes(fixtures.sourceId) || !pathfinderEvidence.includes('d'.repeat(64)) || !pathfinderEvidence.includes('IELTS 6.5')) throw new Error('Pathfinder omitted the exact cited requirement source or its hash.');
   await pool.query("UPDATE university_sources SET freshness_status='official_source_not_recent' WHERE id=$1", [fixtures.sourceId]);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await pathfinderCard.waitFor({ state: 'visible', timeout: 15000 });
   if (!(await pathfinderCard.getByText('Opportunity source needs confirmation', { exact: true }).count()) || !(await pathfinderCard.getByText('unknown', { exact: true }).count())) throw new Error('Pathfinder treated a stale source as a current requirement match.');
+  await pathfinderCard.getByText('Comparison details and source evidence', { exact: true }).click();
   if (!(await pathfinderCard.getByRole('link', { name: 'Synthetic local programme requirements' }).count())) throw new Error('Pathfinder removed the citation after marking its source stale.');
   const pathfinderSizes = [];
   for (const width of [360, 390, 768, 1024, 1280, 1440]) {

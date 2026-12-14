@@ -1,0 +1,108 @@
+{
+  "schema": "proofpath.agency-crm-browser-smoke.v1",
+  "syntheticOnly": true,
+  "localOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "owner records and persists a workspace-scoped lead with a counsellor assignment",
+      "pass": true
+    },
+    {
+      "name": "pipeline stage, private activity and dated follow-up persist",
+      "pass": true
+    },
+    {
+      "name": "workspace aggregate report exports without lead personal data",
+      "pass": true
+    },
+    {
+      "name": "counsellor sees only assigned leads and cannot access manager report CSV",
+      "pass": true
+    },
+    {
+      "name": "agency CRM tagged Axe accessibility scan",
+      "violations": 0,
+      "pass": true
+    },
+    {
+      "name": "responsive agency CRM at six widths",
+      "viewports": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "errors": 0,
+      "pass": true
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "users": 0,
+    "leads": 0,
+    "tasks": 0
+  }
+}

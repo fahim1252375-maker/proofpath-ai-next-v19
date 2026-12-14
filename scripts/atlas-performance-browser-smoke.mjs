@@ -55,7 +55,7 @@ try {
   const runtimeErrors = [];
   const heavyRequests = [];
   reducedPage.on('pageerror', error => runtimeErrors.push(error.message));
-  reducedPage.on('request', req => { if (/\/(?:three(?:\.module)?(?:-[^/]+)?\.js|node_modules\/\.vite\/deps\/three\.js)(?:\?|$)/i.test(req.url())) heavyRequests.push(req.url()); });
+  reducedPage.on('request', req => { if (/\/(?:OrbitalAtlasScene(?:-[^/]+)?\.js|three(?:\.module)?(?:-[^/]+)?\.js|node_modules\/\.vite\/deps\/three\.js)(?:\?|$)/i.test(req.url())) heavyRequests.push(req.url()); });
   await installFrameCounter(reducedPage);
   await reducedPage.goto(`${base}/app/pathfinder`, { waitUntil: 'domcontentloaded' });
   await reducedPage.getByRole('heading', { name: 'Stage tasks' }).waitFor({ state: 'visible', timeout: 10000 });
@@ -67,7 +67,7 @@ try {
   await illustration.scrollIntoViewIfNeeded();
   const reducedMatches = await reducedPage.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!reducedMatches) throw new Error('The browser did not enable reduced-motion preference.');
-  await reducedPage.waitForFunction(() => Boolean(document.querySelector('.atlas-public-globe-stage canvas')) || performance.getEntriesByType('resource').some(item => /three(?:\.module)?(?:-[^/]+)?\.js|node_modules\/\.vite\/deps\/three\.js/i.test(item.name)), undefined, { timeout: 20000 });
+  await reducedPage.waitForFunction(() => Boolean(document.querySelector('.atlas-public-globe-stage canvas')) || performance.getEntriesByType('resource').some(item => /OrbitalAtlasScene(?:-[^/]+)?\.js|three(?:\.module)?(?:-[^/]+)?\.js|node_modules\/\.vite\/deps\/three\.js/i.test(item.name)), undefined, { timeout: 20000 });
   const rafStart = await reducedPage.evaluate(() => (window).proofpathFrameCount);
   await reducedPage.waitForTimeout(1500);
   const reducedFrameDelta = await reducedPage.evaluate(start => (window).proofpathFrameCount - start, rafStart);

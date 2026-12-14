@@ -1,0 +1,114 @@
+{
+  "schema": "proofpath.student-intelligence-matching-browser-smoke.v1",
+  "syntheticLocalFixturesOnly": true,
+  "base": "http://127.0.0.1:4180",
+  "checks": [
+    {
+      "name": "student sees preference fit separately from eligibility",
+      "pass": true
+    },
+    {
+      "name": "requirement gaps include source reference, official URL and SHA-256",
+      "pass": true
+    },
+    {
+      "name": "Pathfinder shows requirement-specific evidence and marks stale sources unknown while retaining citations",
+      "pass": true
+    },
+    {
+      "name": "responsive Pathfinder layouts at 360, 390, 768, 1024, 1280 and 1440 px",
+      "pass": true
+    },
+    {
+      "name": "Pathfinder passes Axe WCAG 2.1 AA tagged rules in light and dark themes",
+      "results": [
+        {
+          "theme": "light",
+          "violations": 0
+        },
+        {
+          "theme": "dark",
+          "violations": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "scholarship country matches show current official source references and captured hashes",
+      "pass": true
+    },
+    {
+      "name": "scholarship source staleness removes the match conclusion and current citation",
+      "pass": true
+    },
+    {
+      "name": "responsive scholarship matching at 360, 390, 768, 1024, 1280 and 1440 px",
+      "pass": true
+    },
+    {
+      "name": "scholarship matching passes Axe WCAG 2.1 AA tagged rules in light and dark themes",
+      "results": [
+        {
+          "theme": "light",
+          "violations": 0
+        },
+        {
+          "theme": "dark",
+          "violations": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "responsive 360, 390, 768, 1024, 1280 and 1440 px layouts",
+      "pass": true
+    },
+    {
+      "name": "student intelligence view passes Axe WCAG 2.1 AA tagged rules in light and dark themes",
+      "results": [
+        {
+          "theme": "light",
+          "violations": 0
+        },
+        {
+          "theme": "dark",
+          "violations": 0
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "viewportResults": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "status": "PASS"
+}

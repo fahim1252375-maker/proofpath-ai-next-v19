@@ -1,0 +1,187 @@
+{
+  "schema": "proofpath.institution-operations-browser-smoke.v1",
+  "syntheticOnly": true,
+  "localOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "institution owner authenticates and manages private, unverified programme data",
+      "pass": true,
+      "role": "owner",
+      "programmeId": "d12d6316-34bf-41b5-a3b0-6708861fb923"
+    },
+    {
+      "name": "owner records an enquiry and an internal admission stage without sending or publishing",
+      "pass": true,
+      "enquiryId": "0002863a-101d-4e54-832d-4b8a3fa6d94b",
+      "applicationId": "0316d671-fe68-44c8-b6da-509ad28e6cde"
+    },
+    {
+      "name": "student submits an account-derived, consented enquiry and sees only own status",
+      "pass": true,
+      "studentRole": "student",
+      "studentEnquiryId": "138c9f24-de16-48d8-a1f7-efdacf5d6728",
+      "internalApplicationStatus": "screening",
+      "staffNotesHidden": true
+    },
+    {
+      "name": "student cannot access private staff operations",
+      "pass": true,
+      "httpStatus": 403
+    },
+    {
+      "name": "institution data remains absent from public catalogue counts",
+      "pass": true
+    },
+    {
+      "name": "Institution Operations tagged Axe scan",
+      "pass": true,
+      "violations": 0
+    },
+    {
+      "name": "Institution Student Portal tagged Axe scan",
+      "pass": true,
+      "violations": 0
+    },
+    {
+      "name": "owner and student responsive checks at six widths",
+      "pass": true,
+      "viewports": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true,
+      "errors": 0
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "users": 0,
+    "programmes": 0,
+    "enquiries": 0,
+    "applications": 0
+  }
+}

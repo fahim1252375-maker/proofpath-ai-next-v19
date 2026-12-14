@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
 export type CalendarProvider='google'|'outlook';
-export type CalendarEvent={idempotencyKey:string;summary:string;description:string;startsAt:string;endsAt:string;timeZone:'UTC'};
+export type CalendarEvent={idempotencyKey:string;summary:string;description:string;startsAt:string;endsAt:string;timeZone:'UTC';allDay?:boolean};
 export type CalendarRemoteEvent={externalEventId:string;status:'created'|'updated'|'deleted'};
 export interface CalendarProviderAdapter {
   readonly provider:CalendarProvider;
@@ -39,3 +39,18 @@ export function mapTaskToCalendarEvent(input:{userId:string;taskId:string;dueAt:
   const idempotencyKey=createHash('sha256').update(`proofpath-calendar-v1:${input.userId}:${input.taskId}`).digest('hex');
   return{idempotencyKey,summary:'ProofPath task deadline',description:'A private task deadline from your ProofPath workspace.',startsAt:due.toISOString(),endsAt:end.toISOString(),timeZone:'UTC'};
 }
+
+/** Pathfinder due dates have no time component, so they are exported as private all-day events. */
+export function mapPathfinderTaskToCalendarEvent(input:{userId:string;taskId:string;dueDate:string}):CalendarEvent{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate))throw new Error('Calendar task date is invalid.');
+  const start=new Date(`${input.dueDate}T00:00:00.000Z`);
+  if(!Number.isFinite(start.getTime())||start.toISOString().slice(0,10)!==input.dueDate)throw new Error('Calendar task date is invalid.');
+  const end=new Date(start.getTime()+24*60*60_000);
+  return{
+    idempotencyKey:createHash('sha256').update(`proofpath-calendar-pathfinder-v1:${input.userId}:${input.taskId}`).digest('hex'),
+    summary:'ProofPath task deadline',description:'A private task deadline from your ProofPath workspace.',
+    startsAt:start.toISOString(),endsAt:end.toISOString(),timeZone:'UTC',allDay:true,
+  };
+}
+
+export function calendarTokenEncryptionReady(env:NodeJS.ProcessEnv=process.env){try{encryptionKey(env);return true;}catch{return false;}}
