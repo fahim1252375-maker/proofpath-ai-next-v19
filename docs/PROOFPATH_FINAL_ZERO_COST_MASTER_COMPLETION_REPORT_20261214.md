@@ -5,7 +5,7 @@ Repository: `fahim1252375-maker/proofpath-ai-next-v19`<br>
 Feature branch: `codex/proofpath-final-launch-readiness-20261214`<br>
 Verified base: `codex/v9-completion-20261208` at `5eee57e53183fae55c62e2997b10a355afe0ac3a` (merged PR #19)<br>
 Implementation commit: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`<br>
-Draft PR URL and check results: recorded in the GitHub Delivery report after publication.
+Draft PR: [#20](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/20); current checks are linked there.
 
 ## Executive summary
 
