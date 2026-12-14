@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ExternalLink, GraduationCap, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -17,14 +17,15 @@ export function UniversityDiscoveryPage() {
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<DiscoveryResponse | null>(null);
+  const userEdited = useRef({ subject: false, degree: false, countries: false });
 
   useEffect(() => {
     void api<{ profile: PathfinderProfile | null }>('/pathfinder/profile')
       .then(({ profile }) => {
         if (!profile) return;
-        setSubject(profile.subject ?? '');
-        setDegree(profile.degree_level ?? '');
-        setCountries((profile.preferred_countries ?? []).slice(0, 3).join(', '));
+        if (!userEdited.current.subject) setSubject(profile.subject ?? '');
+        if (!userEdited.current.degree) setDegree(profile.degree_level ?? '');
+        if (!userEdited.current.countries) setCountries((profile.preferred_countries ?? []).slice(0, 3).join(', '));
       })
       .catch(() => setError('Could not load your Pathfinder preferences. You can still enter your study direction below.'))
       .finally(() => setLoadingProfile(false));
@@ -60,9 +61,9 @@ export function UniversityDiscoveryPage() {
       <form onSubmit={event => void search(event)}>
         <div className="university-discovery-form-intro"><span className="university-discovery-icon"><Search size={19}/></span><div><h2>Set a focused search</h2><p>{loadingProfile ? 'Loading your saved Pathfinder direction…' : 'Your saved subject and destinations are prefilled when available.'}</p></div></div>
         <div className="university-discovery-fields">
-          <label className="field"><span>Subject or field</span><input required minLength={2} maxLength={120} value={subject} onChange={event => setSubject(event.target.value)} placeholder="e.g. Computer Science"/></label>
-          <label className="field"><span>Degree level</span><input maxLength={80} value={degree} onChange={event => setDegree(event.target.value)} placeholder="e.g. Bachelor"/></label>
-          <label className="field"><span>Target countries <small>(up to 3 ISO codes)</small></span><input value={countries} onChange={event => setCountries(event.target.value)} placeholder="GB, CA, AU" aria-describedby="discovery-country-help"/><small id="discovery-country-help">Use two-letter codes such as GB, CA or AU.</small></label>
+          <label className="field"><span>Subject or field</span><input required minLength={2} maxLength={120} value={subject} onChange={event => { userEdited.current.subject = true; setSubject(event.target.value); }} placeholder="e.g. Computer Science"/></label>
+          <label className="field"><span>Degree level</span><input maxLength={80} value={degree} onChange={event => { userEdited.current.degree = true; setDegree(event.target.value); }} placeholder="e.g. Bachelor"/></label>
+          <label className="field"><span>Target countries <small>(up to 3 ISO codes)</small></span><input value={countries} onChange={event => { userEdited.current.countries = true; setCountries(event.target.value); }} placeholder="GB, CA, AU" aria-describedby="discovery-country-help"/><small id="discovery-country-help">Use two-letter codes such as GB, CA or AU.</small></label>
         </div>
         <div className="university-discovery-form-footer"><p><ShieldCheck size={15}/> Only subject, degree and country terms are sent to the search provider. Your name, email, CV, grades and uploaded files are not sent.</p><Button type="submit" disabled={searching || subject.trim().length < 2}><Search size={15}/>{searching ? 'Searching…' : 'Search university pages'}</Button></div>
       </form>
