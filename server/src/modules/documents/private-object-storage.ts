@@ -28,7 +28,7 @@ function s3Missing(env:StorageEnv){
 function localMissing(env:StorageEnv){
   const missing:string[]=[];
   if(required(env,'DOCUMENT_LOCAL_STORAGE_ENABLED')!=='true')missing.push('DOCUMENT_LOCAL_STORAGE_ENABLED=true');
-  if(env.NODE_ENV==='production')missing.push('NODE_ENV must not be production');
+  if(!['development','test'].includes(env.NODE_ENV??''))missing.push('NODE_ENV must be development or test');
   const root=required(env,'DOCUMENT_LOCAL_STORAGE_PATH');
   if(root&&!isAbsolute(root))missing.push('DOCUMENT_LOCAL_STORAGE_PATH must be absolute');
   if(root&&resolve(root)===parse(resolve(root)).root)missing.push('DOCUMENT_LOCAL_STORAGE_PATH must not be a filesystem root');

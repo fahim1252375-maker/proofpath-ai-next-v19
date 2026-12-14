@@ -52,6 +52,7 @@ describe('private S3-compatible object storage signing',()=>{
   it('rejects production activation, relative roots, symlinked private directories and unsafe keys',async()=>{
     const local=await localEnv();
     expect(privateObjectStorageState({...local,NODE_ENV:'production'} as NodeJS.ProcessEnv).configured).toBe(false);
+    expect(privateObjectStorageState({...local,NODE_ENV:'staging'} as NodeJS.ProcessEnv).configured).toBe(false);
     expect(privateObjectStorageState({...local,DOCUMENT_LOCAL_STORAGE_PATH:'relative/path'} as NodeJS.ProcessEnv).configured).toBe(false);
     await mkdir(join(localRoot,'outside'));
     await symlink(join(localRoot,'outside'),join(localRoot,'private'));
