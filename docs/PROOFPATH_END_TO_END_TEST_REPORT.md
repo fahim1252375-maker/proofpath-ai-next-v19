@@ -1,28 +1,25 @@
-# End-to-End Test Report
+# ProofPath AI End-to-End Test Report
 
 Date: 2026-12-14 (Asia/Dhaka)
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-- `npm run build`: PASS (frontend typecheck, server typecheck, Vite production bundle, compiled server).
-- `npm run test:server`: PASS, 80 files and 291 tests.
-- Calendar provider/OAuth tests: 2 files and 5 tests PASS, included in the full suite. OAuth/token/calendar APIs were mocked; this is not provider sandbox evidence.
-- Disposable migration replay: 67 migrations, second run no-op.
-- Database backup/restore rehearsal: PASS to a new local disposable database; 67 migration entries and 3 calendar tables verified after restore.
-- Full authenticated Chromium responsive audit: PASS, 295 checks / 0 route failures / 25 Axe routes / 0 serious or critical violations. Student/Admin route isolation verified. Evidence: `artifacts/v41-v45/browser-release-final2/browser-audit.json`.
-- Calendar Settings browser smoke: PASS for Student age eligibility, disabled unconfigured providers, Administrator isolation, and both role-specific axe scans.
-- Targeted PASS: Intelligence/matching (11), Pathfinder tasks (6), Agency CRM (7), Institution operations (9), visa/pre-departure (7), Document Intelligence (6), Atlas performance (6), and academic shortlist (6).
-- Document Intelligence revocation browser flow confirmed a successful HTTP response, persisted empty derived fields and confidence, revoked state, and audit log entry. The browser test awaits the mutation before reading state.
-- Atlas performance browser flow verified deferred scene loading, reduced-motion one-shot frame, visible animation and offscreen frame suspension.
-- `npm audit --audit-level=moderate`: PASS, 0 vulnerabilities.
+## Results
 
-Production traffic, provider sandboxes, live email, payment transactions, Render staging, and shared Neon were not exercised.
+- `npm run build`: PASS; client/server typechecks, Vite production build and compiled-server build. Existing Atlas chunk warning is documented in the performance report.
+- `npm run test:server` on the disposable local PostgreSQL service: 82 files passed; 299 passed, 2 live-gated tests skipped by default.
+- Focused UI, migration-runner and provider tests: 3 files, 23 passed.
+- Live local Ollama authenticated integration: 1/1 passed with the already-installed local model.
+- Live local ClamAV document queue integration: 4/4 passed. The direct scanner smoke accepted a clean fixture, detected the EICAR test signature and returned `not_configured` when disabled.
+- Commercial readiness browser test: 27 modules, six responsive widths, search/filter/reset PASS, no overflow, no Axe violations and no runtime errors.
+- Migration 0066→0067, repeat no-op, SHA-verified local backup and restore: PASS.
+- `npm audit --audit-level=moderate`: 0 vulnerabilities.
+- RAG evaluation: intentionally blocked with null scores and no writes/import/publication because original labels and catalogue inputs are missing.
 
+## Setup corrections recorded
 
-## Verification status
+The first focused commands for migration runner and upgrade smoke omitted `DATABASE_URL` and exited before the test logic. The first Ollama live invocation omitted `AI_MODEL`. The first ClamAV queue invocation omitted `DOCUMENT_MALWARE_SCAN_ENABLED`, `CLAMAV_HOST` and `CLAMAV_PORT`. Correctly configured local reruns passed. The upgrade rehearsal also requires an initial empty database; the named disposable DB was recreated after an earlier run left it at 67. A backup attempt pointed at `proofpath_restore_test` and was intentionally refused by the database allowlist; backup from `proofpath_test` passed.
 
-- **Implemented:** Locally tested application workflows only; no external/live deployment.
-- **Locally tested:** Build, 291 server tests, audit and local migration rehearsal PASS.
-- **Authenticated browser tested:** Full route audit and focused authenticated browser workflows PASS.
-- **Provider sandbox tested:** Mocked only; no provider sandbox.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** RAG inputs, provider sandboxes and isolated staging access are unavailable.
+Earlier merged V41–V45 browser/backup/restore evidence is retained in its reports. This current pass did not run external provider sandboxes, staging tests, real customer notifications/payments, or catalogue publication.

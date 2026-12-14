@@ -2,6 +2,8 @@
 
 Date: 2026-12-14 (Asia/Dhaka)
 
+> This log records the V41–V45 pre-merge run. PR #18 later merged at `0ddf314c7517405bee430b55fd8f6193c30a7f3c`. Current follow-up work and tests are reported in [the final master report](PROOFPATH_FINAL_MASTER_COMPLETION_REPORT.md); PR #19 is open as a draft.
+
 ## Baseline and preservation
 
 - Confirmed the dedicated branch `codex/proofpath-v41-v45-final-release` was based on V40 merge `1462e4acb67ff40a48ff08f14c518bd829b36e6d`.

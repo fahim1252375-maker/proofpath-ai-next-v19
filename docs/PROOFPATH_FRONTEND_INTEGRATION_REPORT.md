@@ -1,5 +1,7 @@
 # Frontend Integration Report
 
+> Historical V41–V45 snapshot. The current `/roadmap` commercial readiness experience, screenshots and responsive/Axe results are in [frontend completion](PROOFPATH_FRONTEND_COMPLETION_REPORT.md); current implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`.
+
 Date: 2026-12-14 (Asia/Dhaka)
 
 Added a Calendar Sync card to Student Settings. It reports provider setup state, offers connect/sync/remove controls when eligible, displays errors and completion status, and explains that event titles/details are not transmitted. Disconnect messaging distinguishes removal of stored ProofPath credentials from events already left in the external calendar.

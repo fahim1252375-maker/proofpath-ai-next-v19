@@ -1,5 +1,7 @@
 # Final Owner Action Register
 
+> Historical V41–V45 action snapshot. See the [current owner action register](PROOFPATH_OWNER_ACTION_REGISTER.md) for PR #19, staging isolation, current RAG inputs and local verification blockers.
+
 Date: 2026-12-14 (Asia/Dhaka)
 
 1. **Calendar provider setup:** Create Google and/or Microsoft OAuth applications; configure redirect URIs matching `GOOGLE_CALENDAR_REDIRECT_URI` and `MICROSOFT_CALENDAR_REDIRECT_URI`; store client IDs/secrets and a random base64-encoded 32-byte `CALENDAR_TOKEN_ENCRYPTION_KEY` only in Render’s secret manager. Test consent and refresh in a provider sandbox.

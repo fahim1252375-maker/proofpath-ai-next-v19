@@ -1,5 +1,7 @@
 # Research and RAG Report
 
+> Historical evaluation snapshot. The latest run remains blocked with null scores because the original Slice 6.2, 6.20 and 6.23 inputs are absent. See [current RAG evaluation](PROOFPATH_RAG_EVALUATION_REPORT.md) and the header-only human review template.
+
 Date: 2026-12-14 (Asia/Dhaka)
 
 `npm run rag:evaluate` completed with `BLOCKED_MISSING_RETRIEVAL_DATASET_OR_LABELS`. It returned `scores: null`, `database_written: false`, `import_performed: false`, and `publication_performed: false`.

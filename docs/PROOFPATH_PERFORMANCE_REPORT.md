@@ -1,20 +1,18 @@
-# Performance Report
+# ProofPath AI Performance Report
 
 Date: 2026-12-14 (Asia/Dhaka)
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-Production Vite build passes. The existing `OrbitalAtlasScene` remains lazy-loaded at 543.62 kB minified / 134.75 kB gzip, and Vite emits its standard warning for chunks over 500 kB. The calendar panel and its styles are in the existing workspace route chunk; no 3D dependency was added.
+## Measured
 
-The local Atlas browser test verified that the scene chunk is not requested before opening the atlas route, reduced-motion schedules one initial frame, visible normal motion renders, and offscreen frames suspend (0 offscreen frames). Axe reported zero violations and six widths (360–1440px) had no horizontal overflow. Evidence: `artifacts/v41-v45/browser-rerun/atlas-performance-final2/`.
+- Production Vite build passes.
+- Lazy `OrbitalAtlasScene` chunk: 543.62 kB minified / 134.75 kB gzip. Vite retains its >500 kB warning. This does not meet an assumed “small bundle” objective, so it remains open work rather than being described as optimized.
+- Inherited Atlas browser evidence verified deferred chunk loading, reduced-motion behavior, offscreen render pause, six responsive widths, and no serious/critical Axe findings.
+- The `/roadmap` browser test reports no horizontal overflow at 360, 390, 768, 1024, 1280 and 1440 px; Axe reported zero violations.
 
-No Lighthouse/Core Web Vitals measurement was run. The OCR utilities add runtime image packages; full container image-size and startup-time benchmarking remains a follow-up. The oversized lazy 3D chunk is measured and disclosed, not claimed optimized.
+## Not measured
 
-
-## Verification status
-
-- **Implemented:** Deferred Atlas scene and reduced-motion/offscreen behavior are implemented.
-- **Locally tested:** Vite production build PASS; chunk-size warning is retained in report.
-- **Authenticated browser tested:** Browser performance smoke PASS: lazy load, one reduced-motion frame, zero offscreen frames, six widths.
-- **Provider sandbox tested:** Not applicable.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** No Lighthouse/CWV run; 543.62 kB minified lazy chunk remains a follow-up.
+No Lighthouse run, LCP/INP/CLS measurement, real-user Core Web Vitals, startup-time test, or independent mobile/desktop performance lab run was completed. The acceptance targets LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 therefore remain unverified. Screenshots document layout, not performance metrics.

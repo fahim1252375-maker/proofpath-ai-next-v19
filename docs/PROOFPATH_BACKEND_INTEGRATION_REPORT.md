@@ -1,5 +1,7 @@
 # Backend Integration Report
 
+> Historical V41–V45 snapshot. For the current follow-up branch, local Ollama, migration-runner, backup/restore and ClamAV results, see [backend completion](PROOFPATH_BACKEND_COMPLETION_REPORT.md) and [end-to-end tests](PROOFPATH_END_TO_END_TEST_REPORT.md). Current implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`.
+
 Date: 2026-12-14 (Asia/Dhaka)
 
 ## Calendar integration

@@ -1,27 +1,19 @@
-# Security Audit Summary
+# ProofPath AI Security Audit
 
 Date: 2026-12-14 (Asia/Dhaka)
+Branch: `codex/proofpath-final-zero-cost-readiness`
+Base SHA: `0ddf314c7517405bee430b55fd8f6193c30a7f3c`
+Implementation commit: `7e92f2ad3aae084a276f482ad50719ff81b67070`
+PR: [#19 draft](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19)
 
-## Checks
+## Automated checks
 
-- Full dependency audit: `npm audit --audit-level=moderate` reports 0 vulnerabilities.
-- OAuth uses fixed provider issuers, HTTPS redirect validation (localhost HTTP only outside production), state bound to authenticated user and session, single-use/expiry checks, S256 PKCE, CSRF on mutations, scoped permission requests, and AES-256-GCM encrypted token persistence.
-- Calendar event data is minimized to a generic all-day deadline. Tokens are not returned from APIs or emitted in UI state.
-- Role/age checks are enforced by the backend and reflected in the UI. Browser checks confirmed Admin isolation and the Student/Admin Settings states.
-- User/task ownership is enforced with a composite task/user foreign key. Provider failures return generic errors without including provider response bodies.
-- New environment examples contain empty values/placeholders only. No credential values were added to source.
+- `npm audit --audit-level=moderate`: 0 known dependency vulnerabilities.
+- Whole-checkout Gitleaks scan: 236 pattern matches in 5 unchanged historical research/test files. A metadata-only comparison found zero matches in the changed files. Match values were redacted and not emitted. Do not treat this broad historical scan as a clean-repository result; the report preserves the source artifacts for owner review.
+- GitHub Gitleaks checks on implementation commit `7e92f2a`: both passed.
+- CSRF/authentication, route authorization, document ownership, workspace boundaries, signed-storage intent and OAuth state protections remain covered by existing source/tests and merged V41–V45 QA evidence.
+- Local restore scripts reject non-loopback hosts, non-allowlisted DB names, credential-bearing connection URLs, and files outside the temporary backup directory.
 
-## Limits
+## Scope limits
 
-This was a local code review and automated test pass, not an external penetration test. Provider behavior was mocked, credentials are not configured, and concurrency behavior under simultaneous calendar sync requests was not load-tested. Production/staging configuration and deployment were untouched.
-
-
-## Verification status
-
-- **Implemented:** OAuth/CSRF/role/age/privacy safeguards reviewed and locally implemented.
-- **Locally tested:** Automated tests, dependency audit and local authorization checks PASS.
-- **Authenticated browser tested:** Student/Admin separation and cross-account Document Vault access denial PASS.
-- **Provider sandbox tested:** Provider behavior mocked; no sandbox security check.
-- **Staging verified:** Not verified.
-- **Production verified:** Not performed.
-- **Blocked:** External penetration test, provider configuration review and hosted isolation evidence remain outstanding.
+No intrusive external test, staging scan, production test, or independent penetration test was performed. `npm audit`, Gitleaks and automated tests are not an OWASP ASVS certification or penetration test. The 236 unchanged-file Gitleaks findings need a separate controlled review without exposing values or altering preserved research evidence. Legal/privacy drafts require counsel review. No secrets were added to source, and no credentials were printed in tool outputs.

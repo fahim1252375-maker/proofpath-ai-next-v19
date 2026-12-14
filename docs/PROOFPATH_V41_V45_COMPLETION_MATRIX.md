@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-14 (Asia/Dhaka)
 
+> Historical V41–V45 matrix. PR #18 is now merged at `0ddf314c7517405bee430b55fd8f6193c30a7f3c`; it is not still open. The current zero-cost follow-up is branch `codex/proofpath-final-zero-cost-readiness`, implementation commit `7e92f2ad3aae084a276f482ad50719ff81b67070`, draft PR [#19](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/19). See [current final master report](PROOFPATH_FINAL_MASTER_COMPLETION_REPORT.md).
+
 ## Baseline and first verification
 
 - V40 PR #14 is merged into `codex/v9-completion-20261208`; merge SHA `1462e4acb67ff40a48ff08f14c518bd829b36e6d`.
@@ -19,7 +21,7 @@ Last updated: 2026-12-14 (Asia/Dhaka)
 | V42 providers | CALENDAR IMPLEMENTATION COMPLETE; live provider verification BLOCKED | Added Google and Microsoft OAuth authorization-code + PKCE, session-bound one-use state, encrypted credentials, token refresh, private generic task events, idempotent sync and local disconnect. Five focused calendar tests pass within the full 291-test suite. No OAuth credentials are present, so provider sandbox calls are not claimed. Existing payment, storage and email adapters remain without sandbox credentials. |
 | V43 research/RAG | BLOCKED ON ORIGINAL EVALUATION ASSETS | RAG evaluator recorded `BLOCKED_MISSING_RETRIEVAL_DATASET_OR_LABELS`, with `scores: null`, no database writes and no import/publication. Missing inputs: Slice 6.2 catalogue CSV, Slice 6.20 golden and held-out queries, and Slice 6.23 development calibration queries. All 71 candidates remain review-only. |
 | V44 security/performance/operations | SECURITY, DB REHEARSAL AND BROWSER PERFORMANCE PASS | `npm audit` has 0 vulnerabilities. Migrations 0001–0067 replayed idempotently; custom-format backup/restore passed with 67 ledger rows and 3 calendar tables. Atlas test verified lazy loading, one reduced-motion frame and zero offscreen frames. The lazy globe chunk remains 543.62 kB minified / 134.75 kB gzip. |
-| V45 staging/release | LOCAL RELEASE QA PASS; DRAFT PR OPEN; CI GREEN; STAGING BLOCKED | Draft PR #18 is open from `codex/proofpath-v41-v45-final-release` into `codex/v9-completion-20261208`. Follow-up commit `d7f35b3d591f51a3ebb0299e36dac0e33041eda4` installs Chromium for PDF exports; both verify runs and both Gitleaks checks passed on it. Local production build and all 262 CI-scope server tests pass. Render staging DB isolation remains unverified, so no deploy occurred. Merge and production deploy remain prohibited. |
+| V45 staging/release | LOCAL RELEASE QA PASS; PR #18 MERGED; STAGING BLOCKED | PR #18 later merged at `0ddf314c7517405bee430b55fd8f6193c30a7f3c`. The merge did not deploy. Render staging DB isolation remains unverified. The separate follow-up PR #19 is a draft; its current owner/release actions are in the final master and staging reports. |
 
 ## Changes started in V41
 
@@ -42,3 +44,9 @@ Last updated: 2026-12-14 (Asia/Dhaka)
 - `npm run rag:evaluate`: completed conservatively with a blocked status; no scores or writes.
 - Full authenticated responsive/accessibility audit: PASS, 295 checks, 0 failures, 25 accessibility routes, 0 serious/critical violations, Student/Admin role separation verified. Evidence: `artifacts/v41-v45/browser-release-final2/`.
 - Focused browser flows: Calendar Settings 6 checks; Intelligence 11; Pathfinder tasks 6; Agency CRM 7; Institution operations 9; Visa/pre-departure 7; Document Intelligence 6; Atlas performance 6; academic shortlist 6. All PASS against synthetic local accounts/data. Evidence is under `artifacts/v41-v45/browser-rerun/` and `artifacts/v41-v45/browser/`.
+
+## Zero-cost follow-up status
+
+- The new follow-up branch adds local Ollama support, an honest 27-capability commercial readiness page, loopback-only backup/restore tools, a RAG human-review template and owner-review-only legal drafts. Source implementation commit `7e92f2ad3aae084a276f482ad50719ff81b67070` is in draft PR #19; both verify and both Gitleaks checks passed on that SHA.
+- Final local server suite: 82 files / 299 passed / 2 live-gated skips. The live Ollama and ClamAV tests then passed separately. Current local backup/restore and roadmap browser evidence is in the companion final reports.
+- Staging/production remain unverified and untouched. The original RAG label files remain missing; no data import or publication occurred.
