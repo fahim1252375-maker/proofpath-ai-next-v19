@@ -46,8 +46,14 @@
 html[data-theme="dark"] .atlas-workspace{--aw-bg:#0c1220;--aw-surface:#151d31;--aw-surface-soft:#202944;--aw-ink:#f5f3ed;--aw-ink-soft:#c5ccd9;--aw-muted:#a2adbf;--aw-line:#303b55;--aw-accent:#58ddca;--aw-accent-soft:#1b403f;--aw-navy:#10182b;--aw-indigo:#292b59;--aw-shadow:0 18px 45px rgba(0,0,0,.28)}
 html[data-theme="dark"] .atlas-workspace .email-verification-banner{background:#2d2818;border-color:#68552a;color:#f1d991}html[data-theme="dark"] .atlas-workspace .email-verification-banner strong{color:#ffe8a2}html[data-theme="dark"] .atlas-workspace .email-verification-banner p,html[data-theme="dark"] .atlas-workspace .email-verification-banner small{color:#e2c875}html[data-theme="dark"] .atlas-workspace .email-verification-actions .button-secondary{background:#3b331f;border-color:#866c32;color:#ffe7a0}
 html[data-theme="dark"] .atlas-workspace .work-topbar{background:rgba(23,36,51,.9)}html[data-theme="dark"] .atlas-workspace .preview-banner{background:#173532;border-color:#2f6258;color:#c5e6dc}html[data-theme="dark"] .atlas-workspace .preview-banner b{color:#d9f5e8}
+html[data-theme="dark"] .atlas-workspace .crumb{color:var(--aw-ink-soft)}
 .atlas-workspace .state-panel h2{margin:0 0 6px;color:var(--aw-ink);font:600 12px var(--display)}
-@media (prefers-color-scheme:dark){html[data-theme="system"] .atlas-workspace{--aw-bg:#0c1220;--aw-surface:#151d31;--aw-surface-soft:#202944;--aw-ink:#f5f3ed;--aw-ink-soft:#c5ccd9;--aw-muted:#a2adbf;--aw-line:#303b55;--aw-accent:#58ddca;--aw-accent-soft:#1b403f;--aw-navy:#10182b;--aw-indigo:#292b59;--aw-shadow:0 18px 45px rgba(0,0,0,.28)}html[data-theme="system"] .atlas-workspace .work-topbar{background:rgba(23,36,51,.9)}}
+/* Scholarship matching cards use the shared dark-era catalogue styles inside a theme-aware surface. */
+.atlas-workspace .match-card .catalog-card-top,.atlas-workspace .match-card>small,.atlas-workspace .match-card .catalog-verification{color:var(--aw-ink-soft)}
+.atlas-workspace .match-card .catalog-verification.verified{color:#17634f}
+html[data-theme="dark"] .atlas-workspace .match-card .catalog-verification.verified{color:#8de0c2}
+@media (prefers-color-scheme:dark){html[data-theme="system"] .atlas-workspace .match-card .catalog-verification.verified{color:#8de0c2}}
+@media (prefers-color-scheme:dark){html[data-theme="system"] .atlas-workspace{--aw-bg:#0c1220;--aw-surface:#151d31;--aw-surface-soft:#202944;--aw-ink:#f5f3ed;--aw-ink-soft:#c5ccd9;--aw-muted:#a2adbf;--aw-line:#303b55;--aw-accent:#58ddca;--aw-accent-soft:#1b403f;--aw-navy:#10182b;--aw-indigo:#292b59;--aw-shadow:0 18px 45px rgba(0,0,0,.28)}html[data-theme="system"] .atlas-workspace .work-topbar{background:rgba(23,36,51,.9)}html[data-theme="system"] .atlas-workspace .crumb{color:var(--aw-ink-soft)}}
 
 /* Copilot panels use fixed midnight surfaces; keep their text independent of the light workspace defaults. */
 .atlas-workspace .copilot-redesign .copilot-live-label{background:var(--aw-surface);border-color:var(--aw-line);color:var(--aw-ink)}

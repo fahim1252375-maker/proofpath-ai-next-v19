@@ -1,0 +1,19 @@
+{
+  "schema": "proofpath.rag.evaluation-status.v1",
+  "status": "BLOCKED_MISSING_RETRIEVAL_DATASET_OR_LABELS",
+  "generatedAt": "2026-12-14T05:02:21.504Z",
+  "candidatePreview": "research-preview/candidate_ingestion_preview.json",
+  "candidatePreviewSha256": "55bb3d0621ef09cc078c5a3d9dc20598c7fd43dbadaf7d77dc94a427594a2f64",
+  "candidateCount": 71,
+  "missingInputs": [
+    "catalogue/research/global/execution-slice-6.2-catalogue-governance-20261207/catalogue_research.csv",
+    "catalogue/research/global/execution-slice-6.20-rag-evaluation-20261207/golden_queries.json",
+    "catalogue/research/global/execution-slice-6.20-rag-evaluation-20261207/heldout_queries.json",
+    "catalogue/research/global/execution-slice-6.23-evidence-calibration-20261207/development_calibration_queries.json"
+  ],
+  "reason": "The original Slice 6.2 catalogue CSV and versioned golden, held-out, and development query labels are absent. Candidate records are review-only and cannot substitute for evaluation labels.",
+  "scores": null,
+  "database_written": false,
+  "import_performed": false,
+  "publication_performed": false
+}

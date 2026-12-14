@@ -1,0 +1,141 @@
+{
+  "schema": "proofpath.student-catalogue-comparison-browser-smoke.v1",
+  "syntheticOnly": true,
+  "base": "http://127.0.0.1:4180",
+  "checks": [
+    {
+      "name": "university save and comparison persist across reload and saved-only filtering",
+      "persisted": true,
+      "pass": true
+    },
+    {
+      "name": "programme save and comparison persist across reload and saved-only filtering",
+      "persisted": true,
+      "pass": true
+    },
+    {
+      "name": "scholarship comparison selection persists and renders published record details",
+      "pass": true
+    },
+    {
+      "name": "responsive scholarship comparison",
+      "measurements": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "responsive /app/programs",
+      "measurements": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "responsive /app/universities",
+      "measurements": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "accountInventory": {
+    "savedUniversities": 1,
+    "savedProgrammes": 1,
+    "expectedUniversities": 1,
+    "expectedProgrammes": 1,
+    "comparisons": {
+      "universities": 1,
+      "programmes": 1,
+      "scholarships": 1
+    }
+  }
+}

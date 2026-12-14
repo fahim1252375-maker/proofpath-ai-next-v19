@@ -94,13 +94,18 @@ try {
   if (audit.rows[0].count < 3) throw new Error('Consent, correction and review actions were not all audited.');
 
   page.once('dialog', dialog => void dialog.accept());
+  const revokeResponsePromise = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === `/api/documents/${documentId}/extractions/${extractionId}/revoke`);
   await page.getByRole('button', { name: /Revoke & erase extracted data/ }).click();
+  const revokeResponse = await revokeResponsePromise;
+  if (!revokeResponse.ok()) throw new Error(`Consent revocation returned ${revokeResponse.status()}.`);
+  await review.getByText(/Consent revoked · derived text erased/).waitFor({ state: 'visible', timeout: 10000 });
   detail = await (await student.api.get(`/api/documents/${documentId}`)).json();
   extraction = detail.extractions[0];
   if (extraction.status !== 'revoked' || Object.keys(extraction.fields).length !== 0 || extraction.confidence !== null || extraction.provenance.revoked !== true) throw new Error(`Revocation did not erase extracted text and confidence: ${JSON.stringify({ status: extraction.status, fieldsEmpty: Object.keys(extraction.fields ?? {}).length === 0, confidence: extraction.confidence, provenance: extraction.provenance })}.`);
   const replay = await student.api.patch(`/api/documents/${documentId}/extractions/${extractionId}`, { headers: { 'x-csrf-token': (await (await student.api.get('/api/auth/csrf')).json()).csrfToken }, data: { fields: { document_text: 'should not return' }, confirm: true } });
   if (replay.status() !== 404) throw new Error(`A revoked extraction could be modified (${replay.status()}).`);
-  await review.getByText('revoked').waitFor({ state: 'visible', timeout: 10000 });
+  const revokeAudit = await pool.query("SELECT count(*)::int AS count FROM audit_events WHERE actor_id=$1 AND target_id=$2 AND action='student_document.consent_revoked'", [student.id, documentId]);
+  if (revokeAudit.rows[0].count !== 1) throw new Error('Consent revocation was not written to the audit log.');
 
   const axe = await new AxeBuilder({ page }).include('.page-content').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   if (axe.violations.length) throw new Error(`Document Vault Axe violations: ${JSON.stringify(axe.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })) })))}.`);

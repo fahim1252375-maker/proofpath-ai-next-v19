@@ -1,0 +1,107 @@
+{
+  "schema": "proofpath.document-intelligence-browser-smoke.v1",
+  "localOnly": true,
+  "syntheticOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "unauthenticated requests and cross-Student document reads are denied",
+      "pass": true
+    },
+    {
+      "name": "explicit consent gates local Tesseract OCR and persisted provenance matches the file hash",
+      "pass": true,
+      "provider": "tesseract",
+      "status": "revoked",
+      "pages": 1
+    },
+    {
+      "name": "student can save a human review and revoke consent, erasing derived text",
+      "pass": true
+    },
+    {
+      "name": "tagged Axe accessibility scan",
+      "pass": true,
+      "violations": 0
+    },
+    {
+      "name": "six responsive widths have no horizontal overflow",
+      "pass": true,
+      "viewports": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true,
+      "errors": 0
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "users": 0,
+    "documents": 0,
+    "extractions": 0
+  }
+}

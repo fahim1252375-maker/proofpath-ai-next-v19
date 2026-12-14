@@ -1,0 +1,107 @@
+{
+  "schema": "proofpath.atlas-performance-browser-smoke.v1",
+  "localOnly": true,
+  "syntheticOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Three.js is deferred until the atlas route is opened",
+      "pass": true
+    },
+    {
+      "name": "accessible globe label and reduced-motion one-shot rendering",
+      "pass": true,
+      "reducedMotionFramesAfterInitialRender": 1
+    },
+    {
+      "name": "visible normal-motion animation and offscreen frame suspension",
+      "pass": true,
+      "visibleFrames": 15,
+      "offscreenFrames": 0,
+      "webglReady": true
+    },
+    {
+      "name": "tagged Axe accessibility scan",
+      "pass": true,
+      "violations": 0
+    },
+    {
+      "name": "six responsive widths have no horizontal overflow",
+      "pass": true,
+      "viewports": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true,
+      "errors": 0
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "users": 0,
+    "sessions": 0
+  }
+}

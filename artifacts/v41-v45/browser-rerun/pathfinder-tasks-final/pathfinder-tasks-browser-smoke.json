@@ -1,0 +1,74 @@
+{
+  "schema": "proofpath.pathfinder-stage-tasks-browser-smoke.v1",
+  "localOnly": true,
+  "syntheticOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "create, correct and link a private vault file without exposing its bytes",
+      "pass": true
+    },
+    {
+      "name": "persist prerequisite relationship and block dependent task in UI and API",
+      "pass": true
+    },
+    {
+      "name": "append task status history and unlock the dependent action after completion",
+      "pass": true
+    },
+    {
+      "name": "download dated tasks as iCalendar VTODO entries",
+      "pass": true
+    },
+    {
+      "name": "student-triggered Pathfinder due reminder respects preferences and appears privately in-app",
+      "accessibilityViolations": 0,
+      "pass": true
+    },
+    {
+      "name": "WCAG 2.1 AA tagged Axe scan and responsive viewport checks",
+      "violations": 0,
+      "sizes": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "browserErrors": [],
+  "accessibilityViolations": 0,
+  "cleanup": {
+    "verified": true,
+    "accounts": 0,
+    "documents": 0,
+    "attachments": 0
+  }
+}

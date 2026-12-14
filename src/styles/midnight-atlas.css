@@ -131,10 +131,16 @@
 .atlas-workspace .button-primary:hover { background: var(--pp-primary-hover) !important; border-color: var(--pp-primary-hover) !important; }
 .atlas-workspace .button-secondary { background: var(--pp-white) !important; border-color: var(--pp-border) !important; color: var(--pp-midnight) !important; }
 .atlas-workspace .button-secondary:hover { border-color: var(--pp-primary) !important; color: var(--pp-primary) !important; }
+html[data-theme='dark'] .atlas-workspace .button-secondary { background: var(--pp-atlantic) !important; border-color: var(--pp-line-strong) !important; color: #f5f3ed !important; }
+html[data-theme='dark'] .atlas-workspace .button-secondary:hover { background: var(--surface3) !important; border-color: var(--pp-focus) !important; color: #f5f3ed !important; }
 .atlas-workspace .eyebrow, .atlas-workspace .atlas-pathfinder-eyebrow { color: var(--pp-jade); }
 .atlas-workspace .page-heading h1, .atlas-workspace .card h2, .atlas-workspace .card h3 { font-family: var(--pp-font-display); }
 .atlas-workspace .preview-banner { background: var(--pp-jade-soft); border-color: #b8d3cc; color: var(--pp-atlantic); }
 .atlas-workspace .preview-banner b { color: var(--pp-jade); }
+@media (prefers-color-scheme: dark) {
+  html[data-theme='system'] .atlas-workspace .button-secondary { background: var(--pp-atlantic) !important; border-color: var(--pp-line-strong) !important; color: #f5f3ed !important; }
+  html[data-theme='system'] .atlas-workspace .button-secondary:hover { background: var(--surface3) !important; border-color: var(--pp-focus) !important; color: #f5f3ed !important; }
+}
 
 /* Four-chapter Pathfinder presentation. */
 .atlas-pathfinder-page { --path-line: var(--pp-border); --path-active: var(--pp-jade); }

@@ -1,0 +1,109 @@
+{
+  "schema": "proofpath.student-visa-predeparture-browser-smoke.v1",
+  "localOnly": true,
+  "syntheticOnly": true,
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "authenticated Student sees stage 16 optional prompts and official-source disclaimer",
+      "pass": true
+    },
+    {
+      "name": "six prompts persist as private not-started tasks without dates or invented evidence",
+      "pass": true,
+      "taskCount": 6
+    },
+    {
+      "name": "repeat view does not create duplicate prompt tasks",
+      "pass": true
+    },
+    {
+      "name": "another Student cannot read task history",
+      "pass": true,
+      "httpStatus": 404
+    },
+    {
+      "name": "tagged Axe accessibility scan",
+      "pass": true,
+      "violations": 0
+    },
+    {
+      "name": "six responsive widths have no horizontal overflow",
+      "pass": true,
+      "viewports": [
+        {
+          "width": 360,
+          "scrollWidth": 360,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 768,
+          "scrollWidth": 768,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1280,
+          "scrollWidth": 1280,
+          "noHorizontalOverflow": true
+        },
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "noHorizontalOverflow": true
+        }
+      ]
+    },
+    {
+      "name": "no browser runtime errors",
+      "pass": true,
+      "errors": 0
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "cleanup": {
+    "verified": true,
+    "users": 0,
+    "tasks": 0
+  }
+}
