@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export type AiProviderName = 'none' | 'openai' | 'cloudflare' | 'anthropic' | 'custom';
+export type AiProviderName = 'none' | 'openai' | 'cloudflare' | 'ollama' | 'anthropic' | 'custom';
 export type AiProviderState = 'unconfigured' | 'adapter_pending' | 'configured' | 'unavailable';
 
 export type AiProviderStatus = {
@@ -40,7 +40,7 @@ export type AiToolDefinition = { type: 'function'; function: { name: string; des
 export type AiCompletion = { text: string; usage: AiUsage; toolCalls?: AiToolCall[] };
 
 export interface AiProviderClient {
-  readonly name: 'openai' | 'cloudflare';
+  readonly name: 'openai' | 'cloudflare' | 'ollama';
   complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, tools?: AiToolDefinition[]): Promise<AiCompletion>;
   embed(input: string | string[], signal: AbortSignal): Promise<AiEmbedding[]>;
   stream(messages: AiInputMessage[], signal: AbortSignal, tools?: AiToolDefinition[]): AsyncGenerator<AiStreamEvent>;
@@ -117,7 +117,7 @@ const costFromEnv = (env: NodeJS.ProcessEnv, key: string) => {
 
 function providerName(env: NodeJS.ProcessEnv): AiProviderName {
   const value = (env.AI_PROVIDER ?? '').trim().toLowerCase();
-  if (value === 'openai' || value === 'cloudflare' || value === 'anthropic' || value === 'custom') return value;
+  if (value === 'openai' || value === 'cloudflare' || value === 'ollama' || value === 'anthropic' || value === 'custom') return value;
   // Deployment secret stores commonly provide only the conventional OpenAI
   // aliases. Infer the adapter only when both key and model are present.
   return resolveAiApiKey(env) && resolveAiModel(env) ? 'openai' : 'none';
@@ -143,6 +143,10 @@ export function getAiProviderStatus(env: NodeJS.ProcessEnv = process.env): AiPro
       return { state: 'adapter_pending', configured: false, provider, model, liveInvocation: false, capabilities: capabilities(false), message: 'This Cloudflare model is not enabled by the current free-usage safeguards. Select the reviewed GLM-4.7-Flash model to continue.' };
     }
     return { state: 'configured', configured: true, provider, model, liveInvocation: true, capabilities: capabilities(true), message: 'Cloudflare Workers AI Chat Completions are configured server-side. Daily free-neuron safeguards and quota-exhaustion handling are active.' };
+  }
+  if (provider === 'ollama') {
+    if (!model) return { state: 'unconfigured', configured: false, provider, model: null, liveInvocation: false, capabilities: capabilities(false), message: 'Local Ollama needs an installed model name in AI_MODEL. Requests are restricted to the local loopback service.' };
+    return { state: 'configured', configured: true, provider, model, liveInvocation: true, capabilities: capabilities(true), message: 'Local Ollama inference is enabled for 127.0.0.1 only. Provider availability is checked on each request; no external API key or service is used.' };
   }
   if (!apiKey || !model) {
     return { state: 'unconfigured', configured: false, provider, model, liveInvocation: false, capabilities: capabilities(false), message: 'AI provider configuration is incomplete. Set a server-side key and model before enabling live calls.' };
@@ -525,6 +529,151 @@ export class CloudflareChatCompletionsProvider implements AiProviderClient {
   }
 }
 
+type OllamaConfig = Pick<ProviderConfig, 'model' | 'timeoutMs' | 'maxOutputTokens' | 'maxRetries'>;
+type OllamaChatResponse = {
+  model?: string;
+  created_at?: string;
+  message?: { role?: string; content?: unknown; thinking?: unknown };
+  done?: boolean;
+  prompt_eval_count?: number;
+  eval_count?: number;
+  error?: string;
+};
+
+const OLLAMA_CHAT_URL = 'http://127.0.0.1:11434/api/chat';
+
+function ollamaMessages(messages: AiInputMessage[]) {
+  return messages.map(message => ({
+    role: message.role === 'developer' ? 'system' : message.role,
+    content: message.content ?? '',
+  }));
+}
+
+function ollamaUsage(payload: OllamaChatResponse): AiUsage {
+  const inputTokens = Number.isFinite(payload.prompt_eval_count) ? payload.prompt_eval_count! : null;
+  const outputTokens = Number.isFinite(payload.eval_count) ? payload.eval_count! : null;
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens: inputTokens === null && outputTokens === null ? null : Number(inputTokens ?? 0) + Number(outputTokens ?? 0),
+    neurons: null,
+    responseId: null,
+  };
+}
+
+async function* readNdjson(body: ReadableStream<Uint8Array>): AsyncGenerator<OllamaChatResponse> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      let newline = buffer.indexOf('\n');
+      while (newline >= 0) {
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        if (line) {
+          try { yield JSON.parse(line) as OllamaChatResponse; }
+          catch { throw new AiProviderError('Local Ollama returned an invalid response stream.', 502, 'AI_PROVIDER_INVALID_EVENT'); }
+        }
+        newline = buffer.indexOf('\n');
+      }
+      if (done) break;
+    }
+    if (buffer.trim()) {
+      try { yield JSON.parse(buffer) as OllamaChatResponse; }
+      catch { throw new AiProviderError('Local Ollama returned an invalid response stream.', 502, 'AI_PROVIDER_INVALID_EVENT'); }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** Local-only Ollama adapter. Its endpoint is fixed to loopback to prevent provider URL SSRF. */
+export class OllamaLocalProvider implements AiProviderClient {
+  readonly name = 'ollama' as const;
+  constructor(private readonly config: OllamaConfig, private readonly fetchImpl: FetchLike = fetch) {}
+
+  private async request(messages: AiInputMessage[], signal: AbortSignal, stream: boolean, responseFormat?: AiResponseFormat): Promise<{ response: Response; dispose: () => void }> {
+    const body = {
+      model: this.config.model,
+      messages: ollamaMessages(messages),
+      stream,
+      think: false,
+      options: { num_predict: this.config.maxOutputTokens },
+      ...(responseFormat ? { format: responseFormat.schema } : {}),
+    };
+    for (let attempt = 0; attempt <= this.config.maxRetries; attempt += 1) {
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), this.config.timeoutMs);
+      try {
+        const response = await this.fetchImpl(OLLAMA_CHAT_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: stream ? 'application/x-ndjson' : 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.any([signal, timeout.signal]),
+        });
+        if (response.ok) return { response, dispose: () => clearTimeout(timer) };
+        clearTimeout(timer);
+        if (response.status === 404) throw new AiProviderError('The configured local Ollama model is unavailable. Confirm that Ollama is running and the model is installed.', 503, 'AI_LOCAL_MODEL_UNAVAILABLE');
+        const error = response.status >= 500
+          ? new AiProviderError('Local Ollama is temporarily unavailable.', 503, 'AI_LOCAL_PROVIDER_UNAVAILABLE', true)
+          : new AiProviderError('Local Ollama rejected the request.', 502, 'AI_LOCAL_PROVIDER_ERROR');
+        if (!error.retryable || attempt >= this.config.maxRetries) throw error;
+        await sleep(Math.min(500 * (attempt + 1), 1500), { signal });
+      } catch (error) {
+        clearTimeout(timer);
+        if (isAbort(error) || signal.aborted) {
+          if (signal.aborted) throw new AiProviderError('AI generation was cancelled.', 499, 'AI_PROVIDER_CANCELLED');
+          throw new AiProviderError('The local Ollama request timed out.', 504, 'AI_PROVIDER_TIMEOUT', true);
+        }
+        if (error instanceof AiProviderError) throw error;
+        if (attempt >= this.config.maxRetries) throw new AiProviderError('The local Ollama service could not be reached.', 503, 'AI_LOCAL_PROVIDER_UNAVAILABLE', true);
+        await sleep(Math.min(500 * (attempt + 1), 1500), { signal });
+      }
+    }
+    throw new AiProviderError('The local Ollama request failed.', 503, 'AI_LOCAL_PROVIDER_UNAVAILABLE', true);
+  }
+
+  async complete(messages: AiInputMessage[], signal: AbortSignal, responseFormat?: AiResponseFormat, tools?: AiToolDefinition[]): Promise<AiCompletion> {
+    if (tools?.length) throw new AiProviderError('Local Ollama uses retrieved catalogue context and does not enable dynamic tool execution.', 503, 'AI_LOCAL_TOOLS_DISABLED');
+    const { response, dispose } = await this.request(messages, signal, false, responseFormat);
+    try {
+      const payload = await response.json() as OllamaChatResponse;
+      const text = typeof payload.message?.content === 'string' ? payload.message.content : '';
+      if (!text.trim()) throw new AiProviderError('Local Ollama returned no output text.', 502, 'AI_PROVIDER_EMPTY_OUTPUT');
+      return { text, usage: ollamaUsage(payload) };
+    } catch (error) {
+      if (error instanceof AiProviderError) throw error;
+      throw new AiProviderError('Local Ollama returned an invalid response.', 502, 'AI_PROVIDER_INVALID_RESPONSE');
+    } finally { dispose(); }
+  }
+
+  async embed(_input: string | string[], _signal: AbortSignal): Promise<AiEmbedding[]> {
+    throw new AiProviderError('Ollama embeddings are not enabled in the current text-only retrieval architecture.', 503, 'AI_EMBEDDING_UNCONFIGURED');
+  }
+
+  async *stream(messages: AiInputMessage[], signal: AbortSignal, tools?: AiToolDefinition[]): AsyncGenerator<AiStreamEvent> {
+    if (tools?.length) throw new AiProviderError('Local Ollama uses retrieved catalogue context and does not enable dynamic tool execution.', 503, 'AI_LOCAL_TOOLS_DISABLED');
+    const { response, dispose } = await this.request(messages, signal, true);
+    try {
+      if (!response.body) throw new AiProviderError('Local Ollama returned no streaming body.', 502, 'AI_PROVIDER_EMPTY_STREAM');
+      let completed: OllamaChatResponse | null = null;
+      let emittedText = false;
+      for await (const payload of readNdjson(response.body)) {
+        if (payload.error) throw new AiProviderError('Local Ollama returned an error.', 503, 'AI_LOCAL_PROVIDER_ERROR');
+        const content = payload.message?.content;
+        if (typeof content === 'string' && content) { emittedText = true; yield { type: 'delta', delta: content }; }
+        if (payload.done) completed = payload;
+      }
+      if (!completed) throw new AiProviderError('Local Ollama stream ended before completion.', 502, 'AI_PROVIDER_INCOMPLETE');
+      if (!emittedText) throw new AiProviderError('Local Ollama returned no output text.', 502, 'AI_PROVIDER_EMPTY_OUTPUT');
+      yield { type: 'completed', usage: ollamaUsage(completed) };
+    } finally { dispose(); }
+  }
+}
+
 export function createAiProvider(env: NodeJS.ProcessEnv = process.env, fetchImpl: FetchLike = fetch): AiProviderClient | null {
   const status = getAiProviderStatus(env);
   if (status.state !== 'configured' || !status.model) return null;
@@ -537,6 +686,7 @@ export function createAiProvider(env: NodeJS.ProcessEnv = process.env, fetchImpl
     inputCostPer1k: costFromEnv(env, 'AI_INPUT_COST_PER_1K_USD'),
     outputCostPer1k: costFromEnv(env, 'AI_OUTPUT_COST_PER_1K_USD'),
   };
+  if (status.provider === 'ollama') return new OllamaLocalProvider({ model: status.model, timeoutMs: common.timeoutMs, maxOutputTokens: common.maxOutputTokens, maxRetries: common.maxRetries }, fetchImpl);
   if (status.provider === 'cloudflare') {
     const accountId = resolveCloudflareAccountId(env);
     const token = resolveCloudflareToken(env);

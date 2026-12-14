@@ -183,7 +183,8 @@ router.post('/conversations/:id/messages/structured', requireCsrf, limit, asyncR
     const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${answer.data.answer},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
     await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
     await recordUsage(req.user!.id, conversationId, result.usage, 'completed', null);
-    res.status(201).json({ message: reply[0], confidence: answer.data.confidence, citations, usage: result.usage });
+    const confidence = grounded.length ? answer.data.confidence : 'unknown';
+    res.status(201).json({ message: reply[0], confidence, citations, usage: result.usage });
   } catch (error) {
     const providerError = error instanceof AiProviderError ? error : new AiProviderError('Copilot could not complete this request.', 502, 'AI_PROVIDER_ERROR');
     if (neuronReservation && providerDefinitelyDidNotRun(providerError)) { await releaseCloudflareNeurons(neuronReservation); neuronReservation = null; }

@@ -31,6 +31,54 @@ describe('Copilot provider boundary', () => {
     expect(getAiProviderStatus({ OPENAI_API_KEY: 'server-only' })).toMatchObject({ provider: 'none', configured: false });
   });
 
+  it('enables local Ollama only with an explicit installed model and requires no API key', () => {
+    expect(getAiProviderStatus({ AI_PROVIDER: 'ollama' })).toMatchObject({ state: 'unconfigured', provider: 'ollama', liveInvocation: false });
+    const status = getAiProviderStatus({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_BASE_URL: 'https://must-not-be-used.invalid' });
+    expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'ollama', model: 'local-test-model', liveInvocation: true });
+    expect(status.message).toContain('127.0.0.1 only');
+    expect(JSON.stringify(status)).not.toContain('must-not-be-used');
+  });
+
+  it('sends structured completions only to the fixed Ollama loopback endpoint without credentials', async () => {
+    let requestedUrl = '';
+    let requestInit: RequestInit | undefined;
+    const schema = { type: 'object', properties: { answer: { type: 'string' } }, required: ['answer'], additionalProperties: false };
+    const fetchMock = async (input: string | URL, init?: RequestInit) => {
+      requestedUrl = String(input);
+      requestInit = init;
+      return new Response(JSON.stringify({ message: { role: 'assistant', content: '{"answer":"local only"}' }, prompt_eval_count: 7, eval_count: 4 }), { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_BASE_URL: 'https://must-not-be-used.invalid', AI_API_KEY: 'must-not-be-sent', AI_MAX_RETRIES: '0' }, fetchMock);
+    const result = await provider!.complete([{ role: 'developer', content: 'Return JSON.' }, { role: 'user', content: 'Synthetic question' }], new AbortController().signal, { name: 'answer', schema });
+    expect(provider?.name).toBe('ollama');
+    expect(requestedUrl).toBe('http://127.0.0.1:11434/api/chat');
+    expect(new Headers(requestInit?.headers).has('authorization')).toBe(false);
+    expect(JSON.parse(String(requestInit?.body))).toMatchObject({ model: 'local-test-model', stream: false, think: false, options: { num_predict: 800 }, format: schema, messages: [{ role: 'system', content: 'Return JSON.' }, { role: 'user', content: 'Synthetic question' }] });
+    expect(result).toEqual({ text: '{"answer":"local only"}', usage: { inputTokens: 7, outputTokens: 4, totalTokens: 11, neurons: null, responseId: null } });
+  });
+
+  it('streams local Ollama content, ignores internal reasoning, and records token usage', async () => {
+    const chunks = [
+      { message: { role: 'assistant', content: 'Grounded ' }, done: false },
+      { message: { role: 'assistant', content: '', thinking: 'private internal reasoning' }, done: false },
+      { message: { role: 'assistant', content: 'answer' }, done: false },
+      { message: { role: 'assistant', content: '' }, done: true, prompt_eval_count: 21, eval_count: 5 },
+    ];
+    const fetchMock = async (_input: string | URL, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toMatchObject({ stream: true, think: false });
+      return new Response(`${chunks.map(chunk => JSON.stringify(chunk)).join('\n')}\n`, { status: 200, headers: { 'content-type': 'application/x-ndjson' } });
+    };
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_MAX_RETRIES: '0' }, fetchMock);
+    const events = [];
+    for await (const event of provider!.stream([{ role: 'developer', content: 'Use retrieved public context.' }, { role: 'user', content: 'Synthetic question' }], new AbortController().signal)) events.push(event);
+    expect(events).toEqual([{ type: 'delta', delta: 'Grounded ' }, { type: 'delta', delta: 'answer' }, { type: 'completed', usage: { inputTokens: 21, outputTokens: 5, totalTokens: 26, neurons: null, responseId: null } }]);
+  });
+
+  it('returns a sanitized unavailable-model error for local Ollama 404 responses', async () => {
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'private-local-model', AI_MAX_RETRIES: '0' }, async () => new Response(JSON.stringify({ error: 'missing private-local-model' }), { status: 404 }));
+    await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_LOCAL_MODEL_UNAVAILABLE', status: 503, message: expect.not.stringContaining('private-local-model') });
+  });
+
   it('streams Responses API deltas and extracts completion usage', async () => {
     const calls: RequestInit[] = [];
     const fetchMock = async (_input: string | URL, init?: RequestInit) => {

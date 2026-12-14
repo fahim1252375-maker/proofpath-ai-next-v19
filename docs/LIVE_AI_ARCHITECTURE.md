@@ -10,6 +10,12 @@ Cloudflare usage caps are account-wide. The application ledger accounts for Proo
 
 The proposed model is listed by Cloudflare as available on the Free plan, multilingual, and capable of function calling. Cloudflare documents zero data retention for standard stateless inference and says it does not use customer content to train models; model licensing remains governed by Z.ai, whose model repository lists MIT. Review the provider/model terms before sending personal data. ProofPath does not send private reviewer material or document contents to the model.
 
+## Local Ollama development provider
+
+`AI_PROVIDER=ollama` with `AI_MODEL` set to an already-installed model enables local inference without an API key. The endpoint is fixed to `http://127.0.0.1:11434/api/chat`; `AI_BASE_URL` is ignored for Ollama so this mode cannot be pointed at a remote endpoint. The integration maps the application developer role to Ollama's system role, disables model reasoning output, supports bounded JSON-schema requests, streaming and token usage, and records provider usage as `ollama` with no external cost estimate. It does not enable dynamic catalogue tool calls or embeddings. The Copilot still retrieves only published catalogue context from PostgreSQL and attaches citations through the application.
+
+This provider works only when the application process can reach Ollama on its own loopback interface. It is for local development, not a hosted deployment; hosted inference remains disabled unless an independently configured supported provider is selected. Use `AI_MODEL` only for a model already installed; `npm run test:ai:ollama` never downloads models. Local invocation proves this machine's model path only, not external-provider behavior or RAG evaluation quality.
+
 ## Optional OpenAI adapter
 
 The existing OpenAI Responses adapter remains available when `AI_PROVIDER=openai` with `AI_MODEL` (or `OPENAI_MODEL`) and a server-side `AI_API_KEY` (or `OPENAI_API_KEY`). `AI_BASE_URL` continues to configure the OpenAI-compatible base URL. The app does not require OpenAI credentials for Cloudflare. OpenAI token-cost estimates are only reported when configured; Cloudflare records neuron usage and does not claim an exact billed amount.
