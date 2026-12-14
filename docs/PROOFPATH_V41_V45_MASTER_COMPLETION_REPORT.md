@@ -7,7 +7,7 @@ Date: 2026-12-14 (Asia/Dhaka)
 - Repository: `fahim1252375-maker/proofpath-ai-next-v19`.
 - Branch: `codex/proofpath-v41-v45-final-release`.
 - Base: V40 merge `1462e4acb67ff40a48ff08f14c518bd829b36e6d` on `codex/v9-completion-20261208`.
-- Local implementation and verification are complete. Commit, push and the authorized draft PR are the remaining delivery steps; merge, staging and production deployment are not authorized.
+- Local implementation, verification and authorized GitHub delivery are complete. Commit `b46ab87cf1ddd5075cc6c0ad9541d9edc0d39221` is pushed; draft PR [#18](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/18) targets the verified V40 base. Initial CI verification exposed a missing Chromium install for PDF export tests; the workflow fix is prepared and locally verified (production build passed; all 262 server tests in CI scope passed on disposable PostgreSQL). GitHub CI rerun is pending and Gitleaks checks passed. Merge, staging and production deployment are not authorized.
 
 ## Implemented
 
@@ -48,4 +48,4 @@ No shared Neon database, Render configuration, deployment, real email/payment, c
 - **Provider sandbox tested:** No live provider sandbox calls.
 - **Staging verified:** Not verified; staging DB isolation remains unknown.
 - **Production verified:** Not performed.
-- **Blocked:** Missing original RAG evaluation inputs, external provider credentials, staging-isolation evidence and owner release approval.
+- **Blocked:** Missing original RAG evaluation inputs, external provider credentials, staging-isolation evidence, completion of CI rerun, and owner review/approval.

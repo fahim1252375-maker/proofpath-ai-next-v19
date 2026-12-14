@@ -30,4 +30,10 @@ Date: 2026-12-14 (Asia/Dhaka)
 - No Render variable/configuration changes or deployments; staging DB isolation remains unverified.
 - No provider sandbox, live payment, email, storage, AI or malware-scanner request.
 - No research staging/import/publication, PR merge or production deployment.
-- Commit/push/draft PR are the authorized remaining delivery tasks; owner review is required before merge or hosted deployment.
+- Commit `b46ab87cf1ddd5075cc6c0ad9541d9edc0d39221` was pushed without force and draft PR [#18](https://github.com/fahim1252375-maker/proofpath-ai-next-v19/pull/18) is open. Gitleaks checks passed. Both initial `verify` CI runs failed on PDF exports because Playwright Chromium was not installed in the runner. The workflow now installs Chromium; local production build and all 262 CI-scope server tests pass. CI rerun and owner review are pending; merge and hosted deployment remain unauthorized.
+
+## CI PDF export follow-up
+
+- Added Playwright Chromium installation to `.github/workflows/ci.yml`, matching the browser dependency required by the CV and writing PDF routes exercised in CI.
+- Rebuilt production successfully and reran all server CI tests using disposable PostgreSQL 17.6: 70 files and 262 tests passed. The two affected integration files passed separately (28 tests).
+- No application PDF behavior changed. GitHub CI must rerun on the pushed follow-up commit to verify the runner installation end to end.

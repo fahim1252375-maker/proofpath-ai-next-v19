@@ -46,6 +46,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install Chromium for PDF export integration tests
+        run: npx playwright install --with-deps chromium
       - run: npm run db:migrate
       - name: Verify migrations are idempotent
         run: npm run db:migrate
