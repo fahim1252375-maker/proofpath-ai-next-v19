@@ -8,7 +8,7 @@ import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.
 import { detectLocalOcr, extractLocalOcr, LocalOcrError } from './local-ocr.js';
 import { scanWithClamAv } from './malware-scan.js';
 import { enqueueDocumentScan } from './scan-queue.js';
-import { createPrivateObjectKey, privateObjectStorageState, readPrivateObject, signPrivateObjectUrl } from './private-object-storage.js';
+import { createPrivateObjectKey, privateObjectStorageState, readPrivateObject, signPrivateObjectUrl, writeLocalPrivateObject } from './private-object-storage.js';
 import { suggestDocumentType } from './classification.js';
 
 const router = Router();
@@ -85,29 +85,68 @@ router.post('/storage-upload-intents',uploadLimiter,requireCsrf,asyncRoute(async
   const parsed=z.object({fileName:z.string().trim().min(1).max(180),category:z.enum(categories),mimeType:z.string().trim().max(160),sizeBytes:z.number().int().min(1).max(5*1024*1024),sha256:z.string().regex(/^[a-f0-9]{64}$/i),expiresAt:z.string().date().nullable().optional()}).strict().safeParse(req.body);
   if(!parsed.success||!allowedMime.has(parsed.data.mimeType))throw badRequest('Provide a supported file name, category, MIME type, size and SHA-256.');
   const key=createPrivateObjectKey();
-  const signed=signPrivateObjectUrl('PUT',key,{contentType:parsed.data.mimeType,expiresSeconds:300});
+  const provider=state.provider==='s3-compatible'?'s3':'filesystem';
+  const signed=provider==='s3'?signPrivateObjectUrl('PUT',key,{contentType:parsed.data.mimeType,expiresSeconds:300}):null;
   const rows=await query<any>`INSERT INTO student_documents(user_id,file_name,category,mime_type,size_bytes,sha256,content,storage_provider,object_key,expires_at)
-    VALUES(${req.user!.id},${safeName(parsed.data.fileName)},${parsed.data.category},${parsed.data.mimeType},${parsed.data.sizeBytes},${parsed.data.sha256.toLowerCase()},NULL,'s3',${key},${parsed.data.expiresAt??null})
+    VALUES(${req.user!.id},${safeName(parsed.data.fileName)},${parsed.data.category},${parsed.data.mimeType},${parsed.data.sizeBytes},${parsed.data.sha256.toLowerCase()},NULL,${provider},${key},${parsed.data.expiresAt??null})
     RETURNING id,file_name,category,mime_type,size_bytes,sha256,expires_at,malware_scan_status,created_at,updated_at`;
-  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.storage_upload_started','student_document',${rows[0].id},${JSON.stringify({storageProvider:'s3',sizeBytes:parsed.data.sizeBytes,mimeType:parsed.data.mimeType})}::jsonb)`;
-  res.status(201).json({document:rows[0],upload:{url:signed.url,method:signed.method,headers:signed.headers,expiresAt:signed.expiresAt,verified:false},completionRequired:true});
+  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.storage_upload_started','student_document',${rows[0].id},${JSON.stringify({storageProvider:provider,sizeBytes:parsed.data.sizeBytes,mimeType:parsed.data.mimeType})}::jsonb)`;
+  const upload=signed
+    ?{url:signed.url,method:signed.method,headers:signed.headers,expiresAt:signed.expiresAt,verified:false}
+    :{url:`/api/documents/${rows[0].id}/storage-content`,method:'POST',headers:{'content-type':'application/json'},expiresAt:null,verified:false,encoding:'base64'};
+  res.status(201).json({document:rows[0],upload,completionRequired:true});
+}));
+
+router.post('/:id/storage-content',uploadLimiter,requireCsrf,asyncRoute(async(req,res)=>{
+  const id=requireUuid(req.params.id);
+  const parsed=z.object({contentBase64:z.string().min(4).max(7_000_000)}).strict().safeParse(req.body);
+  if(!parsed.success)throw badRequest('Provide the document content as base64.');
+  const rows=await query<any>`SELECT id,mime_type,size_bytes,sha256,object_key FROM student_documents WHERE id=${id} AND user_id=${req.user!.id} AND storage_provider='filesystem' AND deleted_at IS NULL AND created_at>now()-interval '30 minutes'`;
+  if(!rows.length)throw notFound('Local storage upload intent not found.');
+  const content=decode(parsed.data.contentBase64);
+  const digest=createHash('sha256').update(content).digest('hex');
+  if(content.length!==rows[0].size_bytes||digest!==rows[0].sha256||!contentMatchesMime(content,rows[0].mime_type))return res.status(422).json({error:{code:'OBJECT_UPLOAD_VALIDATION_FAILED',message:'Uploaded content size, checksum or file signature does not match its declared metadata.'}});
+  try{await writeLocalPrivateObject(rows[0].object_key,content);}
+  catch(error){if((error as {code?:string})?.code==='OBJECT_STORAGE_OBJECT_EXISTS')return res.status(409).json({error:{code:'OBJECT_UPLOAD_ALREADY_EXISTS',message:'This upload intent already has content.'}});throw error;}
+  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.local_storage_uploaded','student_document',${id},${JSON.stringify({storageProvider:'filesystem',sizeBytes:content.length,sha256:digest})}::jsonb)`;
+  res.status(201).json({documentId:id,contentStored:true,sha256:digest,malwareScan:{status:'pending',verified:false}});
 }));
 
 router.post('/:id/storage-complete',requireCsrf,asyncRoute(async(req,res)=>{
   const id=requireUuid(req.params.id);
-  const rows=await query<any>`SELECT id,user_id,mime_type,size_bytes,sha256,object_key FROM student_documents WHERE id=${id} AND user_id=${req.user!.id} AND storage_provider='s3' AND deleted_at IS NULL`;
+  const rows=await query<any>`SELECT id,user_id,mime_type,size_bytes,sha256,object_key,storage_provider FROM student_documents WHERE id=${id} AND user_id=${req.user!.id} AND storage_provider IN ('s3','filesystem') AND deleted_at IS NULL AND created_at>now()-interval '30 minutes'`;
   if(!rows.length)throw notFound('Document upload intent not found.');
-  const content=await readPrivateObject(rows[0].object_key);
+  const content=await readPrivateObject(rows[0].object_key,{provider:rows[0].storage_provider});
   const digest=createHash('sha256').update(content).digest('hex');
   if(content.length!==rows[0].size_bytes||digest!==rows[0].sha256||!contentMatchesMime(content,rows[0].mime_type))return res.status(422).json({error:{code:'OBJECT_UPLOAD_VALIDATION_FAILED',message:'Uploaded object size, checksum or content signature does not match its declared metadata.'}});
   const scanJob=await enqueueDocumentScan(id,req.user!.id,digest);
-  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.storage_upload_completed','student_document',${id},${JSON.stringify({storageProvider:'s3',sizeBytes:content.length,sha256:digest})}::jsonb)`;
+  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.storage_upload_completed','student_document',${id},${JSON.stringify({storageProvider:rows[0].storage_provider,sizeBytes:content.length,sha256:digest})}::jsonb)`;
   res.status(200).json({documentId:id,uploadVerified:true,sha256:digest,malwareScan:{status:'queued',jobId:scanJob?.id??null,verified:false}});
 }));
 
 router.get('/:id', asyncRoute(async (req, res) => { const id = requireUuid(req.params.id); const document = await owned(id, req.user!.id); if (!document) throw notFound('Document not found'); const extractions = await query`SELECT id,provider,status,fields,confidence,uncertainties,provenance,confirmed_at,created_at,updated_at FROM document_extractions WHERE document_id=${id} AND user_id=${req.user!.id} ORDER BY created_at DESC`; const versions = await query`SELECT id,file_name,mime_type,size_bytes,sha256,created_at FROM student_document_versions WHERE document_id=${id} AND user_id=${req.user!.id} ORDER BY created_at DESC`; res.json({ document, extractions, versions }); }));
 
-router.get('/:id/download', asyncRoute(async (req, res) => { const id = requireUuid(req.params.id); const rows = await query<any>`SELECT file_name,mime_type,content,storage_provider,object_key,malware_scan_status FROM student_documents WHERE id=${id} AND user_id=${req.user!.id} AND deleted_at IS NULL`; if (!rows.length) throw notFound('Document not found'); if(rows[0].malware_scan_status==='infected')return res.status(423).json({error:{code:'DOCUMENT_QUARANTINED',message:'This document was flagged by the configured malware scanner and cannot be downloaded.'}}); await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.downloaded','student_document',${id},'{}'::jsonb)`; res.setHeader('Cache-Control','private, no-store'); if(rows[0].storage_provider==='s3'){const state=privateObjectStorageState();if(!state.configured)return res.status(503).json({error:{code:'OBJECT_STORAGE_UNAVAILABLE',message:'Private object storage is not configured.'}});const signed=signPrivateObjectUrl('GET',rows[0].object_key,{expiresSeconds:180});return res.json({downloadUrl:signed.url,expiresAt:signed.expiresAt,expiresInSeconds:180,verified:false});}res.setHeader('Content-Type', rows[0].mime_type); res.setHeader('Content-Disposition', `attachment; filename="${safeName(rows[0].file_name)}"`); res.send(rows[0].content); }));
+router.get('/:id/download',asyncRoute(async(req,res)=>{
+  const id=requireUuid(req.params.id);
+  const rows=await query<any>`SELECT file_name,mime_type,content,storage_provider,object_key,malware_scan_status FROM student_documents WHERE id=${id} AND user_id=${req.user!.id} AND deleted_at IS NULL`;
+  if(!rows.length)throw notFound('Document not found');
+  const document=rows[0];
+  if(document.malware_scan_status==='infected')return res.status(423).json({error:{code:'DOCUMENT_QUARANTINED',message:'This document was flagged by the configured malware scanner and cannot be downloaded.'}});
+  await query`INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES(${req.user!.id},'student_document.downloaded','student_document',${id},'{}'::jsonb)`;
+  res.setHeader('Cache-Control','private, no-store');
+  if(document.storage_provider==='s3'){
+    const state=privateObjectStorageState();
+    if(!state.configured||state.provider!=='s3-compatible')return res.status(503).json({error:{code:'OBJECT_STORAGE_UNAVAILABLE',message:'S3-compatible private object storage is not configured.'}});
+    const signed=signPrivateObjectUrl('GET',document.object_key,{expiresSeconds:180});
+    return res.json({downloadUrl:signed.url,expiresAt:signed.expiresAt,expiresInSeconds:180,verified:false});
+  }
+  const content=document.storage_provider==='filesystem'
+    ?await readPrivateObject(document.object_key,{provider:'filesystem'})
+    :Buffer.from(document.content);
+  res.setHeader('Content-Type',document.mime_type);
+  res.setHeader('Content-Disposition',`attachment; filename="${safeName(document.file_name)}"`);
+  res.send(content);
+}));
 
 router.post('/:id/scan', requireCsrf, asyncRoute(async (req, res) => {
   const id=requireUuid(req.params.id);
@@ -208,7 +247,7 @@ router.delete('/:id', requireCsrf, asyncRoute(async (req, res) => {
     await client.query('BEGIN');
     const removed = await client.query('DELETE FROM student_documents WHERE id=$1 AND user_id=$2 RETURNING id,storage_provider,object_key', [id, req.user!.id]);
     if (!removed.rowCount) throw notFound('Document not found');
-    if(removed.rows[0].storage_provider==='s3'&&removed.rows[0].object_key)await client.query("INSERT INTO document_object_deletion_jobs(user_id,object_key) VALUES($1,$2) ON CONFLICT(object_key) DO NOTHING",[req.user!.id,removed.rows[0].object_key]);
+    if(['s3','filesystem'].includes(removed.rows[0].storage_provider)&&removed.rows[0].object_key)await client.query("INSERT INTO document_object_deletion_jobs(user_id,object_key,storage_provider) VALUES($1,$2,$3) ON CONFLICT(object_key) DO NOTHING",[req.user!.id,removed.rows[0].object_key,removed.rows[0].storage_provider]);
     await client.query(
       "INSERT INTO audit_events(actor_id,action,target_type,target_id,metadata) VALUES($1,'student_document.deleted','student_document',$2,'{}'::jsonb)",
       [req.user!.id, id],
