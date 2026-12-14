@@ -2,7 +2,7 @@
 
 Date: 2026-12-14 (Asia/Dhaka)<br>
 Branch: `codex/proofpath-final-launch-readiness-20261214`
-Implementation commit: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`<br>
+Implementation commits: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`, `43f7ee14d522e61e804f37e3c5530a144aa5c42d`<br>
 
 **Status: BLOCKED — hosted database isolation is not proven.** Read-only Render metadata identifies service `proofpath-atlas-staging-onma`, linked to this repository's integration branch with auto-deploy disabled. Its latest deployment remains on commit `d0aefcd4bf42c4327f32f4d9440c7cbf1c05a68e` (2026-12-11), not the latest merged source. The service uses `/api/health`; the configured startup command runs migrations.
 

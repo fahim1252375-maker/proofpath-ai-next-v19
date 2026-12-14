@@ -2,7 +2,7 @@
 
 Date: 2026-12-14 (Asia/Dhaka)<br>
 Branch: `codex/proofpath-final-launch-readiness-20261214`<br>
-Implementation commit: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`<br>
+Implementation commits: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`, `43f7ee14d522e61e804f37e3c5530a144aa5c42d`<br>
 Base: `5eee57e53183fae55c62e2997b10a355afe0ac3a`
 
 **No frontend files changed in this continuation.** Existing Student, Agency, Institution, Admin and premium roadmap experiences were preserved. The current document API continues to return an authenticated same-origin upload URL when the development filesystem provider is enabled; this was verified through server integration tests, not a new browser run.

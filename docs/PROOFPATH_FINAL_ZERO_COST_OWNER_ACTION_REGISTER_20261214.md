@@ -2,7 +2,7 @@
 
 Date: 2026-12-14 (Asia/Dhaka)<br>
 Branch: `codex/proofpath-final-launch-readiness-20261214`
-Implementation commit: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`<br>
+Implementation commits: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`, `43f7ee14d522e61e804f37e3c5530a144aa5c42d`<br>
 
 1. **Review and merge:** Inspect the feature branch diff and its draft PR/checks; merge only through normal owner review.
 2. **Prove staging isolation:** In Render, privately verify the effective `DATABASE_URL`, linked environment groups, storage and credentials all target a dedicated staging boundary. Do not paste secrets into chat. Confirm Neon branch identity and absence of production/shared data.

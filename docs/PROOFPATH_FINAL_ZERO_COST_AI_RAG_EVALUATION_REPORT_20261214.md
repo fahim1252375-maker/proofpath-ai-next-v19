@@ -2,7 +2,7 @@
 
 Date: 2026-12-14 (Asia/Dhaka)<br>
 Branch: `codex/proofpath-final-launch-readiness-20261214`
-Implementation commit: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`<br>
+Implementation commits: `f1e4cec1fe6fa6080bfcd9d85cd3561544a35d85`, `43f7ee14d522e61e804f37e3c5530a144aa5c42d`<br>
 
 `npm run rag:evaluate` completed conservatively with status `BLOCKED_MISSING_RETRIEVAL_DATASET_OR_LABELS`; `scores` is null and database write, import and publication flags are false. Artifact: `artifacts/rag-evaluations/run-2026-12-14T09-28-42-295Z/evaluation_status.json`. The 71 candidate preview is context only and was not treated as labels.
 
