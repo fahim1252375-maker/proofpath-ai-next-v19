@@ -55,7 +55,9 @@ export async function processDocumentScanJob(job:ScanJob,scanner:Scanner=content
   const current=await pool.query('SELECT content,sha256,storage_provider,object_key FROM student_documents WHERE id=$1 AND user_id=$2 AND deleted_at IS NULL',[job.document_id,job.user_id]);
   if(!current.rowCount||current.rows[0].sha256!==job.document_sha256) return finish(job,{status:'error',code:'DOCUMENT_VERSION_CHANGED'});
   let content:Buffer;
-  try{content=current.rows[0].storage_provider==='s3'?await readPrivateObject(current.rows[0].object_key):Buffer.from(current.rows[0].content);}
+  try{content=['s3','filesystem'].includes(current.rows[0].storage_provider)
+    ?await readPrivateObject(current.rows[0].object_key,{provider:current.rows[0].storage_provider})
+    :Buffer.from(current.rows[0].content);}
   catch{return finish(job,{status:'error',code:'OBJECT_STORAGE_READ_FAILED'});}
   if(createHash('sha256').update(content).digest('hex')!==job.document_sha256) return finish(job,{status:'error',code:'DOCUMENT_INTEGRITY_FAILED'});
   return finish(job,await scanner(content));
