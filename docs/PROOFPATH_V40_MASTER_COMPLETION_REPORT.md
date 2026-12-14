@@ -25,6 +25,6 @@ The Sector 1 backend remains the PR #13 implementation. V40 reconciles its exist
 - Commit contains 105 reviewed files. `package-lock.json`, migrations, default branch, and source worktrees were not changed by V40.
 - Worktree was clean immediately after the V40 implementation commit.
 
-No production services, shared databases, live payment, or real customer email were used. Provider-dependent live verification, independent penetration testing, final V40 push/PR verification, and production operations remain gated. The production-readiness status is **BLOCKED** pending owner actions listed in `PROOFPATH_V40_OWNER_ACTION_REGISTER.md`.
+No production services, shared databases, live payment, or real customer email were used. The V40 branch push and draft PR creation are complete. Provider-dependent live verification, independent penetration testing, and production operations remain gated. The production-readiness status is **BLOCKED** pending owner actions listed in `PROOFPATH_V40_OWNER_ACTION_REGISTER.md`.
 
 The GitHub PR is a draft and is not merged.
