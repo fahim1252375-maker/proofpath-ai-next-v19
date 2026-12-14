@@ -15,6 +15,7 @@ Date: 2026-12-14.
 - Run without a database: test setup failed due missing `DATABASE_URL`; not counted as a product test result.
 - Run against `phaseext_test` disposable PostgreSQL after the configured approval path permitted local loopback: 76 test files and 278 tests passed.
 - Frontend library tests in the current checkout: 8 files and 22 tests passed.
+- After adding the Student Journey route, `npm run build` passed again and frontend library tests remained 8 files / 22 tests.
 - The separate Sector 2 V38 checkout reports 9 files and 26 tests; those tests are not current-checkout evidence.
 
 ## Sector 2 evidence boundary

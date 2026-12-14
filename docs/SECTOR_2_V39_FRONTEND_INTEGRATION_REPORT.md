@@ -8,7 +8,9 @@ The separate Sector 2 V38 reports and worktree status were reviewed read-only. S
 
 ## Current integration state
 
-The frontend/API mapping is documented in `SECTOR_1_V37_API_INTEGRATION_CONTRACT.md`, `SECTOR_1_V37_FRONTEND_INTEGRATION_MATRIX.md` and `SECTOR_2_V38_API_INTEGRATION_REPORT.md`. The current checkout build passes, but its globe bundle remains static and the full Sector 2 implementation is not reconciled into the same checkout. The pre-staged `src/components/CommercialAdminPages.tsx` change was included in the backend/docs commit; remaining frontend deltas are not in the PR. Authenticated UI-to-API flows were not run.
+The Student Visa and Pre-departure page was copied into this checkout without changing its source worktree, routed at `/app/student-journey`, and linked in the student sidebar. It calls the existing private journey, visa guidance and document APIs. Production build and the frontend library suite pass after this integration.
+
+The broader frontend/API mapping is documented in `SECTOR_1_V37_API_INTEGRATION_CONTRACT.md`, `SECTOR_1_V37_FRONTEND_INTEGRATION_MATRIX.md` and `SECTOR_2_V38_API_INTEGRATION_REPORT.md`. The current checkout build passes, but its globe bundle remains static and the full Sector 2 implementation is not reconciled into the same checkout. The pre-staged `src/components/CommercialAdminPages.tsx` change was included in the backend/docs commit; the Student Journey integration will be added in a follow-up commit. Remaining frontend deltas are not in the PR. Authenticated UI-to-API flows were not run.
 
 ## Required frontend completion
 
