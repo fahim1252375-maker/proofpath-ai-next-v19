@@ -15,7 +15,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
   throw new Error('Browser QA may only access the local loopback application.');
 }
 
-const widths = [360, 390, 768, 1024, 1280, 1440];
+const widths = [360, 390, 768, 1024, 1280, 1440, 1920];
 const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo'];
 const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/workspaces','/app/help','/app/pilot-feedback'];
 const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
@@ -188,10 +188,18 @@ try {
     const routeWidths = responsiveStudent.has(route) ? widths : [390, 1440];
     for (const width of routeWidths) await check(width, route === '/app/pathfinder' && [390, 1440].includes(width) || route === '/app/discover-universities' && [390, 1440].includes(width));
   }
+  await studentPage.route('**/api/pathfinder/profile', async route => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.continue();
+  });
   await studentPage.goto(`${base}/app/discover-universities`, { waitUntil: 'domcontentloaded', timeout: 15000 });
-  await studentPage.getByLabel('Subject or field').fill('Computer Science');
+  const discoverySubject = studentPage.getByLabel('Subject or field');
+  await discoverySubject.fill('Computer Science');
+  await studentPage.getByText('Loading your saved Pathfinder direction…', { exact: true }).waitFor({ state: 'detached', timeout: 8000 });
+  if (await discoverySubject.inputValue() !== 'Computer Science') throw new Error('Loading Pathfinder profile values overwrote a subject entered by the Student.');
   await studentPage.getByRole('button', { name: /Search university pages/i }).click();
   await studentPage.getByText(/Live university discovery is not configured/i).waitFor({ state: 'visible', timeout: 8000 });
+  await studentPage.unroute('**/api/pathfinder/profile');
   result.universityDiscoveryDisabledFallbackVerified = true;
   await studentPage.goto(`${base}/app/workspaces`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   const workspaceName = `Synthetic Local Agency ${Date.now()}`;
