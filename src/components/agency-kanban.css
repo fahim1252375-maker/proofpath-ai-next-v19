@@ -1,0 +1,20 @@
+.agency-crm-view-switch{display:flex;align-items:center;gap:3px;margin-left:auto;padding:3px;border:1px solid var(--pp-border,#d9e1eb);border-radius:9px;background:var(--pp-surface-soft,#f7f9fc)}
+.agency-crm-view-switch button{display:inline-flex;min-height:34px;align-items:center;gap:6px;padding:6px 9px;border:0;border-radius:6px;background:transparent;color:var(--pp-slate,#53647c);font:inherit;font-size:11px;cursor:pointer}
+.agency-crm-view-switch button[aria-pressed='true']{background:var(--pp-surface,#fff);color:var(--pp-ink,#152a3c);box-shadow:0 1px 4px rgba(20,35,50,.12)}
+.agency-crm-board{display:flex;gap:12px;max-width:100%;overflow-x:auto;padding:4px 3px 14px;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+.agency-crm-board-column{display:flex;flex:0 0 252px;min-width:0;min-height:170px;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--pp-border,#d9e1eb);border-radius:13px;background:var(--pp-surface-soft,#f7f9fc);scroll-snap-align:start;transition:border-color .15s ease,background .15s ease}
+.agency-crm-board-column:has(.agency-crm-board-card[draggable='true']):hover{border-color:#82a99a;background:#f2f8f5}
+.agency-crm-board-column>header{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:2px 1px 9px;border-bottom:1px solid var(--pp-border,#d9e1eb);color:var(--pp-ink,#152a3c);font-size:11px;font-weight:700}
+.agency-crm-board-column>header strong{display:grid;min-width:23px;min-height:23px;place-items:center;border-radius:99px;background:#e7eee8;color:#355648;font-size:10px}
+.agency-crm-board-card{display:grid;gap:7px;padding:12px;border:1px solid var(--pp-border,#d9e1eb);border-radius:10px;background:var(--pp-surface,#fff);box-shadow:0 3px 10px rgba(20,35,50,.045);cursor:grab;transition:opacity .15s ease,transform .15s ease,box-shadow .15s ease}
+.agency-crm-board-card:hover{transform:translateY(-2px);box-shadow:0 8px 19px rgba(20,35,50,.1)}
+.agency-crm-board-card:focus-within{outline:2px solid #47764c;outline-offset:2px}
+.agency-crm-board-card.is-dragging{opacity:.48;cursor:grabbing}
+.agency-crm-board-card-kicker{color:#5b7169;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.agency-crm-board-card h4{margin:0;color:var(--pp-ink,#152a3c);font-size:13px}
+.agency-crm-board-card p,.agency-crm-board-card small{margin:0;color:var(--pp-slate,#53647c);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+.agency-crm-board-follow-up{display:flex;align-items:center;gap:5px;color:#526c5d;font-size:9px}
+.agency-crm-board-card label select{width:100%;min-height:33px;padding:6px;border:1px solid var(--pp-border,#d9e1eb);border-radius:7px;background:var(--pp-surface,#fff);color:var(--pp-ink,#152a3c);font:inherit;font-size:10px}
+.agency-crm-board-empty{display:grid;min-height:80px;place-items:center;margin:0;border:1px dashed #c4d0c6;border-radius:9px;color:#72817b;font-size:10px}
+@media(max-width:620px){.agency-crm-filterbar{align-items:stretch;flex-wrap:wrap}.agency-crm-view-switch{width:100%;margin:0}.agency-crm-view-switch button{flex:1;justify-content:center}.agency-crm-board{margin-inline:-3px}.agency-crm-board-column{flex-basis:min(82vw,280px)}}
+@media(prefers-reduced-motion:reduce){.agency-crm-board-column,.agency-crm-board-card{transition:none}.agency-crm-board-card:hover{transform:none}}

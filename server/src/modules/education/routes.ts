@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '../../../db/index.js';
-import { requireCsrf } from '../../auth.js';
+import { db, pool } from '../../../db/index.js';
+import { requireAuth, requireCsrf } from '../../auth.js';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 
 const router=Router();
@@ -11,7 +11,77 @@ const requirementSchema=z.object({type:z.enum(['required','optional','recommende
 const sourceSchema={sourceUrl:z.string().url(),sourceTitle:z.string().trim().min(2).max(240),officialOrganization:text(180).nullable().optional(),sourceType:z.enum(['official','secondary']),reviewNotes:z.string().trim().min(10).max(2000)};
 const optionalNumber=(value:unknown,label:string,max:number):number|null=>{if(value===undefined||value===null||value==='')return null;if(typeof value!=='string')throw badRequest(`Provide a valid ${label}.`);const parsed=Number(value);if(!Number.isFinite(parsed)||parsed<0||parsed>max)throw badRequest(`Provide a valid ${label}.`);return parsed;};
 const optionalUuidList=(value:unknown)=>{if(value===undefined||value===null||value==='')return [] as string[];if(typeof value!=='string')throw badRequest('Provide valid saved record references.');const values=[...new Set(value.split(',').map(item=>item.trim()).filter(Boolean))].slice(0,200);if(values.some(item=>!z.string().uuid().safeParse(item).success))throw badRequest('Provide valid saved record references.');return values;};
+const comparisonTypes=['university','program','scholarship'] as const;
+type ComparisonType=typeof comparisonTypes[number];
+const comparisonColumns:Record<ComparisonType,'university_id'|'program_id'|'scholarship_id'>={university:'university_id',program:'program_id',scholarship:'scholarship_id'};
+const parseComparisonType=(value:string|string[]):ComparisonType=>{const candidate=Array.isArray(value)?value[0]:value;if(!comparisonTypes.includes(candidate as ComparisonType))throw notFound('Comparison type not found.');return candidate as ComparisonType;};
+async function addCatalogueComparison(userId:string,type:ComparisonType,id:string){
+ const column=comparisonColumns[type];const client=await pool.connect();let inTransaction=false;
+ try{
+  await client.query('BEGIN');inTransaction=true;
+  await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${userId}:catalogue-comparison:${type}`]);
+  const visible=type==='university'
+   ? await client.query("SELECT id FROM universities WHERE id=$1 AND status='published'",[id])
+   : type==='program'
+    ? await client.query("SELECT p.id FROM academic_programs p JOIN universities u ON u.id=p.university_id WHERE p.id=$1 AND p.status='published' AND u.status='published'",[id])
+    : await client.query("SELECT id FROM scholarships WHERE id=$1 AND status='published'",[id]);
+  if(!visible.rowCount)throw notFound('Published catalogue record not found.');
+  const existing=await client.query(`SELECT id FROM student_catalogue_comparison_items WHERE user_id=$1 AND record_type=$2 AND ${column}=$3`,[userId,type,id]);
+  if(existing.rowCount){await client.query('COMMIT');inTransaction=false;return{added:true,created:false};}
+  const count=await client.query('SELECT count(*)::int AS count FROM student_catalogue_comparison_items WHERE user_id=$1 AND record_type=$2',[userId,type]);
+  if(Number(count.rows[0]?.count??0)>=4)throw badRequest('Compare up to four published records of the same type. Remove one before adding another.');
+  await client.query(`INSERT INTO student_catalogue_comparison_items(user_id,record_type,${column}) VALUES($1,$2,$3)`,[userId,type,id]);
+  await client.query('COMMIT');inTransaction=false;return{added:true,created:true};
+ }catch(error){if(inTransaction)await client.query('ROLLBACK');throw error;}finally{client.release();}
+}
 
+router.get('/shortlist',requireAuth,asyncRoute(async(req,res)=>{
+ const [universities,programs]=await Promise.all([
+  query`SELECT s.university_id AS id FROM student_university_shortlist s JOIN universities u ON u.id=s.university_id WHERE s.user_id=${req.user!.id} AND u.status='published' ORDER BY s.created_at DESC`,
+  query`SELECT s.program_id AS id FROM student_program_shortlist s JOIN academic_programs p ON p.id=s.program_id JOIN universities u ON u.id=p.university_id WHERE s.user_id=${req.user!.id} AND p.status='published' AND u.status='published' ORDER BY s.created_at DESC`
+ ]);
+ res.json({universities:universities.map(row=>row.id),programs:programs.map(row=>row.id)});
+}));
+router.put('/universities/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const id=requireUuid(req.params.id);const saved=await query`INSERT INTO student_university_shortlist(user_id,university_id) SELECT ${req.user!.id},id FROM universities WHERE id=${id} AND status='published' ON CONFLICT DO NOTHING RETURNING university_id`;
+ if(!saved.length){const visible=await query`SELECT id FROM universities WHERE id=${id} AND status='published'`;if(!visible.length)throw notFound('Published university not found.');}
+ res.json({saved:true,created:saved.length>0});
+}));
+router.delete('/universities/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const id=requireUuid(req.params.id);await query`DELETE FROM student_university_shortlist WHERE user_id=${req.user!.id} AND university_id=${id}`;res.status(204).end();
+}));
+router.put('/programs/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const id=requireUuid(req.params.id);const saved=await query`INSERT INTO student_program_shortlist(user_id,program_id) SELECT ${req.user!.id},p.id FROM academic_programs p JOIN universities u ON u.id=p.university_id WHERE p.id=${id} AND p.status='published' AND u.status='published' ON CONFLICT DO NOTHING RETURNING program_id`;
+ if(!saved.length){const visible=await query`SELECT p.id FROM academic_programs p JOIN universities u ON u.id=p.university_id WHERE p.id=${id} AND p.status='published' AND u.status='published'`;if(!visible.length)throw notFound('Published academic programme not found.');}
+ res.json({saved:true,created:saved.length>0});
+}));
+router.delete('/programs/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const id=requireUuid(req.params.id);await query`DELETE FROM student_program_shortlist WHERE user_id=${req.user!.id} AND program_id=${id}`;res.status(204).end();
+}));
+
+router.get('/comparison',requireAuth,asyncRoute(async(req,res)=>{
+ const [universities,programs,scholarships]=await Promise.all([
+  query`SELECT c.university_id AS id,c.student_note AS note FROM student_catalogue_comparison_items c JOIN universities u ON u.id=c.university_id WHERE c.user_id=${req.user!.id} AND c.record_type='university' AND u.status='published' ORDER BY c.created_at DESC,c.id DESC`,
+  query`SELECT c.program_id AS id,c.student_note AS note FROM student_catalogue_comparison_items c JOIN academic_programs p ON p.id=c.program_id JOIN universities u ON u.id=p.university_id WHERE c.user_id=${req.user!.id} AND c.record_type='program' AND p.status='published' AND u.status='published' ORDER BY c.created_at DESC,c.id DESC`,
+  query`SELECT c.scholarship_id AS id,c.student_note AS note FROM student_catalogue_comparison_items c JOIN scholarships s ON s.id=c.scholarship_id WHERE c.user_id=${req.user!.id} AND c.record_type='scholarship' AND s.status='published' ORDER BY c.created_at DESC,c.id DESC`
+ ]);
+ res.json({universities,programs,scholarships});
+}));
+router.put('/comparison/:type/:id',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const type=parseComparisonType(req.params.type);const id=requireUuid(req.params.id);res.json(await addCatalogueComparison(req.user!.id,type,id));
+}));
+router.delete('/comparison/:type',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const type=parseComparisonType(req.params.type);await query`DELETE FROM student_catalogue_comparison_items WHERE user_id=${req.user!.id} AND record_type=${type}`;res.status(204).end();
+}));
+router.delete('/comparison/:type/:id',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const type=parseComparisonType(req.params.type);const id=requireUuid(req.params.id);const column=comparisonColumns[type];
+ await pool.query(`DELETE FROM student_catalogue_comparison_items WHERE user_id=$1 AND record_type=$2 AND ${column}=$3`,[req.user!.id,type,id]);res.status(204).end();
+}));
+router.patch('/comparison/:type/:id/note',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{
+ const type=parseComparisonType(req.params.type);const id=requireUuid(req.params.id);const column=comparisonColumns[type];const parsed=z.object({note:z.string().trim().max(2000)}).safeParse(req.body);if(!parsed.success)throw badRequest('Student notes must be 2,000 characters or fewer.');
+ const result=await pool.query(`UPDATE student_catalogue_comparison_items c SET student_note=$1 FROM ${type==='university'?'universities u':type==='program'?'academic_programs p JOIN universities u ON u.id=p.university_id':'scholarships s'} WHERE c.user_id=$2 AND c.record_type=$3 AND c.${column}=$4 AND ${type==='university'?'u.id=c.university_id AND u.status=\'published\'':type==='program'?'p.id=c.program_id AND p.status=\'published\' AND u.status=\'published\'':'s.id=c.scholarship_id AND s.status=\'published\''} RETURNING c.student_note AS note`,[parsed.data.note,req.user!.id,type,id]);
+ if(!result.rowCount)throw notFound('Published comparison item not found.');res.json({note:result.rows[0].note});
+}));
 
 router.get('/universities',asyncRoute(async(req,res)=>{
  const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,120):'';const country=typeof req.query.country==='string'?req.query.country.trim().toUpperCase().slice(0,2):'';const city=typeof req.query.city==='string'?req.query.city.trim().slice(0,120):'';const type=typeof req.query.type==='string'?req.query.type.trim().slice(0,80):'';const degree=typeof req.query.degree==='string'?req.query.degree.trim().slice(0,80):'';const ids=optionalUuidList(req.query.ids);const limit=Math.max(1,Math.min(50,Math.floor(Number(req.query.limit)||24)));const offset=Math.min(1_000_000,Math.max(0,Math.floor(Number(req.query.offset)||0)));const sort=req.query.sort==='programs'?'programs':'name';
@@ -22,7 +92,7 @@ router.get('/universities',asyncRoute(async(req,res)=>{
 
 router.get('/universities/:id',asyncRoute(async(req,res)=>{
  const id=requireUuid(req.params.id);const rows=await query`SELECT id,official_name,country_code,city,region,institution_type,website_url,description,verification_status,published_at FROM universities WHERE id=${id} AND status='published'`;if(!rows.length)throw notFound('University record not found');
- const [programs,sources,evidence]=await Promise.all([query`SELECT id,official_title,degree_level,subject,duration_months,tuition_amount,tuition_currency,tuition_period,teaching_language,entry_year,verification_status FROM academic_programs WHERE university_id=${id} AND status='published' ORDER BY official_title`,query`SELECT id,url,title,official_organization,source_type,freshness_status,checked_at FROM university_sources WHERE university_id=${id} ORDER BY created_at DESC`,query`SELECT e.id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.university_id=${id} ORDER BY e.field_name`]);
+ const [programs,sources,evidence]=await Promise.all([query`SELECT id,official_title,degree_level,subject,duration_months,tuition_amount,tuition_currency,tuition_period,teaching_language,entry_year,verification_status FROM academic_programs WHERE university_id=${id} AND status='published' ORDER BY official_title`,query`SELECT s.id,s.url,s.title,s.official_organization,s.source_type,s.freshness_status,s.checked_at,r.outcome AS latest_review_outcome,r.checked_at AS latest_review_at,r.next_review_at,r.snapshot_sha256 AS review_snapshot_sha256,snap.snapshot_sha256 AS latest_snapshot_sha256,snap.captured_at AS snapshot_captured_at,snap.changed_from_previous FROM university_sources s LEFT JOIN LATERAL(SELECT outcome,checked_at,next_review_at,snapshot_sha256 FROM catalogue_source_reviews WHERE education_source_id=s.id ORDER BY checked_at DESC,created_at DESC LIMIT 1) r ON true LEFT JOIN LATERAL(SELECT snapshot_sha256,captured_at,changed_from_previous FROM intelligence_source_snapshots WHERE education_source_id=s.id ORDER BY captured_at DESC LIMIT 1) snap ON true WHERE s.university_id=${id} ORDER BY s.created_at DESC`,query`SELECT e.id,e.source_id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url,s.official_organization AS source_organization,s.source_type,s.freshness_status AS source_freshness_status FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.university_id=${id} ORDER BY e.field_name,e.entry_year DESC NULLS LAST`]);
  res.json({university:rows[0],programs,sources,evidence});
 }));
 
@@ -35,7 +105,7 @@ router.get('/programs',asyncRoute(async(req,res)=>{
 
 router.get('/programs/:id',asyncRoute(async(req,res)=>{
  const id=requireUuid(req.params.id);const rows=await query`SELECT p.id,p.university_id,p.official_title,p.degree_level,p.subject,p.duration_months,p.tuition_amount,p.tuition_currency,p.tuition_period,p.teaching_language,p.application_url,p.entry_year,p.verification_status,p.published_at,u.official_name AS university_name,u.country_code,u.city,u.website_url FROM academic_programs p JOIN universities u ON u.id=p.university_id WHERE p.id=${id} AND p.status='published' AND u.status='published'`;if(!rows.length)throw notFound('Program record not found');
- const [requirements,sources,evidence,applicationPortals]=await Promise.all([query`SELECT id,requirement_type,label,value_text,value_number,unit,entry_year,verification_status,source_id FROM admission_requirements WHERE program_id=${id} ORDER BY entry_year DESC NULLS LAST,label`,query`SELECT id,url,title,official_organization,source_type,freshness_status,checked_at FROM university_sources WHERE program_id=${id} ORDER BY created_at DESC`,query`SELECT e.id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.program_id=${id} ORDER BY e.field_name`,query`SELECT id,label,url,entry_year,verification_status,checked_at FROM application_portals WHERE program_id=${id} AND status='published' ORDER BY entry_year DESC NULLS LAST`]);
+ const [requirements,sources,evidence,applicationPortals]=await Promise.all([query`SELECT r.id,r.requirement_type,r.label,r.value_text,r.value_number,r.unit,r.entry_year,r.verification_status,r.source_id,s.title AS source_title,s.url AS source_url FROM admission_requirements r JOIN university_sources s ON s.id=r.source_id WHERE r.program_id=${id} ORDER BY r.entry_year DESC NULLS LAST,r.label`,query`SELECT s.id,s.url,s.title,s.official_organization,s.source_type,s.freshness_status,s.checked_at,r.outcome AS latest_review_outcome,r.checked_at AS latest_review_at,r.next_review_at,r.snapshot_sha256 AS review_snapshot_sha256,snap.snapshot_sha256 AS latest_snapshot_sha256,snap.captured_at AS snapshot_captured_at,snap.changed_from_previous FROM university_sources s LEFT JOIN LATERAL(SELECT outcome,checked_at,next_review_at,snapshot_sha256 FROM catalogue_source_reviews WHERE education_source_id=s.id ORDER BY checked_at DESC,created_at DESC LIMIT 1) r ON true LEFT JOIN LATERAL(SELECT snapshot_sha256,captured_at,changed_from_previous FROM intelligence_source_snapshots WHERE education_source_id=s.id ORDER BY captured_at DESC LIMIT 1) snap ON true WHERE s.program_id=${id} ORDER BY s.created_at DESC`,query`SELECT e.id,e.source_id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url,s.official_organization AS source_organization,s.source_type,s.freshness_status AS source_freshness_status FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.program_id=${id} ORDER BY e.field_name,e.entry_year DESC NULLS LAST`,query`SELECT id,label,url,entry_year,verification_status,checked_at FROM application_portals WHERE program_id=${id} AND status='published' ORDER BY entry_year DESC NULLS LAST`]);
  res.json({program:rows[0],requirements,sources,evidence,applicationPortals});
 }));
 

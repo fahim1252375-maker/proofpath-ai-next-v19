@@ -1,0 +1,19 @@
+.intelligence-alerts-grid .pathfinder-checkbox {
+  color: #24332a;
+  font-size: 12px;
+}
+
+.intelligence-alerts-grid .inline-notice {
+  border-color: #927315;
+  background: #fff8dc;
+  color: #493905;
+}
+
+.intelligence-alerts-grid .list-row,
+.intelligence-alerts-grid .list-row > div > strong {
+  color: #17243a;
+}
+
+.intelligence-alerts-grid .list-row small {
+  color: #53647c;
+}

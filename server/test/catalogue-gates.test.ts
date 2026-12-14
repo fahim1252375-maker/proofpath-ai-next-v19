@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateCatalogueGates, isValidLifecycleTransition } from '../src/modules/catalogue-gates/evaluator.js';
+import { recordDuplicateIssuesResolved } from '../src/modules/catalogue-gates/duplicates.js';
 
 const complete = {
   officialEvidenceCurrent: true,
@@ -17,6 +18,13 @@ const complete = {
 };
 
 describe('unified catalogue lifecycle gates', () => {
+  it('scopes unresolved duplicate conflicts to only the named records', () => {
+    const unresolved = [{ canonical_entity_id: 'nus-id', candidate_id: 'nus-candidate', reviewer_decision: '' }];
+    expect(recordDuplicateIssuesResolved(unresolved, 'synthetic-university-id', 'Synthetic University')).toBe(true);
+    expect(recordDuplicateIssuesResolved(unresolved, 'nus-id', 'NUS')).toBe(false);
+    expect(recordDuplicateIssuesResolved([{ ...unresolved[0], reviewer_decision: 'REJECT_DUPLICATE' }], 'nus-candidate', 'NUS Candidate')).toBe(true);
+  });
+
   it('requires each promotion gate independently', () => {
     const evaluation = evaluateCatalogueGates(complete);
     expect(evaluation.highestAllowedState).toBe('PUBLISHED');

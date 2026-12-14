@@ -16,16 +16,18 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(new URL(base).origin)) {
 }
 
 const widths = [360, 390, 768, 1024, 1280, 1440];
-const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo'];
-const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/help','/app/pilot-feedback'];
+const publicRoutes = ['/','/login','/register','/forgot-password','/reset-password','/verify-email','/resources','/docs','/docs/ai','/docs/data','/docs/mcp','/docs/prompts','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/opportunities','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo'];
+const studentRoutes = ['/app','/app/atlas','/app/universities','/app/programs','/app/scholarships','/app/scholarship-matches','/app/opportunities','/app/saved-searches','/app/compare','/app/pathfinder','/app/pathfinder/matcher','/app/pathfinder-roadmap','/app/profile','/app/discover-universities','/app/readiness','/app/applications','/app/deadlines','/app/tests','/app/budget','/app/cv-studio','/app/documents','/app/writing','/app/copilot','/app/research','/app/intelligence','/app/settings','/app/workspaces','/app/help','/app/pilot-feedback'];
 const adminRoutes = ['/app/admin','/app/admin/contact','/app/admin/catalog','/app/admin/requirements','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/completion','/app/admin/research-review','/app/admin/scholarships','/app/admin/commercial','/app/admin/analytics'];
-const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/faq','/ai-architecture','/book-demo']);
-const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings']);
+const responsivePublic = new Set(['/','/universities','/programs','/scholarships','/privacy','/data-retention','/refunds','/product','/how-it-works','/for-students','/for-universities','/for-consultants','/pricing','/trust','/about','/benchmark','/faq','/ai-architecture','/book-demo']);
+const responsiveStudent = new Set(['/app','/app/universities','/app/programs','/app/compare','/app/pathfinder','/app/pathfinder-roadmap','/app/discover-universities','/app/documents','/app/copilot','/app/applications','/app/settings','/app/workspaces']);
 const responsiveAdmin = new Set(['/app/admin','/app/admin/catalogue-ops','/app/admin/catalogue-review','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics']);
-const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/ai-architecture','/book-demo'];
+const axeRoutes = ['/','/privacy','/terms','/data-retention','/refunds','/universities','/programs','/scholarships','/app','/app/pathfinder','/app/discover-universities','/app/documents','/app/copilot','/app/workspaces','/app/admin','/app/admin/research-review','/app/admin/commercial','/app/admin/analytics','/app/pilot-feedback','/pricing','/about','/benchmark','/ai-architecture','/book-demo'];
 const pool = new Pool({ connectionString: databaseUrl, max: 2 });
 const browser = await chromium.launch({ headless: true });
 const accounts = [];
+const workspaceIds = [];
+const catalogueIds = [];
 const result = { schema: 'proofpath.ultimate-completion.browser-audit.v1', base, widths, publicRoutes, studentRoutes, adminRoutes, routes: [], accessibility: [], syntheticOnly: true };
 await mkdir(outputDir, { recursive: true });
 
@@ -48,6 +50,42 @@ async function register(role) {
   if (identity?.user?.role !== role) throw new Error(`${role} QA session was not authenticated as the expected role.`);
   await api.dispose();
   return storageState;
+}
+
+async function createEvidencePassportFixture() {
+  const suffix = `${Date.now()}-${randomBytes(3).toString('hex')}`;
+  const admin = await pool.query('SELECT id FROM users WHERE email=$1', [accounts.at(-1)]);
+  const university = await pool.query(
+    "INSERT INTO universities(official_name,country_code,city,institution_type,created_by,status,verification_status) VALUES($1,'FI','Helsinki','synthetic QA fixture',$2,'in_review','unverified') RETURNING id",
+    [`Synthetic Evidence Passport ${suffix}`, admin.rows[0].id],
+  );
+  const id = university.rows[0].id;
+  catalogueIds.push(id);
+  const source = await pool.query(
+    "INSERT INTO university_sources(university_id,url,title,official_organization,source_type,freshness_status,checked_at,source_use_classification) VALUES($1,'https://example.invalid/synthetic-university','Synthetic Evidence Passport source','Synthetic QA fixture publisher','official','officially_verified',now(),'permitted') RETURNING id",
+    [id],
+  );
+  const sourceId = source.rows[0].id;
+  for (const [field, value] of [
+    ['official_name', `Synthetic Evidence Passport ${suffix}`],
+    ['country_code', 'FI'],
+    ['recognition_status', 'Synthetic test fixture only'],
+  ]) {
+    await pool.query(
+      "INSERT INTO education_field_evidence(university_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())",
+      [id, sourceId, field, value],
+    );
+  }
+  await pool.query(
+    "INSERT INTO catalogue_source_reviews(education_source_id,outcome,next_review_at,evidence_note,snapshot_sha256) VALUES($1,'verified',now()+interval '30 days','PRIVATE_BROWSER_QA_REVIEW_NOTE',$2)",
+    [sourceId, 'a'.repeat(64)],
+  );
+  await pool.query(
+    "INSERT INTO intelligence_source_snapshots(education_source_id,snapshot_sha256,changed_from_previous,change_summary) VALUES($1,$2,false,'PRIVATE_BROWSER_QA_CHANGE_NOTE')",
+    [sourceId, 'b'.repeat(64)],
+  );
+  await pool.query("UPDATE universities SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [id]);
+  return { id, name: `Synthetic Evidence Passport ${suffix}` };
 }
 
 function capturePage(page, route, role) {
@@ -105,13 +143,46 @@ function capturePage(page, route, role) {
 try {
   const studentState = await register('student');
   const adminState = await register('admin');
+  const passportFixture = await createEvidencePassportFixture();
   const studentContext = await browser.newContext({ storageState: studentState, viewport: { width: 390, height: 900 } });
   const studentPage = await studentContext.newPage();
   for (const route of publicRoutes) {
     const check = capturePage(studentPage, route, 'public');
     const routeWidths = responsivePublic.has(route) ? widths : [390, 1440];
-    for (const width of routeWidths) await check(width, route === '/' && [390, 1440].includes(width));
+    for (const width of routeWidths) await check(width, ['/', '/benchmark'].includes(route) && [390, 1440].includes(width));
   }
+  const passportPath = `/universities/${passportFixture.id}`;
+  for (const width of [390, 1440]) {
+    const check = capturePage(studentPage, passportPath, 'public');
+    const entry = await check(width, true);
+    await studentPage.getByRole('heading', { name: 'Evidence Passport · source history' }).waitFor({ state: 'visible', timeout: 8000 });
+    const passportText = await studentPage.locator('body').innerText();
+    const fieldEvidenceVisible = passportText.toLowerCase().includes('recognition status') && passportText.includes('Synthetic test fixture only');
+    const sourceHashVisible = passportText.includes('b'.repeat(64));
+    const conflictLimitVisible = passportText.includes('Conflict status is not exposed');
+    const privateReviewNotesHidden = !passportText.includes('PRIVATE_BROWSER_QA_');
+    const pass = entry.pass && passportText.includes(passportFixture.name) && fieldEvidenceVisible && passportText.includes('Captured source SHA-256') && sourceHashVisible && conflictLimitVisible && privateReviewNotesHidden;
+    result.evidencePassportSmoke = { route: passportPath, fieldEvidenceVisible, sourceHashVisible, conflictLimitVisible, privateReviewNotesHidden, pass };
+    if (!pass) throw new Error(`Evidence Passport browser check failed at ${width}px.`);
+  }
+  await studentPage.goto(`${base}/benchmark`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await studentPage.locator('.benchmark-card').first().waitFor({ state: 'visible', timeout: 10000 });
+  const initialBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  await studentPage.getByRole('button', { name: 'Agency', exact: true }).click();
+  const agencyBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  await studentPage.getByRole('searchbox', { name: 'Search organizations or capabilities' }).fill('tracking');
+  const trackingBenchmarkCards = await studentPage.locator('.benchmark-card').count();
+  const scenarioHours = await studentPage.locator('.benchmark-scenario-result > strong').first().innerText();
+  const scenarioValue = await studentPage.locator('.benchmark-scenario-money').innerText();
+  result.benchmarkSmoke = {
+    initialCards: initialBenchmarkCards,
+    agencyCards: agencyBenchmarkCards,
+    agencyCardsMatchingTracking: trackingBenchmarkCards,
+    scenarioHours,
+    scenarioValue,
+    pass: initialBenchmarkCards === 10 && agencyBenchmarkCards === 2 && trackingBenchmarkCards === 2 && scenarioHours.includes('3.6') && scenarioValue.includes('1,800'),
+  };
+  if (!result.benchmarkSmoke.pass) throw new Error(`Benchmark interaction checks failed: ${JSON.stringify(result.benchmarkSmoke)}`);
   for (const route of studentRoutes) {
     const check = capturePage(studentPage, route, 'student');
     const routeWidths = responsiveStudent.has(route) ? widths : [390, 1440];
@@ -122,6 +193,18 @@ try {
   await studentPage.getByRole('button', { name: /Search university pages/i }).click();
   await studentPage.getByText(/Live university discovery is not configured/i).waitFor({ state: 'visible', timeout: 8000 });
   result.universityDiscoveryDisabledFallbackVerified = true;
+  await studentPage.goto(`${base}/app/workspaces`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const workspaceName = `Synthetic Local Agency ${Date.now()}`;
+  await studentPage.getByLabel('Workspace name').fill(workspaceName);
+  await studentPage.getByLabel('Workspace type').selectOption('agency');
+  await studentPage.getByRole('button', { name: /Create workspace/i }).click();
+  await studentPage.getByRole('heading', { name: workspaceName }).waitFor({ state: 'visible', timeout: 8000 });
+  const workspaceCreated = await studentPage.getByText(/Organization verification: not verified by ProofPath/i).count() > 0;
+  const workspaceId = (await studentPage.locator('.workspace-id-line code').innerText()).trim();
+  workspaceIds.push(workspaceId);
+  result.workspaceUiSmoke = { created: workspaceCreated, pass: workspaceCreated };
+  await studentPage.screenshot({ path: `${outputDir}/student-_app_workspaces-390.png`, fullPage: true });
+  if (!workspaceCreated) throw new Error('Workspace create flow did not display the unverified-organization state.');
   await studentPage.setViewportSize({ width: 390, height: 900 });
   const deniedResponse = await studentPage.goto(`${base}/app/admin/research-review`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await studentPage.locator('.account-row small').waitFor({ state: 'visible', timeout: 5000 });
@@ -148,19 +231,38 @@ try {
     await page.goto(`${base}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.locator('body').waitFor({ state: 'visible', timeout: 10000 });
     const report = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-    result.accessibility.push({ route, violations: report.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, targets: item.nodes.map(node => node.target) })) });
+    result.accessibility.push({ route, violations: report.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      help: item.help,
+      nodes: item.nodes.length,
+      targets: item.nodes.map(node => node.target),
+      failureSummaries: item.nodes.map(node => node.failureSummary),
+      contrast: item.nodes.flatMap(node => node.any.map(check => check.data).filter(data => data && typeof data.contrastRatio === 'number').map(data => ({
+        foreground: data.fgColor,
+        background: data.bgColor,
+        ratio: data.contrastRatio,
+        expected: data.expectedContrastRatio,
+      }))),
+    })) });
   }
+  await studentPage.setViewportSize({ width: 390, height: 900 });
+  await studentPage.goto(`${base}${passportPath}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+  const passportAxe = await new AxeBuilder({ page: studentPage }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  result.accessibility.push({ route: passportPath, violations: passportAxe.violations.map(item => ({ id: item.id, impact: item.impact, help: item.help, nodes: item.nodes.length, targets: item.nodes.map(node => node.target), failureSummaries: item.nodes.map(node => node.failureSummary) })) });
   await studentContext.close();
   await adminContext.close();
 } finally {
   await browser.close();
+  if (workspaceIds.length) await pool.query('DELETE FROM customer_workspaces WHERE id = ANY($1::uuid[])', [workspaceIds]);
+  if (catalogueIds.length) await pool.query('DELETE FROM universities WHERE id = ANY($1::uuid[])', [catalogueIds]);
   await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [accounts]);
   await pool.end();
 }
 
 result.failedRoutes = result.routes.filter(item => !item.pass);
 result.seriousOrCriticalAccessibility = result.accessibility.flatMap(({ route, violations }) => violations.map(violation => ({ route, ...violation }))).filter(item => item.impact === 'serious' || item.impact === 'critical');
-result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
+result.status = result.failedRoutes.length === 0 && result.authenticatedRoles?.student === 'student' && result.authenticatedRoles?.admin === 'admin' && result.studentAdminRouteDenied && result.studentAdminApiDenied && result.universityDiscoveryDisabledFallbackVerified && result.aiOperationsPanelVisible === true && result.benchmarkSmoke?.pass === true && result.workspaceUiSmoke?.pass === true && result.evidencePassportSmoke?.pass === true && result.seriousOrCriticalAccessibility.length === 0 ? 'PASS' : 'FAIL';
 await writeFile(`${outputDir}/browser-audit.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({ status: result.status, checks: result.routes.length, failures: result.failedRoutes.length, accessibilityRoutes: result.accessibility.length, seriousOrCritical: result.seriousOrCriticalAccessibility.length, studentAdminRouteDenied: result.studentAdminRouteDenied, outputDir }, null, 2));
 if (result.status !== 'PASS') process.exitCode = 1;

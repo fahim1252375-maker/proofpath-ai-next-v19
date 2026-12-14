@@ -21,6 +21,7 @@ let otherId = '';
 let adminId = '';
 let programId = '';
 let sourceId = '';
+let pathfinderReminderTaskId = '';
 const suffix = Date.now();
 const studentEmail = `slice41-${suffix}@proofpath.invalid`;
 const otherEmail = `slice41-other-${suffix}@proofpath.invalid`;
@@ -56,6 +57,7 @@ beforeAll(async () => {
   await pool.query("UPDATE academic_programs SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [programId]);
   await pool.query("UPDATE user_preferences SET reminder_days=ARRAY[1],deadline_alerts=true,scholarship_alerts=true,source_freshness_alerts=true WHERE user_id=$1", [studentId]);
   await pool.query("INSERT INTO application_tasks(user_id,title,due_at) VALUES($1,'Review Slice 4.1 application',now()+interval '23 hours')", [studentId]);
+  const reminderTask = await pool.query("INSERT INTO pathfinder_tasks(user_id,stage_key,stage_order,title,due_date) VALUES($1,'pathfinder.stage.01',1,'Prepare Pathfinder checklist',(current_date+1)) RETURNING id", [studentId]); pathfinderReminderTaskId = String(reminderTask.rows[0].id);
 });
 
 afterAll(async () => { await pool.query('DELETE FROM users WHERE id IN ($1,$2,$3)', [studentId, otherId, adminId]); await pool.query('DELETE FROM organizations WHERE name=$1', [`Slice 4.1 University ${suffix}`]); await pool.query('DELETE FROM universities WHERE official_name=$1', [`Verified University ${suffix}`]); await closeDatabase(); await new Promise<void>(resolve => provider.close(() => resolve())); });
@@ -75,10 +77,23 @@ describe('Slice 4.1 grounded intelligence integration', () => {
     expect(response.status).toBe(200); const stored = await pool.query("SELECT citations FROM messages WHERE conversation_id=$1 AND role='assistant'", [conversation.body.conversation.id]); expect(stored.rows[0].citations.length).toBeGreaterThan(0); expect(stored.rows[0].citations[0]).toHaveProperty('checkedAt');
   });
 
+  it('does not store a preference-fit run when the student has no preferences', async () => {
+    const response = await agent.post('/api/intelligence/matches/run').set('x-csrf-token', await csrf(agent)).send({});
+    expect(response.status).toBe(201);
+    expect(response.body.storedRuns).toBe(0);
+    expect(response.body.matches.find((match: any) => match.id === programId)?.score).toBeNull();
+    const stored = await pool.query('SELECT count(*)::int AS count FROM intelligence_match_runs WHERE user_id=$1', [studentId]);
+    expect(stored.rows[0].count).toBe(0);
+  });
+
   it('stores explainable match runs and conservative unknown eligibility', async () => {
     const response = await agent.post('/api/intelligence/matches/run').set('x-csrf-token', await csrf(agent)).send({ countryCode: 'GB', degreeLevel: 'Bachelor', subject: 'Computer', entryYear: 2027 });
     expect(response.status).toBe(201); expect(response.body.matches.some((match: any) => match.id === programId)).toBe(true);
-    const stored = await pool.query("SELECT score,eligibility_status,breakdown FROM intelligence_match_runs WHERE user_id=$1 AND subject_id=$2 ORDER BY created_at DESC LIMIT 1", [studentId, programId]); expect(stored.rows[0].breakdown).toHaveProperty('breakdown'); expect(['conditionally_eligible', 'unknown', 'eligible']).toContain(stored.rows[0].eligibility_status);
+    const match = response.body.matches.find((item: any) => item.id === programId);
+    expect(match.eligibilityStatus).toBe('unknown');
+    expect(match.requirementChecks[0]).toMatchObject({ label: 'IELTS 6.5', sourceId, sourceUrl: 'https://slice41.invalid/program', sourceTitle: 'Programme official source' });
+    expect(match.source_sha256).toBeNull();
+    const stored = await pool.query("SELECT score,eligibility_status,breakdown FROM intelligence_match_runs WHERE user_id=$1 AND subject_id=$2 ORDER BY created_at DESC LIMIT 1", [studentId, programId]); expect(stored.rows[0].breakdown).toHaveProperty('breakdown'); expect(stored.rows[0].eligibility_status).toBe('unknown'); expect(stored.rows[0].breakdown).toHaveProperty('preferenceFit');
   });
 
   it('detects source changes, queues review and protects admin endpoints', async () => {
@@ -91,6 +106,7 @@ describe('Slice 4.1 grounded intelligence integration', () => {
 
   it('deduplicates private alerts and preserves owner isolation', async () => {
     const first = await agent.post('/api/intelligence/alerts/run').set('x-csrf-token', await csrf(agent)).send({}); const second = await agent.post('/api/intelligence/alerts/run').set('x-csrf-token', await csrf(agent)).send({}); expect(first.status).toBe(201); expect(second.status).toBe(201); expect(first.body.created).toBeGreaterThan(0); expect(second.body.created).toBe(0);
+    const pathfinderNotice = await pool.query("SELECT title,body,notification_key FROM notifications WHERE user_id=$1 AND notification_key LIKE $2", [studentId, `pathfinder:task:${pathfinderReminderTaskId}:%`]); expect(pathfinderNotice.rows).toHaveLength(1); expect(pathfinderNotice.rows[0].title).toBe('Pathfinder task reminder'); expect(pathfinderNotice.rows[0].body).toContain('Prepare Pathfinder checklist');
     const own = await agent.get('/api/intelligence/alerts'); const other = await otherAgent.get('/api/intelligence/alerts'); expect(own.body.notifications.length).toBeGreaterThan(0); expect(other.body.notifications.length).toBe(0);
   });
 });

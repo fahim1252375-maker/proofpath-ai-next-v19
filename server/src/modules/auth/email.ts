@@ -41,18 +41,20 @@ function escapeHtml(value: string) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function emailTemplate(kind: 'verification' | 'recovery' | 'password_changed' | 'security_alert', title: string, body: string) {
+export function emailTemplate(kind: 'verification' | 'recovery' | 'password_changed' | 'security_alert' | 'reminder', title: string, body: string) {
   const safeTitle = escapeHtml(title);
   const safeBody = escapeHtml(body).replace(/\r?\n/g, '<br>');
+  const footer = kind === 'reminder' ? 'You received this reminder because email notifications are enabled in your ProofPath preferences.' : 'ProofPath account security notification. If you did not request this, sign in and change your password.';
+  const safeFooter = escapeHtml(footer);
   return {
     subject: `ProofPath · ${title}`,
     text: body,
-    html: `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>${safeTitle}</title></head><body><div lang="en" dir="ltr" style="font-family:Arial,sans-serif;color:#202922;line-height:1.5"><h1>${safeTitle}</h1><p>${safeBody}</p><p style="color:#53635a;font-size:13px">ProofPath account security notification. If you did not request this, sign in and change your password.</p></div></body></html>`,
+    html: `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>${safeTitle}</title></head><body><div lang="en" dir="ltr" style="font-family:Arial,sans-serif;color:#202922;line-height:1.5"><h1>${safeTitle}</h1><p>${safeBody}</p><p style="color:#53635a;font-size:13px">${safeFooter}</p></div></body></html>`,
     kind,
   };
 }
 
-function requestFor(provider: string, message: EmailMessage, from: string, apiKey: string, base: string, replyTo: string | undefined) {
+function requestFor(provider: string, message: EmailMessage, from: string, apiKey: string, base: string, replyTo: string | undefined, idempotencyKey?: string) {
   const sender = parseSender(from);
   if (provider === 'brevo') {
     return {
@@ -71,7 +73,7 @@ function requestFor(provider: string, message: EmailMessage, from: string, apiKe
   if (provider === 'resend') {
     return {
       url: `${base}/emails`,
-      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
       body: { from, to: [message.to], subject: message.subject, text: message.text, html: message.html },
     };
   }
@@ -83,7 +85,7 @@ function requestFor(provider: string, message: EmailMessage, from: string, apiKe
   };
 }
 
-export async function sendTransactionalEmail(message: EmailMessage, env: NodeJS.ProcessEnv = process.env, fetchImpl: FetchLike = fetch): Promise<EmailDelivery> {
+export async function sendTransactionalEmail(message: EmailMessage, env: NodeJS.ProcessEnv = process.env, fetchImpl: FetchLike = fetch, idempotencyKey?: string): Promise<EmailDelivery> {
   const state = emailProviderState(env);
   if (!state.configured) return { ...state, status: 'not_configured' };
   const defaultBase = state.provider === 'brevo' ? 'https://api.brevo.com/v3' : state.provider === 'mailpit' ? 'http://127.0.0.1:8025' : 'https://api.resend.com';
@@ -97,7 +99,7 @@ export async function sendTransactionalEmail(message: EmailMessage, env: NodeJS.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const request = requestFor(state.provider, message, from, apiKey, base, replyTo);
+      const request = requestFor(state.provider, message, from, apiKey, base, replyTo, idempotencyKey);
       const response = await fetchImpl(request.url, { method: 'POST', headers: request.headers, body: JSON.stringify(request.body), signal: controller.signal });
       if (response.ok) {
         const data = await response.json().catch(() => ({})) as { id?: string; ID?: string; messageId?: string };

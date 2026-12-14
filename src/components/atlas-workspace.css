@@ -1,6 +1,6 @@
 /* ProofPath Atlas authenticated workspace layer. Existing module contracts stay intact. */
 .atlas-workspace{
-  --aw-bg:#f5f2ea;--aw-surface:#fffefa;--aw-surface-soft:#eeece6;--aw-ink:#10182b;--aw-ink-soft:#465064;--aw-muted:#626c7c;--aw-line:#dedbd2;--aw-accent:#137f78;--aw-accent-soft:#dcf4ef;--aw-navy:#10182b;--aw-indigo:#292b59;--aw-teal:#35d6c3;--aw-cyan:#7bdff2;--aw-gold:#d9b978;--aw-shadow:0 18px 45px rgba(16,24,43,.09);
+  --aw-bg:#f5f2ea;--aw-surface:#fffefa;--aw-surface-soft:#eeece6;--aw-ink:#10182b;--aw-ink-soft:#465064;--aw-muted:#626c7c;--aw-line:#dedbd2;--aw-accent:#0f786b;--aw-accent-soft:#dcf4ef;--aw-navy:#10182b;--aw-indigo:#292b59;--aw-teal:#35d6c3;--aw-cyan:#7bdff2;--aw-gold:#d9b978;--aw-shadow:0 18px 45px rgba(16,24,43,.09);
   min-height:100vh;background:var(--aw-bg);color:var(--aw-ink);display:grid;grid-template-columns:260px minmax(0,1fr);font-family:"DM Sans",Inter,system-ui,sans-serif;
 }
 .atlas-workspace .sidebar{height:100vh;position:sticky;top:0;padding:24px 15px 16px;background:var(--aw-navy);border-right:0;box-shadow:12px 0 30px rgba(16,42,67,.08)}

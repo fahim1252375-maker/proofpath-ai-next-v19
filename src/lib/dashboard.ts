@@ -2,6 +2,7 @@ export type DashboardActionInput = {
   profileDetailsAdded: number;
   profileDetailsTotal: number;
   upcomingTask: { title: string; due_at: string | null } | null;
+  overdueTask?: { title: string; due_at: string | null } | null;
   savedCount: number;
   applicationCount: number;
 };
@@ -15,6 +16,9 @@ export type DashboardAction = {
 };
 
 export function getDashboardNextAction(input: DashboardActionInput): DashboardAction {
+  if (input.overdueTask) {
+    return { title: input.overdueTask.title, detail: input.overdueTask.due_at ? `Overdue since ${new Date(input.overdueTask.due_at).toLocaleDateString()}.` : 'This saved task is overdue.', label: 'Review overdue task', href: '/app/deadlines', reason: 'YOUR PLAN' };
+  }
   const missing = Math.max(0, input.profileDetailsTotal - input.profileDetailsAdded);
   if (missing > 0) {
     return {

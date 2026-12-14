@@ -3,7 +3,37 @@ import { z } from 'zod';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 import { requireAuth, requireCsrf } from '../../auth.js';
 const router=Router();
-router.get('/',asyncRoute(async(req,res)=>{const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,120):'';const category=typeof req.query.category==='string'?req.query.category.trim():'';const country=typeof req.query.country==='string'?req.query.country.trim().toUpperCase().slice(0,2):'';const degree=typeof req.query.degree==='string'?req.query.degree.trim().slice(0,80):'';const subject=typeof req.query.subject==='string'?req.query.subject.trim().slice(0,100):'';const sort=['deadline','title','newest'].includes(String(req.query.sort))?String(req.query.sort):'deadline';const rows=await query`SELECT o.id,o.title,o.summary,o.category,o.country_code,o.degree_level,o.subject,o.funding_summary,o.deadline,o.application_url,o.verification_status,o.published_at,org.name AS organization_name,(SELECT count(*)::int FROM opportunity_sources s WHERE s.opportunity_id=o.id) AS source_count FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id WHERE o.status='published' AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.expires_at IS NULL OR o.expires_at>now()) AND (${q}='' OR (o.title ILIKE ${`%${q}%`} OR o.summary ILIKE ${`%${q}%`} OR org.name ILIKE ${`%${q}%`})) AND (${category}='' OR o.category=${category}) AND (${country}='' OR o.country_code=${country}) AND (${degree}='' OR o.degree_level=${degree}) AND (${subject}='' OR coalesce(o.subject,'') ILIKE ${`%${subject}%`}) ORDER BY CASE WHEN ${sort}='title' THEN lower(o.title) END ASC,CASE WHEN ${sort}='newest' THEN o.published_at END DESC,CASE WHEN ${sort}='deadline' THEN o.deadline END ASC NULLS LAST,o.published_at DESC LIMIT 100`;res.json({opportunities:rows});}));
+router.get('/',asyncRoute(async(req,res)=>{
+ const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,120):'';
+ const category=typeof req.query.category==='string'?req.query.category.trim():'';
+ const country=typeof req.query.country==='string'?req.query.country.trim().toUpperCase().slice(0,2):'';
+ const degree=typeof req.query.degree==='string'?req.query.degree.trim().slice(0,80):'';
+ const subject=typeof req.query.subject==='string'?req.query.subject.trim().slice(0,100):'';
+ const sort=['deadline','title','newest'].includes(String(req.query.sort))?String(req.query.sort):'deadline';
+ const requestedPage=typeof req.query.page==='string'?Number(req.query.page):1;
+ const page=Number.isSafeInteger(requestedPage)&&requestedPage>0?Math.min(requestedPage,50000):1;
+ const pageSize=20,offset=(page-1)*pageSize;
+ const result=await query`
+  WITH filtered AS (
+   SELECT o.id,o.title,o.summary,o.category,o.country_code,o.degree_level,o.subject,o.funding_summary,o.deadline,o.application_url,o.verification_status,o.published_at,org.name AS organization_name
+   FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id
+   WHERE o.status='published' AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.expires_at IS NULL OR o.expires_at>now())
+    AND (${q}='' OR (o.title ILIKE ${`%${q}%`} OR o.summary ILIKE ${`%${q}%`} OR org.name ILIKE ${`%${q}%`}))
+    AND (${category}='' OR o.category=${category}) AND (${country}='' OR o.country_code=${country})
+    AND (${degree}='' OR o.degree_level=${degree}) AND (${subject}='' OR coalesce(o.subject,'') ILIKE ${`%${subject}%`})
+  ), total AS (SELECT count(*)::int AS count FROM filtered),
+  page_rows AS (
+   SELECT f.*,(SELECT count(*)::int FROM opportunity_sources s WHERE s.opportunity_id=f.id) AS source_count,
+    (SELECT max(s.checked_at) FROM opportunity_sources s WHERE s.opportunity_id=f.id) AS source_checked_at
+   FROM filtered f
+   ORDER BY CASE WHEN ${sort}='title' THEN lower(f.title) END ASC,CASE WHEN ${sort}='newest' THEN f.published_at END DESC,
+    CASE WHEN ${sort}='deadline' THEN f.deadline END ASC NULLS LAST,f.published_at DESC,f.id ASC
+   LIMIT ${pageSize} OFFSET ${offset}
+  )
+  SELECT total.count,coalesce((SELECT json_agg(page_rows) FROM page_rows),'[]'::json) AS opportunities FROM total`;
+ const total=Number(result[0]?.count??0);
+ res.json({opportunities:result[0]?.opportunities??[],pagination:{page,pageSize,total,pages:Math.ceil(total/pageSize)}});
+}));
 router.get('/saved',requireAuth,asyncRoute(async(req,res)=>{const rows=await query`SELECT o.id,o.title,o.summary,o.category,o.country_code,o.degree_level,o.subject,o.deadline,o.verification_status,so.created_at AS saved_at,org.name AS organization_name FROM saved_opportunities so JOIN opportunities o ON o.id=so.opportunity_id LEFT JOIN organizations org ON org.id=o.organization_id WHERE so.user_id=${req.user!.id} AND o.status='published' AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.expires_at IS NULL OR o.expires_at>now()) ORDER BY so.created_at DESC`;res.json({opportunities:rows});}));
 router.get('/:id',asyncRoute(async(req,res)=>{const id=requireUuid(req.params.id);const rows=await query`SELECT o.*,org.name AS organization_name,org.website_url FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id WHERE o.id=${id} AND o.status='published' AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.expires_at IS NULL OR o.expires_at>now())`;if(!rows.length)throw notFound('Opportunity not found');const [sources,requirements]=await Promise.all([query`SELECT id,url,title,source_type,checked_at FROM opportunity_sources WHERE opportunity_id=${id} ORDER BY created_at`,query`SELECT id,label,description FROM opportunity_requirements WHERE opportunity_id=${id} ORDER BY created_at`]);res.json({opportunity:rows[0],sources,requirements});}));
 router.put('/:id/save',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{const id=requireUuid(req.params.id);const exists=await query`SELECT id FROM opportunities WHERE id=${id} AND status='published' AND (deadline IS NULL OR deadline>=current_date) AND (expires_at IS NULL OR expires_at>now())`;if(!exists.length)throw notFound('Opportunity not found');const saved=await query`INSERT INTO saved_opportunities(user_id,opportunity_id) VALUES(${req.user!.id},${id}) ON CONFLICT DO NOTHING RETURNING user_id`;res.json({saved:true,created:saved.length>0});}));

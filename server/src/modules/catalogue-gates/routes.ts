@@ -6,6 +6,7 @@ import { requireAdmin, requireAuth, requireCsrf } from '../../auth.js';
 import { asyncRoute, badRequest, notFound, requireUuid } from '../../lib.js';
 import { evaluateCatalogueGates, isValidLifecycleTransition, lifecycleStates, type GateInput, type LifecycleState } from './evaluator.js';
 import { allSourceHashesValid, loadVerifiedSnapshotHashes } from '../catalogue-review/source-integrity.js';
+import { recordDuplicateIssuesResolved } from './duplicates.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -65,8 +66,7 @@ async function loadGateInput(type: GateRecordType, id: string): Promise<{ label:
   const finalValidationPassed = ledger.some(row => row.audit_metadata?.final_validation === 'passed');
   const bangladeshEvidence: GateInput['bangladeshEvidence'] = type === 'universities' ? 'not_applicable' : rules.length && rules.every(rule => rule.value_state === 'known' && rule.verification_status === 'officially_verified') ? 'supported' : 'unknown';
   const duplicateIssues = await readFile(path.join(packageRoot, 'duplicate_review_matrix.json'), 'utf8').then(raw => JSON.parse(raw) as Array<{ issue_id?: string; canonical_entity_id?: string; candidate_id?: string; reviewer_decision?: string }>).catch(() => []);
-  const relatedDuplicates = duplicateIssues.filter(issue => [issue.canonical_entity_id, issue.candidate_id, id, record.rows[0].label].filter(Boolean).some(value => value === id || value === record.rows[0].label));
-  const duplicateRelationshipsResolved = relatedDuplicates.length === 0 || relatedDuplicates.every(issue => ['CONFIRM_DUPLICATE', 'REJECT_DUPLICATE', 'resolved'].includes(issue.reviewer_decision ?? ''));
+  const duplicateRelationshipsResolved = recordDuplicateIssuesResolved(duplicateIssues, id, record.rows[0].label);
   const input: GateInput = { currentState: record.rows[0].lifecycle_state, officialEvidenceCurrent: currentOfficialEvidence, validSourceHashes, requiredClaimsVerified, namedReviewerDecision, duplicateRelationshipsResolved, materialConflictsResolved: !ledger.some(row => ['REJECT_CLAIM', 'REQUEST_MORE_EVIDENCE'].includes(row.decision_type)), bangladeshEvidence, cycleStatus, requiredFieldsComplete: requiredFields.every(field => record.rows[0][field] != null || (fieldNames.has(field) && evidence.rows.some(row => row.field_name === field && row.field_value))), humanApproval, publicationAuthorization, finalValidationPassed };
   return { label: record.rows[0].label, lifecycleState: record.rows[0].lifecycle_state, input };
 }

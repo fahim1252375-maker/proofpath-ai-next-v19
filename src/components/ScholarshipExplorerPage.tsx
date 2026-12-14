@@ -1,8 +1,9 @@
 import { useEffect,useState } from 'react';
 import { Link,useSearchParams } from 'react-router-dom';
-import { ArrowLeft,ArrowRight,ArrowUpRight,Award,ExternalLink,Search,ShieldCheck } from 'lucide-react';
+import { ArrowLeft,ArrowRight,ArrowUpRight,Award,ExternalLink,GitCompareArrows,Search,ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { SaveSearchButton } from './SaveSearchButton';
+import { useAcademicChoices } from './CatalogueExplorerPages';
 import { Button,Card,Eyebrow,StatePanel } from './ui';
 import './catalogue-explorer.css';
 
@@ -13,6 +14,7 @@ const verificationText=(value:string)=>value==='officially_verified'?'Officially
 
 export function ScholarshipExplorerPage(){
  const [params]=useSearchParams();
+ const {selection,toggle,notice:selectionNotice}=useAcademicChoices();
  const [q,setQ]=useState(params.get('q')||'');
  const [country,setCountry]=useState(params.get('country')||'');
  const [degree,setDegree]=useState('');
@@ -43,7 +45,7 @@ export function ScholarshipExplorerPage(){
    <label className="field"><span>Subject</span><input value={subject} onChange={event=>setSubject(event.target.value)} placeholder="Any subject"/></label>
    <label className="field"><span>Funding coverage</span><input value={funding} onChange={event=>setFunding(event.target.value)} placeholder="Any coverage"/></label>
    <label className="field"><span>Sort</span><select value={sort} onChange={event=>setSort(event.target.value)}><option value="deadline">Earliest deadline</option><option value="title">Award name A–Z</option></select></label>
-   <SaveSearchButton searchType="scholarships" filters={{q,country,degree,subject,funding,sort}}/>
+   <SaveSearchButton searchType="scholarships" filters={{q,country,degree,subject,funding,sort}}/><Link className="button button-secondary" to="/app/compare?type=scholarships">Compare selected ({selection.compareScholarships.length})</Link>
   </div></Card>
   {error?<StatePanel tone="error" title="Scholarship Explorer unavailable" text={error}/>:loading?<div className="explorer-card-grid" role="status" aria-busy="true" aria-label="Loading scholarships">{Array.from({length:6},(_,index)=><div className="explorer-skeleton" key={index}><i/><b/><span/><span/></div>)}</div>:rows.length?<div className="explorer-card-grid">{rows.map(item=><article className="explorer-card" key={item.id}>
    <div className="explorer-card-top"><div className="explorer-program-mark"><Award size={19}/></div><span className={'explorer-badge '+(item.cycle_status==='expired'?'expired':'')}>{statusText(item.cycle_status)}</span></div>
@@ -52,7 +54,7 @@ export function ScholarshipExplorerPage(){
    <p className="explorer-description">{item.degree_level}{item.subject?' · '+item.subject:''} · {item.funding_coverage||'Funding details not stated'}</p>
    <div className="explorer-fact-pills"><span>{item.award_amount&&item.award_currency&&item.verification_status==='officially_verified'?item.award_amount+' '+item.award_currency:'Award amount not verified or not listed'}</span>{item.deadline&&<span>{item.deadline}</span>}</div>
    <span className={'catalog-verification '+(item.verification_status==='officially_verified'?'verified':'')}><ShieldCheck size={13}/>{verificationText(item.verification_status)}</span>
-   <div className="explorer-card-actions"><Link className="button button-secondary" to={'/app/scholarships/'+item.id}>View details <ArrowUpRight size={13}/></Link>{item.application_url&&item.verification_status==='officially_verified'&&<a className="button button-secondary" href={item.application_url} target="_blank" rel="noreferrer">Official page <ExternalLink size={13}/></a>}</div>
+   <div className="explorer-card-actions"><Link className="button button-secondary" to={'/app/scholarships/'+item.id}>View details <ArrowUpRight size={13}/></Link><Button variant="secondary" aria-pressed={selection.compareScholarships.includes(item.id)} onClick={()=>toggle('compareScholarships',item.id)}><GitCompareArrows size={14}/>{selection.compareScholarships.includes(item.id)?'Selected to compare':'Compare award'}</Button>{item.application_url&&item.verification_status==='officially_verified'&&<a className="button button-secondary" href={item.application_url} target="_blank" rel="noreferrer">Official page <ExternalLink size={13}/></a>}</div>
   </article>)}</div>:<StatePanel title={q||country||degree||subject||funding?'No matching scholarships':'No published scholarship records'} text="Published award records appear after source review. No sample awards or eligibility claims are generated." action={<Link className="inline-link" to="/app/scholarship-matches">Open scholarship matching <ArrowUpRight size={13}/></Link>}/>}
   {!loading&&!error&&<nav className="explorer-pager" aria-label="Scholarship pages"><span>{total?String(offset+1)+'–'+String(Math.min(offset+rows.length,total))+' of '+total:'0 awards'}</span><div><Button variant="secondary" disabled={offset===0} onClick={()=>setOffset(Math.max(0,offset-pageSize))}><ArrowLeft size={14}/> Previous</Button><span aria-live="polite">Page {Math.floor(offset/pageSize)+1} of {Math.max(1,Math.ceil(total/pageSize))}</span><Button variant="secondary" disabled={offset+rows.length>=total} onClick={()=>setOffset(offset+pageSize)}>Next <ArrowRight size={14}/></Button></div></nav>}
  </div>;
