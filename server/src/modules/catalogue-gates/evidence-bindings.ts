@@ -1,24 +1,25 @@
 export type FieldEvidenceBinding = {
   field_name: string;
+  field_value?: string | null;
   source_id?: string | null;
   verification_status: string;
   checked_at?: string | Date | null;
 };
 
-/**
- * A verified claim must cite a source attached to the same catalogue record.
- * The foreign key on source_id alone is not enough: it does not prove that the
- * source belongs to this university, programme, or award.
- */
+export type ApprovedFieldBinding = { sourceId: string; fieldValue: string };
+
+/** An approval must cover this record's current value and the same source as its evidence. */
 export function requiredFieldEvidenceIsBound(
-  requiredFields: string[],
+  fields: Array<{ fieldName: string; fieldValue: string }>,
   evidence: FieldEvidenceBinding[],
   recordSourceIds: Set<string>,
-  approvedFields: Set<string>,
+  approvals: Map<string, ApprovedFieldBinding>,
 ): boolean {
-  return requiredFields.every((field) => approvedFields.has(field)
-    && evidence.some((row) => row.field_name === field
-      && row.verification_status === 'officially_verified'
-      && Boolean(row.checked_at)
-      && Boolean(row.source_id && recordSourceIds.has(row.source_id))));
+  return fields.every(({ fieldName, fieldValue }) => {
+    const approval = approvals.get(fieldName);
+    return Boolean(approval && approval.fieldValue === fieldValue && recordSourceIds.has(approval.sourceId)
+      && evidence.some(row => row.field_name === fieldName && row.field_value === fieldValue
+        && row.source_id === approval.sourceId && row.verification_status === 'officially_verified'
+        && Boolean(row.checked_at)));
+  });
 }

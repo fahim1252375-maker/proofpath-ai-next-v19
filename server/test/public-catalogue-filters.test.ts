@@ -163,27 +163,20 @@ describe('public university and academic programme catalogue filters', () => {
     expect(programme.body.program).toMatchObject({ university_id: universityId, teaching_language: 'English' });
   });
 
-  it('builds public Evidence Passports from stored lineage without exposing reviewer notes', async () => {
+  it('omits legacy evidence without retained snapshots and named claim decisions', async () => {
     const university = await request(app).get(`/api/education/universities/${universityId}`);
-    const source = university.body.sources[0];
-    expect(source).toMatchObject({
-      id: universitySourceId,
-      latest_review_outcome: 'verified',
-      review_snapshot_sha256: 'a'.repeat(64),
-      latest_snapshot_sha256: 'b'.repeat(64),
-      changed_from_previous: false,
-    });
-    expect(university.body.evidence[0]).toMatchObject({ source_id: universitySourceId, source_organization: null, source_type: 'official' });
+    expect(university.body.sources).toEqual([]);
+    expect(university.body.evidence).toEqual([]);
     expect(JSON.stringify(university.body)).not.toContain('PRIVATE_TEST_REVIEW_NOTE');
     expect(JSON.stringify(university.body)).not.toContain('PRIVATE_TEST_CHANGE_NOTE');
     expect(JSON.stringify(university.body)).not.toContain('reviewed_by');
 
     const programme = await request(app).get(`/api/education/programs/${programmeId}`);
-    expect(programme.body.requirements[0]).toMatchObject({ source_id: programmeSourceId, source_url: 'https://example.invalid/programme' });
-    expect(programme.body.sources[0]).toHaveProperty('latest_snapshot_sha256', null);
+    expect(programme.body.requirements).toEqual([]);
+    expect(programme.body.sources).toEqual([]);
 
     const scholarship = await request(app).get(`/api/scholarships/${scholarshipId}`);
-    expect(scholarship.body.requirements[0]).toMatchObject({ source_id: scholarshipSourceId, source_url: 'https://example.invalid/award' });
-    expect(scholarship.body.evidence[0]).toMatchObject({ source_id: scholarshipSourceId, source_type: 'official' });
+    expect(scholarship.body.requirements).toEqual([]);
+    expect(scholarship.body.evidence).toEqual([]);
   });
 });

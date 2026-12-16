@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '../../../db/index.js';
+import { db, pool } from '../../../db/index.js';
 import { requireAuth, requireCsrf } from '../../auth.js';
+import { publicCatalogueEvidence } from '../catalogue-gates/public-evidence.js';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 
 const router=Router();
@@ -10,7 +11,7 @@ const adminRouter=Router();
 const requirement=z.object({type:z.enum(['required','optional','recommended','unknown']),label:z.string().trim().min(2).max(180),valueText:z.string().trim().max(500).nullable().optional(),valueNumber:z.number().finite().nullable().optional(),unit:z.string().trim().max(40).nullable().optional(),entryYear:z.number().int().min(2000).max(2100).nullable().optional()});
 const source=z.object({sourceUrl:z.string().url(),sourceTitle:z.string().trim().min(2).max(240),officialOrganization:z.string().trim().max(180).nullable().optional(),sourceType:z.enum(['official','secondary']),reviewNotes:z.string().trim().min(10).max(2000)});
 
-router.get('/shortlist',requireAuth,asyncRoute(async(req,res)=>{const rows=await query`SELECT s.id,s.title,s.organization,s.country_code,s.degree_level,s.subject,s.funding_coverage,s.deadline,s.application_url,s.verification_status,ss.created_at FROM student_scholarship_shortlist ss JOIN scholarships s ON s.id=ss.scholarship_id WHERE ss.user_id=${req.user!.id} ORDER BY ss.created_at DESC`;res.json({scholarships:rows});}));
+router.get('/shortlist',requireAuth,asyncRoute(async(req,res)=>{const rows=await query`SELECT s.id,s.title,s.organization,s.country_code,s.degree_level,s.subject,s.funding_coverage,s.deadline,s.application_url,s.verification_status,ss.created_at FROM student_scholarship_shortlist ss JOIN scholarships s ON s.id=ss.scholarship_id WHERE ss.user_id=${req.user!.id} AND s.status='published' ORDER BY ss.created_at DESC`;res.json({scholarships:rows});}));
 router.put('/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{const id=requireUuid(req.params.id);const rows=await query`INSERT INTO student_scholarship_shortlist(user_id,scholarship_id) SELECT ${req.user!.id},id FROM scholarships WHERE id=${id} AND status='published' ON CONFLICT DO NOTHING RETURNING scholarship_id`;if(!rows.length){const exists=await query`SELECT id FROM scholarships WHERE id=${id} AND status='published'`;if(!exists.length)throw notFound('Published scholarship not found');}res.json({saved:true});}));
 router.delete('/:id/shortlist',requireAuth,requireCsrf,asyncRoute(async(req,res)=>{const id=requireUuid(req.params.id);await query`DELETE FROM student_scholarship_shortlist WHERE user_id=${req.user!.id} AND scholarship_id=${id}`;res.status(204).end();}));
 router.get('/matches',requireAuth,asyncRoute(async(req,res)=>{
@@ -39,12 +40,13 @@ router.get('/',asyncRoute(async(req,res)=>{
 router.get('/:id',asyncRoute(async(req,res)=>{
  const id=requireUuid(req.params.id);const rows=await query`SELECT s.id,s.title,s.organization,s.country_code,s.degree_level,s.subject,s.summary,s.funding_coverage,s.award_amount,s.award_currency,s.duration_months,s.deadline,s.application_url,s.entry_year,s.verification_status,s.published_at,CASE WHEN s.deadline<current_date THEN 'expired' WHEN s.deadline IS NULL THEN 'deadline_not_stated' ELSE 'deadline_not_passed' END AS cycle_status FROM scholarships s WHERE s.id=${id} AND s.status='published'`;
  if(!rows.length)throw notFound('Scholarship record not found');
- const [requirements,sources,evidence]=await Promise.all([
-  query`SELECT r.id,r.requirement_type,r.label,r.value_text,r.value_number,r.unit,r.entry_year,r.verification_status,r.source_id,s.title AS source_title,s.url AS source_url FROM scholarship_requirements r JOIN scholarship_sources s ON s.id=r.source_id WHERE r.scholarship_id=${id} ORDER BY r.entry_year DESC NULLS LAST,r.label`,
-  query`SELECT s.id,s.url,s.title,s.official_organization,s.source_type,s.freshness_status,s.checked_at,r.outcome AS latest_review_outcome,r.checked_at AS latest_review_at,r.next_review_at,r.snapshot_sha256 AS review_snapshot_sha256,snap.snapshot_sha256 AS latest_snapshot_sha256,snap.captured_at AS snapshot_captured_at,snap.changed_from_previous FROM scholarship_sources s LEFT JOIN LATERAL(SELECT outcome,checked_at,next_review_at,snapshot_sha256 FROM catalogue_source_reviews WHERE scholarship_source_id=s.id ORDER BY checked_at DESC,created_at DESC LIMIT 1) r ON true LEFT JOIN LATERAL(SELECT snapshot_sha256,captured_at,changed_from_previous FROM intelligence_source_snapshots WHERE scholarship_source_id=s.id ORDER BY captured_at DESC LIMIT 1) snap ON true WHERE s.scholarship_id=${id} ORDER BY s.created_at DESC`,
-  query`SELECT e.id,e.source_id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url,s.official_organization AS source_organization,s.source_type,s.freshness_status AS source_freshness_status FROM scholarship_field_evidence e JOIN scholarship_sources s ON s.id=e.source_id WHERE e.scholarship_id=${id} ORDER BY e.field_name,e.entry_year DESC NULLS LAST`
+ const [requirements,proof]=await Promise.all([
+  query`SELECT r.id,r.requirement_type,r.label,r.value_text,r.value_number,r.unit,r.entry_year,r.verification_status,r.source_id,s.title AS source_title,s.url AS source_url FROM scholarship_requirements r JOIN scholarship_sources s ON s.id=r.source_id WHERE r.scholarship_id=${id} AND r.verification_status='officially_verified' AND s.scholarship_id=${id} AND s.source_type='official' AND s.freshness_status='officially_verified' AND s.source_use_classification<>'prohibited' ORDER BY r.entry_year DESC NULLS LAST,r.label`,
+  publicCatalogueEvidence(pool,'scholarships',id),
  ]);
- res.json({scholarship:rows[0],requirements,sources,evidence});
+ const {sources,evidence}=proof;
+ const sourceIds=new Set(sources.map(s=>s.id));
+ res.json({scholarship:rows[0],requirements:requirements.filter(r=>sourceIds.has(r.source_id)),sources,evidence});
 }));
 
 adminRouter.get('/queue',asyncRoute(async(_req,res)=>{

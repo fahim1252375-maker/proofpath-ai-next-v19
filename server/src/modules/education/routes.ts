@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db, pool } from '../../../db/index.js';
 import { requireAuth, requireCsrf } from '../../auth.js';
+import { publicCatalogueEvidence } from '../catalogue-gates/public-evidence.js';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 
 const router=Router();
@@ -92,7 +93,11 @@ router.get('/universities',asyncRoute(async(req,res)=>{
 
 router.get('/universities/:id',asyncRoute(async(req,res)=>{
  const id=requireUuid(req.params.id);const rows=await query`SELECT id,official_name,country_code,city,region,institution_type,website_url,description,verification_status,published_at FROM universities WHERE id=${id} AND status='published'`;if(!rows.length)throw notFound('University record not found');
- const [programs,sources,evidence]=await Promise.all([query`SELECT id,official_title,degree_level,subject,duration_months,tuition_amount,tuition_currency,tuition_period,teaching_language,entry_year,verification_status FROM academic_programs WHERE university_id=${id} AND status='published' ORDER BY official_title`,query`SELECT s.id,s.url,s.title,s.official_organization,s.source_type,s.freshness_status,s.checked_at,r.outcome AS latest_review_outcome,r.checked_at AS latest_review_at,r.next_review_at,r.snapshot_sha256 AS review_snapshot_sha256,snap.snapshot_sha256 AS latest_snapshot_sha256,snap.captured_at AS snapshot_captured_at,snap.changed_from_previous FROM university_sources s LEFT JOIN LATERAL(SELECT outcome,checked_at,next_review_at,snapshot_sha256 FROM catalogue_source_reviews WHERE education_source_id=s.id ORDER BY checked_at DESC,created_at DESC LIMIT 1) r ON true LEFT JOIN LATERAL(SELECT snapshot_sha256,captured_at,changed_from_previous FROM intelligence_source_snapshots WHERE education_source_id=s.id ORDER BY captured_at DESC LIMIT 1) snap ON true WHERE s.university_id=${id} ORDER BY s.created_at DESC`,query`SELECT e.id,e.source_id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url,s.official_organization AS source_organization,s.source_type,s.freshness_status AS source_freshness_status FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.university_id=${id} ORDER BY e.field_name,e.entry_year DESC NULLS LAST`]);
+ const [programs,proof]=await Promise.all([
+  query`SELECT id,official_title,degree_level,subject,duration_months,tuition_amount,tuition_currency,tuition_period,teaching_language,entry_year,verification_status FROM academic_programs WHERE university_id=${id} AND status='published' ORDER BY official_title`,
+  publicCatalogueEvidence(pool,'universities',id),
+ ]);
+ const {sources,evidence}=proof;
  res.json({university:rows[0],programs,sources,evidence});
 }));
 
@@ -105,8 +110,14 @@ router.get('/programs',asyncRoute(async(req,res)=>{
 
 router.get('/programs/:id',asyncRoute(async(req,res)=>{
  const id=requireUuid(req.params.id);const rows=await query`SELECT p.id,p.university_id,p.official_title,p.degree_level,p.subject,p.duration_months,p.tuition_amount,p.tuition_currency,p.tuition_period,p.teaching_language,p.application_url,p.entry_year,p.verification_status,p.published_at,u.official_name AS university_name,u.country_code,u.city,u.website_url FROM academic_programs p JOIN universities u ON u.id=p.university_id WHERE p.id=${id} AND p.status='published' AND u.status='published'`;if(!rows.length)throw notFound('Program record not found');
- const [requirements,sources,evidence,applicationPortals]=await Promise.all([query`SELECT r.id,r.requirement_type,r.label,r.value_text,r.value_number,r.unit,r.entry_year,r.verification_status,r.source_id,s.title AS source_title,s.url AS source_url FROM admission_requirements r JOIN university_sources s ON s.id=r.source_id WHERE r.program_id=${id} ORDER BY r.entry_year DESC NULLS LAST,r.label`,query`SELECT s.id,s.url,s.title,s.official_organization,s.source_type,s.freshness_status,s.checked_at,r.outcome AS latest_review_outcome,r.checked_at AS latest_review_at,r.next_review_at,r.snapshot_sha256 AS review_snapshot_sha256,snap.snapshot_sha256 AS latest_snapshot_sha256,snap.captured_at AS snapshot_captured_at,snap.changed_from_previous FROM university_sources s LEFT JOIN LATERAL(SELECT outcome,checked_at,next_review_at,snapshot_sha256 FROM catalogue_source_reviews WHERE education_source_id=s.id ORDER BY checked_at DESC,created_at DESC LIMIT 1) r ON true LEFT JOIN LATERAL(SELECT snapshot_sha256,captured_at,changed_from_previous FROM intelligence_source_snapshots WHERE education_source_id=s.id ORDER BY captured_at DESC LIMIT 1) snap ON true WHERE s.program_id=${id} ORDER BY s.created_at DESC`,query`SELECT e.id,e.source_id,e.field_name,e.field_value,e.entry_year,e.verification_status,e.checked_at,s.title AS source_title,s.url AS source_url,s.official_organization AS source_organization,s.source_type,s.freshness_status AS source_freshness_status FROM education_field_evidence e JOIN university_sources s ON s.id=e.source_id WHERE e.program_id=${id} ORDER BY e.field_name,e.entry_year DESC NULLS LAST`,query`SELECT id,label,url,entry_year,verification_status,checked_at FROM application_portals WHERE program_id=${id} AND status='published' ORDER BY entry_year DESC NULLS LAST`]);
- res.json({program:rows[0],requirements,sources,evidence,applicationPortals});
+ const [requirements,proof,applicationPortals]=await Promise.all([
+  query`SELECT r.id,r.requirement_type,r.label,r.value_text,r.value_number,r.unit,r.entry_year,r.verification_status,r.source_id,s.title AS source_title,s.url AS source_url FROM admission_requirements r JOIN university_sources s ON s.id=r.source_id WHERE r.program_id=${id} AND r.verification_status='officially_verified' AND s.program_id=${id} AND s.source_type='official' AND s.freshness_status='officially_verified' AND s.source_use_classification<>'prohibited' ORDER BY r.entry_year DESC NULLS LAST,r.label`,
+  publicCatalogueEvidence(pool,'programs',id),
+  query`SELECT id,label,url,source_id,entry_year,verification_status,checked_at FROM application_portals WHERE program_id=${id} AND status='published' AND verification_status='officially_verified' ORDER BY entry_year DESC NULLS LAST`,
+ ]);
+ const {sources,evidence}=proof;
+ const sourceIds=new Set(sources.map(s=>s.id));
+ res.json({program:rows[0],requirements:requirements.filter(r=>sourceIds.has(r.source_id)),sources,evidence,applicationPortals:applicationPortals.filter(p=>sourceIds.has(p.source_id))});
 }));
 
 export const adminEducationRouter=Router();
