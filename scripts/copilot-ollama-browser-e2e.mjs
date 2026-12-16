@@ -30,7 +30,6 @@ const password = `Local-QA-${randomUUID()}-Password-77`;
 const universityIds = [];
 const bulkSourceIds = [];
 let userId = null;
-let scholarshipId = null;
 let browser = null;
 
 async function insertUniversity({ name, city, status }) {
@@ -78,8 +77,7 @@ async function main() {
   await insertUniversity({ name: fixtureName, city: 'Helsinki', status: 'published' });
   await insertUniversity({ name: candidateName, city: privateCity, status: 'in_review' });
   await insertBulkReviewCandidates();
-  const privateScholarshipRow = await pool.query("INSERT INTO scholarships(title,organization,country_code,degree_level,status,verification_status) VALUES($1,'Synthetic private QA provider','FI','Bachelor','in_review','unverified') RETURNING id", [privateScholarshipName]);
-  scholarshipId = privateScholarshipRow.rows[0].id;
+  await pool.query("INSERT INTO scholarships(title,organization,country_code,degree_level,status,verification_status) VALUES($1,'Synthetic private QA provider','FI','Bachelor','in_review','unverified')", [privateScholarshipName]);
 
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
@@ -191,7 +189,7 @@ async function main() {
   for (const name of bulkNames) await bulkRows.filter({ hasText: name }).locator('input[type="checkbox"]').check();
   const commonField = page.locator('.bulk-evidence-field').filter({ hasText: 'country code' });
   await commonField.waitFor({ timeout: 15_000 });
-  await commonField.getByRole('combobox').selectOption('APPROVE_CLAIM');
+  await commonField.getByRole('combobox').selectOption('REQUEST_MORE_EVIDENCE');
   await page.getByLabel(/Source snapshot/).setInputFiles({ name: 'synthetic-source.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><title>Synthetic bulk review QA snapshot</title><p>Disposable UI integration fixture.</p>') });
   await page.getByLabel('Shared source review rationale').fill('Synthetic browser test verifies the linked shared source snapshot flow.');
   await page.getByLabel('Rationale applied to each selected field decision').fill('Synthetic fixture has the same country code on both linked records.');
@@ -222,10 +220,10 @@ async function main() {
     throw new Error(`Bulk evidence review did not complete. Error: ${failure}. UI tail: ${diagnostic}. Screenshot: ${bulkScreenshotFailure}`, { cause: error });
   }
   const bulkAudit = await pool.query(
-    "SELECT count(DISTINCT r.id)::int AS reviews, count(DISTINCT d.id)::int AS decisions, bool_and(d.reviewer_id=$1) AS authenticated_reviewer, bool_and(d.evidence_sha256=r.snapshot_sha256) AS exact_snapshot_hash FROM catalogue_source_reviews r JOIN reviewer_decision_ledger d ON d.audit_metadata->>'sourceReviewId'=r.id::text WHERE r.education_source_id=ANY($2::uuid[]) AND d.reference_type='claim'",
+    "SELECT count(DISTINCT r.id)::int AS reviews, count(DISTINCT d.id)::int AS decisions, bool_and(d.reviewer_id=$1) AS authenticated_reviewer, bool_and(d.evidence_sha256=r.snapshot_sha256) AS exact_snapshot_hash, bool_and(d.decision_type='REQUEST_MORE_EVIDENCE') AS request_more_evidence_only FROM catalogue_source_reviews r JOIN reviewer_decision_ledger d ON d.audit_metadata->>'sourceReviewId'=r.id::text WHERE r.education_source_id=ANY($2::uuid[]) AND d.reference_type='claim'",
     [userId, bulkSourceIds],
   );
-  assert.deepEqual(bulkAudit.rows[0], { reviews: 2, decisions: 2, authenticated_reviewer: true, exact_snapshot_hash: true });
+  assert.deepEqual(bulkAudit.rows[0], { reviews: 2, decisions: 2, authenticated_reviewer: true, exact_snapshot_hash: true, request_more_evidence_only: true });
   const stillPrivate = await pool.query("SELECT count(*)::int AS count FROM universities WHERE id=ANY($1::uuid[]) AND status='in_review'", [universityIds.slice(2)]);
   assert.equal(stillPrivate.rows[0].count, 2, 'bulk evidence review must not approve or publish candidate records');
   const bulkScreenshot = join(outputDir, `admin-bulk-evidence-${new Date().toISOString().replaceAll(':', '-')}.png`);
@@ -245,9 +243,10 @@ async function main() {
     unpublishedScholarship: { deterministicNoEvidence: true, privateFundingAndDeadlineHidden: true, citationCount: 0 },
     studentAdminAccess: forbiddenAdmin.status(),
     unauthenticatedCopilotStatus: guest.status(),
-    adminBulkReview: { selectedCandidates: bulkNames.length, persistedSnapshots: bulkAudit.rows[0].reviews, persistedFieldDecisions: bulkAudit.rows[0].decisions, authenticatedReviewer: bulkAudit.rows[0].authenticated_reviewer, snapshotSha256MatchedLedger: bulkAudit.rows[0].exact_snapshot_hash, candidateStatusUnchanged: 'in_review', syntheticOnly: true, screenshot: bulkScreenshot },
+    adminBulkReview: { selectedCandidates: bulkNames.length, persistedSnapshots: bulkAudit.rows[0].reviews, persistedFieldDecisions: bulkAudit.rows[0].decisions, decisionRecorded: 'REQUEST_MORE_EVIDENCE', syntheticApprovalCreated: false, authenticatedReviewer: bulkAudit.rows[0].authenticated_reviewer, snapshotSha256MatchedLedger: bulkAudit.rows[0].exact_snapshot_hash, candidateStatusUnchanged: 'in_review', syntheticOnly: true, screenshot: bulkScreenshot },
     pageErrors: failures.length,
     syntheticDataOnly: true,
+    databaseHandling: 'Append-only synthetic review fixtures remain in the throwaway proofpath_test database until that disposable database is discarded.',
   };
   const outputFile = join(outputDir, `student-copilot-${new Date().toISOString().replaceAll(':', '-')}.json`);
   await writeFile(outputFile, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
@@ -259,8 +258,8 @@ try {
   await main();
 } finally {
   if (browser) await browser.close().catch(() => {});
-  if (userId) await pool.query('DELETE FROM users WHERE id=$1', [userId]).catch(() => {});
-  if (scholarshipId) await pool.query('DELETE FROM scholarships WHERE id=$1', [scholarshipId]).catch(() => {});
-  if (universityIds.length) await pool.query('DELETE FROM universities WHERE id=ANY($1::uuid[])', [universityIds]).catch(() => {});
+  // The exercised reviewer and audit ledgers are append-only by design. Keep
+  // their synthetic fixtures inside the disposable database and discard that
+  // database after the browser run instead of trying to delete audit history.
   await pool.end();
 }
