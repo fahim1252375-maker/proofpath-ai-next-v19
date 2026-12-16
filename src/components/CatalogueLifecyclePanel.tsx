@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, CircleAlert, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { Button, Eyebrow } from './ui';
+import { CatalogueSupportingFactsPanel } from './CatalogueSupportingFactsPanel';
+import { CatalogueDuplicateReview, type DuplicateReviewData } from './CatalogueDuplicateReview';
 import './catalogue-lifecycle.css';
 
 type RecordType = 'universities' | 'programs' | 'scholarships';
 type GateName = 'VERIFIED' | 'IMPORT_READY' | 'APPROVED' | 'PUBLISHED';
 type Gate = { state: string; allowed: boolean; reasons: string[] };
-type GateResponse = {
+type GateResponse = DuplicateReviewData & {
   record: { type: RecordType; id: string; label: string; lifecycleState: string };
   evaluation: { currentState: string; highestAllowedState: string; promotionBlocked: boolean; gates: Record<GateName, Gate> };
 };
@@ -65,5 +67,7 @@ export function CatalogueLifecyclePanel({type,id,onComplete}:{type:RecordType;id
     {error&&<p className="catalogue-error" role="alert">{error}</p>}{notice&&<p className="catalogue-notice" role="status">{notice}</p>}
     <label className="field"><span>Reviewer rationale for the next action</span><textarea rows={2} minLength={5} maxLength={2000} value={rationale} onChange={e=>setRationale(e.target.value)} placeholder="Explain the evidence and reason for this lifecycle action."/></label>
     <p className="catalogue-lifecycle-note">Every decision is authenticated, append-only and linked to the latest source snapshot hash. Publication remains unavailable until all gates pass.</p>
+    {data&&state!=='PUBLISHED'&&<CatalogueDuplicateReview data={data} base={'/admin/catalogue-gates/'+type+'/'+id} onSaved={()=>{void refresh();onComplete();}}/>}
+    {type!=='universities'&&<CatalogueSupportingFactsPanel key={type+id} type={type} id={id} onChanged={()=>{void refresh();onComplete();}}/>}
   </section>;
 }

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, access, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Pool } from 'pg';
@@ -49,6 +49,15 @@ async function createPublishedUniversity() {
   fixture.sourceId = String(source.rows[0].id);
   for (const [field, value] of [['official_name', name], ['country_code', 'FI'], ['recognition_status', 'Synthetic test fixture; not a real institution']]) {
     await pool.query("INSERT INTO education_field_evidence(university_id,source_id,field_name,field_value,verification_status,checked_at) VALUES($1,$2,$3,$4,'officially_verified',now())", [fixture.universityId, fixture.sourceId, field, value]);
+  }
+  const snapshotBytes=Buffer.from('<!doctype html><title>Synthetic browser-only test source</title>');
+  const snapshotSha256=createHash('sha256').update(snapshotBytes).digest('hex');
+  const review=await pool.query("INSERT INTO catalogue_source_reviews(education_source_id,outcome,checked_at,next_review_at,reviewed_by,evidence_note,snapshot_sha256) VALUES($1,'verified',now(),now()+interval '30 days',$2,'Synthetic browser fixture only',$3) RETURNING id",[fixture.sourceId,fixture.adminId,snapshotSha256]);
+  await pool.query("INSERT INTO catalogue_source_review_snapshots(source_review_id,file_name,media_type,snapshot_bytes,sha256,created_by) VALUES($1,'synthetic-browser-source.html','text/html',$2,$3,$4)",[review.rows[0].id,snapshotBytes,snapshotSha256,fixture.adminId]);
+  for(const [fieldName,fieldValue] of [['official_name',name],['country_code','FI'],['recognition_status','Synthetic test fixture; not a real institution']]){
+    const referenceId='catalogue:universities:'+fixture.universityId+':'+fieldName;
+    await pool.query("INSERT INTO reviewer_decision_ledger(reference_type,reference_id,entity_id,reviewer_id,decision_type,rationale,evidence_sha256,audit_metadata) VALUES('claim',$1,$2,$3,'APPROVE_CLAIM','Synthetic browser test evidence only',$4,$5::jsonb)",
+      [referenceId,fixture.universityId,fixture.adminId,snapshotSha256,JSON.stringify({fieldName,fieldValue,sourceId:fixture.sourceId,sourceReviewId:review.rows[0].id})]);
   }
   await pool.query("UPDATE universities SET status='published',verification_status='officially_verified',published_at=now() WHERE id=$1", [fixture.universityId]);
   return name;

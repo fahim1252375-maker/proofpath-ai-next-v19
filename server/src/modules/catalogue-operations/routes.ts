@@ -7,8 +7,10 @@ import { asyncRoute,badRequest,notFound,requireUuid } from '../../lib.js';
 import { isIsoAlpha2CountryCode, isSupportedCurrencyCode } from './validation.js';
 import globalBundleRouter from './global-bundle-routes.js';
 import sourceReviewRouter from './source-review-routes.js';
+import supportingFactRouter from './supporting-fact-routes.js';
 
 const router=Router();router.use(requireAuth,requireAdmin);router.use('/bundles',globalBundleRouter);router.use('/source-review',sourceReviewRouter);
+router.use('/supporting-facts',supportingFactRouter);
 type ImportType='universities'|'programs'|'requirements'|'scholarships'|'portals'|'sources';
 type Field={key:string;label:string;required?:boolean;format?:string};
 const fields:Record<ImportType,Field[]>={

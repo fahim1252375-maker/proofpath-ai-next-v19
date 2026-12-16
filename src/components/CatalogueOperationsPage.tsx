@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ArrowDownToLine, Check, ClipboardList, Clock3, FileUp, RefreshCw, ShieldCheck, Upload, X } from 'lucide-react';
 import { useAuth } from '../auth';
 import { api } from '../lib/api';
@@ -10,7 +10,7 @@ type FieldDef={key:string;label:string;required?:boolean;format?:string;example?
 type Template={type:ImportType;filename:string;fields:FieldDef[];headers:string[];guidance:string};
 type PreviewRow={id:string;row_number:number;status:'valid'|'duplicate'|'invalid';normalized_data:Record<string,string>;errors:string[];duplicate_details:{id:string;title:string;reason:string}[]};
 type Batch={id:string;import_type:ImportType;filename:string;status:string;administrator?:string|null;total_rows:number;imported_rows:number;skipped_rows:number;failed_rows:number;created_at:string;completed_at:string|null};
-type FieldEvidence={field_name:string;field_value:string;verification_status:string};type PreviousFieldDecision={field_name:string;decision_type:string;rationale:string;reviewer_id:string;created_at:string;evidence_sha256:string};type Source={id:string;url:string;title:string;official_organization:string|null;source_type:string;freshness_status:string;checked_at:string|null;next_review_at:string|null;record_title:string|null;program_id:string|null;university_id:string|null;scholarship_id:string|null;field_evidence:FieldEvidence[];latest_review_outcome:string|null;latest_review_checked_at:string|null;latest_review_notes:string|null;latest_decisions:PreviousFieldDecision[];current_snapshot_sha256:string|null};
+type FieldEvidence={field_name:string;field_value:string;verification_status:string;input_required?:boolean};type PreviousFieldDecision={field_name:string;decision_type:string;rationale:string;reviewer_id:string;created_at:string;evidence_sha256:string};type Source={id:string;url:string;title:string;official_organization:string|null;source_type:string;freshness_status:string;checked_at:string|null;next_review_at:string|null;record_title:string|null;program_id:string|null;university_id:string|null;scholarship_id:string|null;field_evidence:FieldEvidence[];latest_review_outcome:string|null;latest_review_checked_at:string|null;latest_review_notes:string|null;latest_decisions:PreviousFieldDecision[];current_snapshot_sha256:string|null};
 type Dashboard={counts:{universities:Record<string,number>;programs:Record<string,number>;scholarships:Record<string,number>;portals:Record<string,number>;requirements:Record<string,number>;sources:Record<string,number>;recordsAwaitingReview:number;recordsRequiringVerification:number};quality:{rejectedRecords:number;duplicateImportRows:number;expiredDeadlines:number;countryCoverage:{country_code:string;universities:number;programs:number;scholarships:number}[];sourceCoverage:{source_type:string;freshness_status:string;count:number}[];lastVerification:{last_checked_at:string|null;last_education_field_check:string|null;last_scholarship_field_check:string|null}};recentImports:Batch[]};
 type ImportRow={id:string;row_number:number;status:string;normalized_data:Record<string,string>;errors:string[];duplicate_details:PreviewRow['duplicate_details'];raw_data:Record<string,string>;record_id:string|null};
 const typeLabels:Record<ImportType,string>={universities:'Universities',programs:'Academic programs',requirements:'Admission requirements',scholarships:'Scholarships',portals:'Application portals',sources:'Source records'};
@@ -38,18 +38,50 @@ function VerificationPanel({onComplete}:{onComplete:()=>void}){
  const [notes,setNotes]=useState('');
  const [date,setDate]=useState('');
  const [snapshotFile,setSnapshotFile]=useState<File|null>(null);
+ const snapshotCache=useRef(new Map<string,File>());
+ const [reviewFields,setReviewFields]=useState<FieldEvidence[]>([]);
+ const [fieldsLoading,setFieldsLoading]=useState(false);
+ const [queueQuery,setQueueQuery]=useState('');
+ const [queueGroup,setQueueGroup]=useState<'all'|'education'|'scholarship'>('all');
+ const [nextOffset,setNextOffset]=useState<number|null>(null);
+ const [loadingMore,setLoadingMore]=useState(false);
  const [fieldReviews,setFieldReviews]=useState<Record<string,{decisionType:string;rationale:string}>>({});
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
  async function load(){
-  try{const data=await api<{education:Source[];scholarships:Source[]}>('/admin/catalogue/source-review');setEducation(data.education);setScholarships(data.scholarships);setError('');}
+  try{const data=await api<{education:Source[];scholarships:Source[];pagination:{limit:number;hasMore:boolean}}>('/admin/catalogue/source-review?limit=100&offset=0');setEducation(data.education);setScholarships(data.scholarships);setNextOffset(data.pagination.hasMore?data.pagination.limit:null);setError('');}
   catch(e){setError(e instanceof Error?e.message:'Could not load sources for review.');}
  }
+ async function loadMore(){
+  if(nextOffset===null||loadingMore)return;
+  setLoadingMore(true);
+  try{
+   const data=await api<{education:Source[];scholarships:Source[];pagination:{limit:number;hasMore:boolean}}>('/admin/catalogue/source-review?limit=100&offset='+nextOffset);
+   const merge=(previous:Source[],incoming:Source[])=>[...previous,...incoming.filter(row=>!previous.some(existing=>existing.id===row.id))];
+   setEducation(previous=>merge(previous,data.education));setScholarships(previous=>merge(previous,data.scholarships));
+   setNextOffset(data.pagination.hasMore?nextOffset+data.pagination.limit:null);
+  }catch(e){setError(e instanceof Error?e.message:'Could not load more sources.');}
+  finally{setLoadingMore(false);}
+ }
  useEffect(()=>{void load()},[]);
+ useEffect(()=>{
+  if(!selected){setReviewFields([]);setFieldsLoading(false);return;}
+  let active=true;
+  setFieldsLoading(true);setReviewFields([]);
+  void api<{fields:FieldEvidence[]}>(`/admin/catalogue/source-review/${selected.group}/${selected.source.id}/fields`)
+   .then(data=>{if(active)setReviewFields(data.fields);})
+   .catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Could not load current record fields.');})
+   .finally(()=>{if(active)setFieldsLoading(false);});
+  return ()=>{active=false;};
+ },[selected]);
  function close(){setSelected(null);setSnapshotFile(null);setFieldReviews({});setNotes('');setDate('');}
  function choose(source:{group:'education'|'scholarship';source:Source}){
-  setSelected(source);setDecision('verified');setNotes('');setDate('');setSnapshotFile(null);setFieldReviews({});
+  setSelected(source);setDecision('verified');setNotes('');setDate('');setSnapshotFile(snapshotCache.current.get(source.source.url)||null);setFieldReviews({});setError('');setNotice('');
+ }
+ function selectSnapshot(file:File|null){
+  setSnapshotFile(file);
+  if(selected){if(file)snapshotCache.current.set(selected.source.url,file);else snapshotCache.current.delete(selected.source.url);}
  }
  function updateField(name:string,patch:Partial<{decisionType:string;rationale:string}>){
   setFieldReviews(current=>({...current,[name]:{decisionType:current[name]?.decisionType||'',rationale:current[name]?.rationale||'',...patch}}));
@@ -67,19 +99,23 @@ function VerificationPanel({onComplete}:{onComplete:()=>void}){
   if(!mediaType)throw new Error('Use an HTML, XHTML, text, JSON, or PDF source snapshot.');
   return {fileName:file.name,mediaType,base64:btoa(binary),sha256};
  }
- async function submit(){
+ async function submit(next=false){
   if(!selected)return;
   if(notes.trim().length<5){setError('Add at least 5 characters describing the source checks.');return;}
   const chosen=Object.entries(fieldReviews).filter(([,value])=>Boolean(value.decisionType));
   if(chosen.some(([,value])=>value.rationale.trim().length<5)){setError('Each field decision needs its own rationale of at least 5 characters.');return;}
+  if(chosen.some(([name])=>reviewFields.some(field=>field.field_name===name&&field.input_required&&field.field_value.trim().length<2))){setError('Enter the exact source supported value for each supplemental claim.');return;}
   if(decision==='verified'&&!snapshotFile){setError('Upload the exact source page snapshot before verifying this source.');return;}
   setBusy(true);setError('');setNotice('');
   try{
    const snapshot=snapshotFile?await snapshotPayload(snapshotFile):undefined;
-   const fieldDecisions=chosen.map(([fieldName,value])=>({fieldName,decisionType:value.decisionType,rationale:value.rationale.trim()}));
+   const fieldDecisions=chosen.map(([fieldName,value])=>({fieldName,decisionType:value.decisionType,rationale:value.rationale.trim(),...(reviewFields.find(field=>field.field_name===fieldName&&field.input_required)?{fieldValue:reviewFields.find(field=>field.field_name===fieldName)!.field_value.trim()}: {})}));
    const result=await api<{review:{snapshotSha256:string|null;fieldsReviewed:number}}>('/admin/catalogue/source-review/'+selected.group+'/'+selected.source.id,{method:'PATCH',body:JSON.stringify({decision,notes:notes.trim(),nextReviewAt:date?new Date(date+'T12:00:00.000Z').toISOString():null,snapshot,fieldDecisions})});
    setNotice('Source review saved. SHA-256 '+(result.review.snapshotSha256||'not captured')+' · '+result.review.fieldsReviewed+' field decisions appended.');
-   close();await load();onComplete();
+   const candidates=groups.flatMap(([group,,items])=>items.map(source=>({group,source})));
+   const index=candidates.findIndex(item=>item.source.id===selected.source.id&&item.group===selected.group);
+   const following=next?candidates.slice(index+1).find(item=>!queueQuery||[item.source.record_title,item.source.title,item.source.url].some(v=>v?.toLowerCase().includes(queueQuery.toLowerCase()))):undefined;
+   close();await load();onComplete();if(following)choose(following);
   }catch(e){setError(e instanceof Error?e.message:'Could not save source review.');}
   finally{setBusy(false);}
  }
@@ -88,14 +124,18 @@ function VerificationPanel({onComplete}:{onComplete:()=>void}){
   <div className="card-heading"><div><Eyebrow>FIELD EVIDENCE REVIEW</Eyebrow><h2>Review sources and claims</h2></div><Clock3 size={18}/></div>
   <p className="catalogue-intro">Open the official source, save the exact public page or PDF, then review each attached field. The server verifies and retains the snapshot bytes; only selected field decisions are appended to the human reviewer ledger.</p>
   {error&&<p className="catalogue-error" role="alert">{error}</p>}{notice&&<p className="catalogue-notice" role="status">{notice}</p>}
-  {groups.map(([group,label,items])=><div key={group} className="catalogue-source-group"><h3>{label} <span>{items.length}</span></h3>{!items.length?<p className="catalogue-muted">No sources are currently due.</p>:items.map(source=><article key={source.id} className="catalogue-source-row"><div><b>{source.record_title||source.title}</b><small>{source.title} · {source.source_type} · {source.freshness_status.replaceAll('_',' ')}</small><a href={source.url} target="_blank" rel="noreferrer">Open source page ↗</a><small>{source.official_organization?'Publisher: '+source.official_organization+' · ':''}{source.field_evidence.length} field claims · snapshot {source.current_snapshot_sha256||'not captured'}</small><small>{source.latest_review_outcome?'Last review: '+source.latest_review_outcome.replaceAll('_',' ')+' · '+(source.latest_review_checked_at?new Date(source.latest_review_checked_at).toLocaleString():'date unavailable'):'No source review recorded'}</small>{source.latest_review_notes&&<small>Previous review rationale: {source.latest_review_notes}</small>}{source.next_review_at&&<small>Next review {new Date(source.next_review_at).toLocaleDateString()}</small>}</div><Button type="button" variant="secondary" onClick={()=>choose({group,source})}>Review source</Button></article>)}</div>)}
+  <div className="catalogue-record-filters"><label className="field"><span>Find a source or record</span><input value={queueQuery} onChange={e=>setQueueQuery(e.target.value)} placeholder="Name, publisher or URL"/></label><label className="field"><span>Source group</span><select value={queueGroup} onChange={e=>setQueueGroup(e.target.value as typeof queueGroup)}><option value="all">All sources</option><option value="education">Education</option><option value="scholarship">Scholarships</option></select></label></div>
+  <p className="catalogue-muted">A snapshot can be reused for records with the exact same source URL during this session. Review each record and its fields individually.</p>
+  <p className="catalogue-muted">Search filters the loaded queue. Load more to include additional records.</p>
+  {groups.filter(([group])=>queueGroup==='all'||queueGroup===group).map(([group,label,allItems])=>{const items=allItems.filter(source=>!queueQuery||[source.record_title,source.title,source.url,source.official_organization].some(v=>v?.toLowerCase().includes(queueQuery.toLowerCase())));return <div key={group} className="catalogue-source-group"><h3>{label} <span>{items.length} of {allItems.length}</span></h3>{!items.length?<p className="catalogue-muted">No sources are currently due.</p>:items.map(source=><article key={source.id} className="catalogue-source-row"><div><b>{source.record_title||source.title}</b><small>{source.title} · {source.source_type} · {source.freshness_status.replaceAll('_',' ')}</small><a href={source.url} target="_blank" rel="noreferrer">Open source page ↗</a><small>{source.official_organization?'Publisher: '+source.official_organization+' · ':''}{source.field_evidence.length} field claims · snapshot {source.current_snapshot_sha256||'not captured'}</small><small>{source.latest_review_outcome?'Last review: '+source.latest_review_outcome.replaceAll('_',' ')+' · '+(source.latest_review_checked_at?new Date(source.latest_review_checked_at).toLocaleString():'date unavailable'):'No source review recorded'}</small>{source.latest_review_notes&&<small>Previous review rationale: {source.latest_review_notes}</small>}{source.next_review_at&&<small>Next review {new Date(source.next_review_at).toLocaleDateString()}</small>}</div><Button type="button" variant="secondary" onClick={()=>choose({group,source})}>Review source</Button></article>)}</div>;})}
+  {nextOffset!==null&&<Button type="button" variant="secondary" disabled={loadingMore} onClick={()=>void loadMore()}>{loadingMore?'Loading…':'Load more sources'}</Button>}
   {selected&&<div className="catalogue-review-form"><div className="card-heading"><div><Eyebrow>AUTHENTICATED SOURCE REVIEW</Eyebrow><h3>{selected.source.record_title||selected.source.title}</h3></div><button className="icon-button" aria-label="Close review" onClick={close}><X size={15}/></button></div>
    <p className="catalogue-muted">Source: <a href={selected.source.url} target="_blank" rel="noreferrer">{selected.source.url}</a></p>
    <div className="catalogue-review-controls"><label className="field"><span>Source result</span><select value={decision} onChange={e=>setDecision(e.target.value as 'verified'|'not_recent'|'unavailable')}><option value="verified">Official source checked and current</option><option value="not_recent">Official page needs a newer check</option><option value="unavailable">Source is unavailable</option></select></label><Field label="Next review date" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
-   <label className="field"><span>Exact source snapshot (HTML, PDF, text, or JSON · max 1 MiB)</span><input type="file" accept=".html,.htm,.xhtml,.txt,.pdf,.json,text/html,application/xhtml+xml,text/plain,application/pdf,application/json" onChange={e=>setSnapshotFile(e.target.files?.[0]||null)}/><small>{snapshotFile? snapshotFile.name+' · '+snapshotFile.size+' bytes':'Required for a verified source and any field approval.'}</small></label>
+   <label className="field"><span>Exact source snapshot (HTML, PDF, text, or JSON · max 1 MiB)</span><input type="file" accept=".html,.htm,.xhtml,.txt,.pdf,.json,text/html,application/xhtml+xml,text/plain,application/pdf,application/json" onChange={e=>selectSnapshot(e.target.files?.[0]||null)}/><small>{snapshotFile? snapshotFile.name+' · '+snapshotFile.size+' bytes':'Required for a verified source and any field approval.'}</small></label>
    <label className="field"><span>Source review rationale</span><textarea rows={3} maxLength={2000} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Describe the official publisher, access date, source scope and limitations."/></label>
-   <section className="catalogue-field-review"><h4>Field-level decisions</h4>{selected.source.field_evidence.length?selected.source.field_evidence.map((field,index)=>{const current=fieldReviews[field.field_name]||{decisionType:'',rationale:''};const prior=selected.source.latest_decisions.find(item=>item.field_name===field.field_name);return <article key={field.field_name+'-'+index}><b>{field.field_name.replaceAll('_',' ')}</b><p>{field.field_value||'No value supplied'}</p><small>Current state: {field.verification_status.replaceAll('_',' ')}</small>{prior&&<small>Previous decision: {prior.decision_type.replaceAll('_',' ')} · reviewer {prior.reviewer_id} · {new Date(prior.created_at).toLocaleString()} · SHA-256 {prior.evidence_sha256}<br/>{prior.rationale}</small>}<label className="field"><span>Decision</span><select value={current.decisionType} onChange={e=>updateField(field.field_name,{decisionType:e.target.value})}><option value="">Leave this field unchanged</option><option value="APPROVE_CLAIM">Approve this claim</option><option value="REQUEST_MORE_EVIDENCE">Request more evidence</option><option value="REJECT_CLAIM">Reject this claim</option></select></label>{current.decisionType&&<label className="field"><span>Field rationale</span><textarea rows={2} maxLength={2000} value={current.rationale} onChange={e=>updateField(field.field_name,{rationale:e.target.value})} placeholder="Explain how this exact source supports or contradicts this field."/></label>}</article>}):<p className="catalogue-muted">This source has no field-level evidence attached. Edit/import the record with evidence before approving any claims.</p>}</section>
-   <Button type="button" disabled={busy||notes.trim().length<5||(decision==='verified'&&!snapshotFile)||selected.source.field_evidence.length===0&&decision==='verified'} onClick={()=>void submit()}>{busy?'Saving review…':'Save source and field decisions'}</Button>
+   <section className="catalogue-field-review"><h4>Field-level decisions</h4>{fieldsLoading?<p className="catalogue-muted">Loading current record fields…</p>:reviewFields.length?reviewFields.map((field,index)=>{const current=fieldReviews[field.field_name]||{decisionType:'',rationale:''};const prior=selected.source.latest_decisions.find(item=>item.field_name===field.field_name);return <article key={field.field_name+'-'+index}><b>{field.field_name.replaceAll('_',' ')}</b>{field.input_required?<label className="field"><span>Exact value supported by the source</span><textarea rows={2} maxLength={3000} value={field.field_value} onChange={e=>setReviewFields(current=>current.map(item=>item.field_name===field.field_name?{...item,field_value:e.target.value}:item))} placeholder="Enter only what the official source states."/></label>:<p>{field.field_value||'No value supplied'}</p>}<small>Current state: {field.verification_status.replaceAll('_',' ')}</small>{prior&&<small>Previous decision: {prior.decision_type.replaceAll('_',' ')} · reviewer {prior.reviewer_id} · {new Date(prior.created_at).toLocaleString()} · SHA-256 {prior.evidence_sha256}<br/>{prior.rationale}</small>}<label className="field"><span>Decision</span><select value={current.decisionType} onChange={e=>updateField(field.field_name,{decisionType:e.target.value})}><option value="">Leave this field unchanged</option><option value="APPROVE_CLAIM">Approve this claim</option><option value="REQUEST_MORE_EVIDENCE">Request more evidence</option><option value="REJECT_CLAIM">Reject this claim</option></select></label>{current.decisionType&&<label className="field"><span>Field rationale</span><textarea rows={2} maxLength={2000} value={current.rationale} onChange={e=>updateField(field.field_name,{rationale:e.target.value})} placeholder="Explain how this exact source supports or contradicts this field."/></label>}</article>}):<p className="catalogue-muted">This source has no field-level evidence attached. Edit/import the record with evidence before approving any claims.</p>}</section>
+   <Button type="button" disabled={busy||notes.trim().length<5||(decision==='verified'&&!snapshotFile)||(fieldsLoading||reviewFields.length===0)&&decision==='verified'} onClick={()=>void submit()}>{busy?'Saving review…':'Save source and field decisions'}</Button><Button type="button" variant="secondary" disabled={busy||fieldsLoading||notes.trim().length<5||(decision==='verified'&&!snapshotFile)} onClick={()=>void submit(true)}>Save and review next</Button>
   </div>}
  </Card>;
 }
