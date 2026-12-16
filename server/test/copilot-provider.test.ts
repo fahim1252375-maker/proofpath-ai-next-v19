@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getAiProviderStatus } from '../src/modules/copilot/provider.js';
+import { getAiProviderRuntimeStatus, getAiProviderStatus } from '../src/modules/copilot/provider.js';
 
 describe('Copilot provider boundary', () => {
   it('reports a safe unconfigured state without credentials', () => {
@@ -26,6 +26,12 @@ describe('Copilot provider boundary', () => {
     expect(status.capabilities.structuredOutputs).toBe(true);
   });
 
+  it('falls back to OpenAI aliases when generic settings are blank', () => {
+    const status = getAiProviderStatus({ AI_PROVIDER: 'openai', AI_API_KEY: '  ', OPENAI_API_KEY: 'server-only', AI_MODEL: '', OPENAI_MODEL: 'gpt-test' });
+    expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'openai', model: 'gpt-test', liveInvocation: true });
+    expect(JSON.stringify(status)).not.toContain('server-only');
+  });
+
   it('infers OpenAI only when both conventional aliases are complete', () => {
     expect(getAiProviderStatus({ OPENAI_API_KEY: 'server-only', OPENAI_MODEL: 'gpt-test' })).toMatchObject({ provider: 'openai', configured: true });
     expect(getAiProviderStatus({ OPENAI_API_KEY: 'server-only' })).toMatchObject({ provider: 'none', configured: false });
@@ -37,6 +43,27 @@ describe('Copilot provider boundary', () => {
     expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'ollama', model: 'local-test-model', liveInvocation: true });
     expect(status.message).toContain('127.0.0.1 only');
     expect(JSON.stringify(status)).not.toContain('must-not-be-used');
+  });
+
+  it('reports the local model as unavailable when the loopback daemon is unreachable', async () => {
+    const status = await getAiProviderRuntimeStatus({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3.5:4b' }, async () => { throw new Error('connection refused'); });
+    expect(status).toMatchObject({ state: 'unavailable', configured: false, provider: 'ollama', model: 'qwen3.5:4b', liveInvocation: false });
+    expect(status.message).toContain('Guided catalogue responses remain available');
+    expect(JSON.stringify(status)).not.toContain('connection refused');
+  });
+
+  it('reports an uninstalled local model as unavailable without exposing its name in the message', async () => {
+    const status = await getAiProviderRuntimeStatus({ AI_PROVIDER: 'ollama', AI_MODEL: 'private-test-model' }, async () => new Response(JSON.stringify({ models: [{ name: 'other:4b', model: 'other:4b' }] }), { status: 200 }));
+    expect(status).toMatchObject({ state: 'unavailable', configured: false, provider: 'ollama', liveInvocation: false });
+    expect(status.message).not.toContain('private-test-model');
+  });
+
+  it('keeps local Ollama live only when the configured model is installed', async () => {
+    const status = await getAiProviderRuntimeStatus({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3.5:4b' }, async input => {
+      expect(String(input)).toBe('http://127.0.0.1:11434/api/tags');
+      return new Response(JSON.stringify({ models: [{ name: 'qwen3.5:4b', model: 'qwen3.5:4b' }] }), { status: 200 });
+    });
+    expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'ollama', liveInvocation: true });
   });
 
   it('sends structured completions only to the fixed Ollama loopback endpoint without credentials', async () => {
@@ -53,7 +80,12 @@ describe('Copilot provider boundary', () => {
     expect(provider?.name).toBe('ollama');
     expect(requestedUrl).toBe('http://127.0.0.1:11434/api/chat');
     expect(new Headers(requestInit?.headers).has('authorization')).toBe(false);
-    expect(JSON.parse(String(requestInit?.body))).toMatchObject({ model: 'local-test-model', stream: false, think: false, options: { num_predict: 800 }, format: schema, messages: [{ role: 'system', content: 'Return JSON.' }, { role: 'user', content: 'Synthetic question' }] });
+    const body = JSON.parse(String(requestInit?.body));
+    expect(body).toMatchObject({ model: 'local-test-model', stream: false, think: false, options: { num_predict: 512, temperature: 0.2 }, format: schema });
+    expect(body.messages[0]).toMatchObject({ role: 'system' });
+    expect(body.messages[0].content).toContain('never include analysis, deliberation, scratch work, or a preamble');
+    expect(body.messages[0].content).toContain('Return JSON.');
+    expect(body.messages[1]).toEqual({ role: 'user', content: 'Synthetic question' });
     expect(result).toEqual({ text: '{"answer":"local only"}', usage: { inputTokens: 7, outputTokens: 4, totalTokens: 11, neurons: null, responseId: null } });
   });
 
@@ -77,6 +109,33 @@ describe('Copilot provider boundary', () => {
   it('returns a sanitized unavailable-model error for local Ollama 404 responses', async () => {
     const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'private-local-model', AI_MAX_RETRIES: '0' }, async () => new Response(JSON.stringify({ error: 'missing private-local-model' }), { status: 404 }));
     await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_LOCAL_MODEL_UNAVAILABLE', status: 503, message: expect.not.stringContaining('private-local-model') });
+  });
+
+  it('maps malformed Ollama JSON to a sanitized invalid-response error', async () => {
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_MAX_RETRIES: '0' }, async () => new Response('{not-json', { status: 200 }));
+    await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_PROVIDER_INVALID_RESPONSE', status: 502 });
+  });
+
+  it('aborts a stalled local Ollama request at its configured timeout without retrying', async () => {
+    let calls = 0;
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_REQUEST_TIMEOUT_MS: '1000', AI_MAX_RETRIES: '0' }, async (_input, init) => new Promise((_resolve, reject) => {
+      calls += 1;
+      const signal = init?.signal as AbortSignal;
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+    }));
+    await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_PROVIDER_TIMEOUT', status: 504 });
+    expect(calls).toBe(1);
+  });
+
+  it('bounds Ollama output even when the global token limit is higher', async () => {
+    let requestBody: any;
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_MAX_OUTPUT_TOKENS: '4000' }, async (_input, init) => {
+      requestBody = JSON.parse(String(init?.body));
+      return new Response(JSON.stringify({ message: { role: 'assistant', content: 'Unknown from published evidence.' }, prompt_eval_count: 5, eval_count: 6 }), { status: 200 });
+    });
+    await provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal);
+    expect(requestBody.options).toMatchObject({ num_predict: 512, temperature: 0.2 });
+    expect(requestBody.messages[0].role).toBe('system');
   });
 
   it('streams Responses API deltas and extracts completion usage', async () => {
@@ -129,7 +188,7 @@ describe('Copilot provider boundary', () => {
       expect(body.input).toEqual(['first', 'second']);
       return new Response(JSON.stringify({ model: 'text-embedding-test', data: [{ index: 1, embedding: [0.2, 0.3] }, { index: 0, embedding: [0.1, 0.2] }], usage: { prompt_tokens: 9, total_tokens: 9 } }), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'openai', OPENAI_API_KEY: 'server-only', OPENAI_MODEL: 'gpt-test', OPENAI_EMBEDDING_MODEL: 'text-embedding-test', AI_MAX_RETRIES: '0' }, fetchMock);
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'openai', OPENAI_API_KEY: 'server-only', OPENAI_MODEL: 'gpt-test', AI_EMBEDDING_MODEL: ' ', OPENAI_EMBEDDING_MODEL: 'text-embedding-test', AI_MAX_RETRIES: '0' }, fetchMock);
     const result = await provider!.embed(['first', 'second'], new AbortController().signal);
     expect(result).toEqual([
       { vector: [0.1, 0.2], model: 'text-embedding-test', inputTokens: 9, totalTokens: 9 },

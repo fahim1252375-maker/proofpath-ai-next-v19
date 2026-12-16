@@ -4,6 +4,10 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { closeDatabase, pool } from '../db/index.js';
 
+const isolatedAiKeys = ['AI_PROVIDER','AI_API_KEY','OPENAI_API_KEY','AI_MODEL','OPENAI_MODEL','CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN'] as const;
+const priorAiEnvironment = new Map(isolatedAiKeys.map(key => [key, process.env[key]]));
+for (const key of isolatedAiKeys) process.env[key] = '';
+
 const app = createApp();
 const email = `auth-pp-test-${Date.now()}@proofpath.invalid`;
 const password = 'Disposable-auth-test-Password-72';
@@ -24,6 +28,10 @@ afterAll(async () => {
   await pool.query("DELETE FROM audit_events WHERE target_id IN (SELECT id FROM users WHERE email=$1)", [email]);
   await pool.query('DELETE FROM users WHERE email=$1', [email]);
   await closeDatabase();
+  for (const [key, value] of priorAiEnvironment) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
 });
 
 describe('Student authentication and CSRF initialization', () => {
@@ -69,9 +77,11 @@ describe('Student authentication and CSRF initialization', () => {
     expect(copilotStatus.body.ai).toMatchObject({ state: 'unconfigured', configured: false, liveInvocation: false });
     const conversation = await agent.post('/api/copilot/conversations').set('x-csrf-token', await csrf()).send({});
     expect(conversation.status).toBe(201);
-    const disabledStream = await agent.post(`/api/copilot/conversations/${conversation.body.conversation.id}/messages/stream`).set('x-csrf-token', await csrf()).send({ content: 'Test the provider boundary' });
-    expect(disabledStream.status).toBe(503);
-    expect(disabledStream.body.error.code).toBe('AI_NOT_CONFIGURED');
+    const noEvidenceStream = await agent.post(`/api/copilot/conversations/${conversation.body.conversation.id}/messages/stream`).set('x-csrf-token', await csrf()).send({ content: 'Where is PPFixtureQXZ-6cdb23c0-e123-4a59-8f01-57e1099d5ad7 located?' });
+    expect(noEvidenceStream.status).toBe(200);
+    expect(noEvidenceStream.headers['content-type']).toContain('text/event-stream');
+    expect(noEvidenceStream.text).toContain('deterministic_no_evidence');
+    expect(noEvidenceStream.text).toContain('"citations":[]');
 
     const duplicate = await agent.post('/api/auth/register').set('x-csrf-token', await csrf())
       .send({ email, password, termsAccepted: true });

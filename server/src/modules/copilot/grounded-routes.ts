@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.js';
 import { requireAuth, requireCsrf } from '../../auth.js';
 import { AiProviderError, createAiProvider, getAiProviderStatus, resolveAiMaxOutputTokens, type AiInputMessage, type AiUsage, type AiResponseFormat, type AiToolDefinition } from './provider.js';
-import { groundedDeveloperInstruction, retrieveGroundedContext } from './grounding.js';
+import { groundedDeveloperInstruction, hasNamedCatalogueTargetMatch, hasUnsupportedSensitiveClaim, retrieveGroundedContext } from './grounding.js';
 import { releaseCloudflareNeurons, reserveCloudflareNeurons, settleCloudflareNeurons, type AiNeuronReservation } from './neuron-quota.js';
 import { catalogueTools, executeCatalogueTool, isCatalogueToolName } from '../mcp/catalogue-tools.js';
 
@@ -24,6 +24,22 @@ async function recordUsage(userId: string, conversationId: string, usage: AiUsag
   const outputRate = Number(process.env.AI_OUTPUT_COST_PER_1K_USD) || 0;
   const estimated = provider.provider === 'openai' && usage && (usage.inputTokens !== null || usage.outputTokens !== null) ? (Number(usage.inputTokens ?? 0) / 1000) * inputRate + (Number(usage.outputTokens ?? 0) / 1000) * outputRate : null;
   await query`INSERT INTO ai_usage_events(user_id,conversation_id,provider,model,input_tokens,output_tokens,total_tokens,neurons_used,estimated_cost_usd,status,error_code) VALUES(${userId},${conversationId},${provider.provider},${model},${usage?.inputTokens ?? null},${usage?.outputTokens ?? null},${usage?.totalTokens ?? null},${usage?.neurons ?? null},${estimated},${status},${errorCode})`;
+}
+
+const noEvidenceAnswer = 'I could not find a matching published record with official evidence, so I cannot verify that information. I will not guess about fees, deadlines, admission requirements, eligibility, or funding.';
+const localModelFallback = 'Local AI is unavailable. Matching published records are attached with their official sources; please check those sources for details.';
+const unsupportedClaimFallback = 'I could not verify those details from the published evidence. Please check the attached official source; I will not guess about amounts, deadlines, requirements, rankings, or probabilities.';
+
+async function recordEvidenceGate(userId: string, conversationId: string) {
+  await query`INSERT INTO ai_usage_events(user_id,conversation_id,provider,model,status) VALUES(${userId},${conversationId},'none','published-evidence-gate','completed')`;
+}
+
+function canUseLocalFallback(provider: { name: string }, error: unknown) {
+  return provider.name === 'ollama' && error instanceof AiProviderError && ['AI_LOCAL_MODEL_UNAVAILABLE','AI_LOCAL_PROVIDER_UNAVAILABLE','AI_PROVIDER_TIMEOUT'].includes(error.code);
+}
+
+function recordCitations(records: Awaited<ReturnType<typeof retrieveGroundedContext>>) {
+  return records.map(record => record.citation as Record<string, unknown>);
 }
 
 function providerDefinitelyDidNotRun(error: unknown): boolean {
@@ -85,10 +101,29 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
   if (!parsed.success) throw badRequest('Enter a message of up to 8,000 characters.');
   const owned = await query`SELECT id FROM conversations WHERE id=${conversationId} AND user_id=${req.user!.id}`;
   if (!owned.length) throw notFound('Conversation not found');
+  const retrieved = await retrieveGroundedContext(parsed.data.content);
+  const grounded = hasNamedCatalogueTargetMatch(parsed.data.content, retrieved) ? retrieved : [];
+  if (!grounded.length) {
+    await query`INSERT INTO messages(conversation_id,user_id,role,content) VALUES(${conversationId},${req.user!.id},'user',${parsed.data.content})`;
+    const answer = noEvidenceAnswer;
+    const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${answer},'[]'::jsonb) RETURNING id,role,content,citations,created_at`;
+    await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
+    await recordEvidenceGate(req.user!.id, conversationId);
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+    emit(res, 'response.citations', { citations: [] });
+    emit(res, 'response.delta', { delta: answer });
+    emit(res, 'response.completed', { message: reply[0], usage: null, mode: 'deterministic_no_evidence' });
+    emit(res, 'done', {});
+    res.end();
+    return;
+  }
   const provider = createAiProvider();
   if (!provider) throw Object.assign(new Error('Live Copilot is not configured. Guided mode remains available.'), { status: 503, code: 'AI_NOT_CONFIGURED' });
 
-  const grounded = await retrieveGroundedContext(parsed.data.content);
   const recent = await query<{ role: 'user' | 'assistant'; content: string }>`SELECT role,content FROM messages WHERE conversation_id=${conversationId} AND user_id=${req.user!.id} ORDER BY created_at DESC LIMIT 12`;
   const input: AiInputMessage[] = [{ role: 'developer', content: groundedDeveloperInstruction(grounded) }, ...recent.reverse(), { role: 'user', content: parsed.data.content }];
   let neuronReservation: AiNeuronReservation | null = provider.name === 'cloudflare' ? await reserveCloudflareNeurons(input, resolveAiMaxOutputTokens(), getAiProviderStatus().model ?? '', 3) : null;
@@ -115,7 +150,6 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
       for await (const event of provider.stream(turnMessages, controller.signal, provider.name === 'cloudflare' && turn === 0 ? catalogueFunctionTools : undefined)) {
         if (event.type === 'delta') {
           turnText += event.delta;
-          if (provider.name !== 'cloudflare') { text += event.delta; emit(res, 'response.delta', { delta: event.delta }); }
         } else {
           usage = mergeUsage(usage, event.usage);
           toolCalls = event.toolCalls ?? [];
@@ -123,7 +157,6 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
       }
       if (!toolCalls.length) {
         text += turnText;
-        if (provider.name === 'cloudflare' && turnText) emit(res, 'response.delta', { delta: turnText });
         finished = true;
         break;
       }
@@ -145,13 +178,31 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
     if (!finished) throw new AiProviderError('The AI provider exceeded the catalogue tool-call limit.', 502, 'AI_PROVIDER_TOOL_LIMIT');
     if (!usage) throw new AiProviderError('The AI provider did not complete the response.', 502, 'AI_PROVIDER_INCOMPLETE');
     if (neuronReservation) { await settleCloudflareNeurons(neuronReservation, usage.neurons); neuronReservation = null; }
+    const rejectedForUnsupportedClaims = hasUnsupportedSensitiveClaim(text, grounded);
+    if (rejectedForUnsupportedClaims) {
+      await recordUsage(req.user!.id, conversationId, usage, 'error', 'AI_OUTPUT_UNGROUNDED_SENSITIVE_CLAIM');
+      text = unsupportedClaimFallback;
+    }
     const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${text},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
     await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
-    await recordUsage(req.user!.id, conversationId, usage, 'completed', null);
+    if (!rejectedForUnsupportedClaims) await recordUsage(req.user!.id, conversationId, usage, 'completed', null);
+    emit(res, 'response.delta', { delta: text });
     emit(res, 'response.completed', { message: reply[0], usage }); emit(res, 'done', {}); res.end();
   } catch (error) {
     const providerError = error instanceof AiProviderError ? error : new AiProviderError('Copilot could not complete this request.', 502, 'AI_PROVIDER_ERROR');
     if (neuronReservation && providerDefinitelyDidNotRun(providerError)) { await releaseCloudflareNeurons(neuronReservation); neuronReservation = null; }
+    if (canUseLocalFallback(provider, providerError) && !disconnected && !text) {
+      await recordUsage(req.user!.id, conversationId, usage, 'error', providerError.code);
+      const citations = recordCitations(grounded);
+      const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${localModelFallback},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
+      await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
+      emit(res, 'response.fallback', { mode: 'deterministic_local_provider_unavailable' });
+      emit(res, 'response.delta', { delta: localModelFallback });
+      emit(res, 'response.completed', { message: reply[0], usage: null, mode: 'deterministic_fallback' });
+      emit(res, 'done', {});
+      res.end();
+      return;
+    }
     await recordUsage(req.user!.id, conversationId, usage, providerError.code === 'AI_PROVIDER_CANCELLED' ? 'cancelled' : 'error', providerError.code);
     if (!res.headersSent) { res.status(providerError.status).json({ error: { code: providerError.code, message: providerError.message } }); return; }
     if (!disconnected) { emit(res, 'error', { code: providerError.code, message: providerError.message }); emit(res, 'done', {}); res.end(); }
@@ -164,9 +215,18 @@ router.post('/conversations/:id/messages/structured', requireCsrf, limit, asyncR
   if (!parsed.success) throw badRequest('Enter a message of up to 8,000 characters.');
   const owned = await query`SELECT id FROM conversations WHERE id=${conversationId} AND user_id=${req.user!.id}`;
   if (!owned.length) throw notFound('Conversation not found');
+  const retrieved = await retrieveGroundedContext(parsed.data.content);
+  const grounded = hasNamedCatalogueTargetMatch(parsed.data.content, retrieved) ? retrieved : [];
+  if (!grounded.length) {
+    await query`INSERT INTO messages(conversation_id,user_id,role,content) VALUES(${conversationId},${req.user!.id},'user',${parsed.data.content})`;
+    const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${noEvidenceAnswer},'[]'::jsonb) RETURNING id,role,content,citations,created_at`;
+    await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
+    await recordEvidenceGate(req.user!.id, conversationId);
+    res.status(201).json({ message: reply[0], confidence: 'unknown', citations: [], usage: null, mode: 'deterministic_no_evidence' });
+    return;
+  }
   const provider = createAiProvider();
   if (!provider) throw Object.assign(new Error('Live Copilot is not configured. Guided mode remains available.'), { status: 503, code: 'AI_NOT_CONFIGURED' });
-  const grounded = await retrieveGroundedContext(parsed.data.content);
   const input: AiInputMessage[] = [{ role: 'developer', content: `${groundedDeveloperInstruction(grounded)} Return only the requested JSON object. Never invent citations; citations are attached by the application.` }, { role: 'user', content: parsed.data.content }];
   let neuronReservation: AiNeuronReservation | null = provider.name === 'cloudflare' ? await reserveCloudflareNeurons(input, resolveAiMaxOutputTokens(), getAiProviderStatus().model ?? '') : null;
   await query`INSERT INTO messages(conversation_id,user_id,role,content) VALUES(${conversationId},${req.user!.id},'user',${parsed.data.content})`;
@@ -180,14 +240,24 @@ router.post('/conversations/:id/messages/structured', requireCsrf, limit, asyncR
     const answer = z.object({ answer: z.string().trim().min(1).max(12_000), confidence: z.enum(['high', 'medium', 'low', 'unknown']) }).safeParse(decoded);
     if (!answer.success) throw new AiProviderError('The AI provider returned an unsafe structured response.', 502, 'AI_PROVIDER_INVALID_STRUCTURED_OUTPUT');
     const citations = grounded.map(record => record.citation);
-    const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${answer.data.answer},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
+    const rejectedForUnsupportedClaims = hasUnsupportedSensitiveClaim(answer.data.answer, grounded);
+    const responseText = rejectedForUnsupportedClaims ? unsupportedClaimFallback : answer.data.answer;
+    const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${responseText},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
     await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
-    await recordUsage(req.user!.id, conversationId, result.usage, 'completed', null);
-    const confidence = grounded.length ? answer.data.confidence : 'unknown';
-    res.status(201).json({ message: reply[0], confidence, citations, usage: result.usage });
+    await recordUsage(req.user!.id, conversationId, result.usage, rejectedForUnsupportedClaims ? 'error' : 'completed', rejectedForUnsupportedClaims ? 'AI_OUTPUT_UNGROUNDED_SENSITIVE_CLAIM' : null);
+    const confidence = grounded.length && !rejectedForUnsupportedClaims ? answer.data.confidence : 'unknown';
+    res.status(201).json({ message: reply[0], confidence, citations, usage: result.usage, ...(rejectedForUnsupportedClaims ? { mode: 'deterministic_grounding_fallback' } : {}) });
   } catch (error) {
     const providerError = error instanceof AiProviderError ? error : new AiProviderError('Copilot could not complete this request.', 502, 'AI_PROVIDER_ERROR');
     if (neuronReservation && providerDefinitelyDidNotRun(providerError)) { await releaseCloudflareNeurons(neuronReservation); neuronReservation = null; }
+    if (canUseLocalFallback(provider, providerError)) {
+      await recordUsage(req.user!.id, conversationId, usage, 'error', providerError.code);
+      const citations = recordCitations(grounded);
+      const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${localModelFallback},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
+      await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
+      res.status(201).json({ message: reply[0], confidence: 'unknown', citations, usage: null, mode: 'deterministic_fallback' });
+      return;
+    }
     await recordUsage(req.user!.id, conversationId, usage, 'error', providerError.code);
     throw providerError;
   }

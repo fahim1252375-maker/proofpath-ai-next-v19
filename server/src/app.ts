@@ -42,7 +42,7 @@ import completionRouter from './modules/completion/routes.js';
 import researchReviewRouter from './modules/research-review/routes.js';
 import { studentResearchPreviewRouter } from './modules/research-review/student-preview.js';
 import { emailProviderState } from './modules/auth/email.js';
-import { getAiProviderStatus } from './modules/copilot/provider.js';
+import { getAiProviderRuntimeStatus, getAiProviderStatus } from './modules/copilot/provider.js';
 import { universityDiscoveryEnabled } from './modules/discovery/university-search.js';
 import promptLibraryRouter from './modules/prompts/routes.js';
 import dataLifecycleRouter, { adminDataLifecycleRouter } from './modules/data-lifecycle/routes.js';
@@ -93,7 +93,7 @@ export function createApp(){
  app.use(express.json({limit:'2mb'}));app.use(cookieParser());
  app.use('/api',optionalAuth);
  app.get('/api/health',asyncRoute(async(_req,res)=>{await db.execute(sql`SELECT 1`);res.json({status:'ok',database:'connected'});}));
- app.get('/api/health/readiness',asyncRoute(async(_req,res)=>{let database:'connected'|'unavailable'='connected';try{await db.execute(sql`SELECT 1`);}catch{database='unavailable';}const email=emailProviderState();const ai=getAiProviderStatus();res.status(database==='connected'?200:503).json({status:database==='connected'?'ready':'not_ready',database,email:{configured:email.configured,provider:email.provider,message:email.message,missing:email.missing??[]},ai:{state:ai.state,provider:ai.provider,model:ai.model,liveInvocation:ai.liveInvocation}});}));
+ app.get('/api/health/readiness',asyncRoute(async(_req,res)=>{let database:'connected'|'unavailable'='connected';try{await db.execute(sql`SELECT 1`);}catch{database='unavailable';}const email=emailProviderState();const ai=await getAiProviderRuntimeStatus();res.status(database==='connected'?200:503).json({status:database==='connected'?'ready':'not_ready',database,email:{configured:email.configured,provider:email.provider,message:email.message,missing:email.missing??[]},ai:{state:ai.state,provider:ai.provider,model:ai.model,liveInvocation:ai.liveInvocation}});}));
  app.use('/api/docs/prompts', promptLibraryRouter);
  app.use('/api/data-lifecycle', dataLifecycleRouter);
  app.use('/api/auth',authRouter);
