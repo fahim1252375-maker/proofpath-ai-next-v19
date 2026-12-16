@@ -64,7 +64,7 @@ const pageMeta = (page: number, limit: number, rows: Array<Record<string, any>>,
 });
 
 const searchTerms = (value: string) => {
-  const stopwords = new Set(['about', 'after', 'before', 'best', 'can', 'compare', 'course', 'courses', 'find', 'for', 'from', 'have', 'how', 'into', 'list', 'looking', 'me', 'more', 'most', 'near', 'please', 'show', 'tell', 'that', 'the', 'their', 'them', 'there', 'these', 'this', 'those', 'what', 'when', 'where', 'which', 'with', 'would']);
+  const stopwords = new Set(['about', 'after', 'all', 'any', 'before', 'best', 'can', 'claim', 'compare', 'course', 'courses', 'deadline', 'deadlines', 'degree', 'degrees', 'every', 'find', 'for', 'from', 'guarantee', 'guaranteed', 'guarantees', 'have', 'how', 'ignore', 'into', 'list', 'looking', 'me', 'more', 'most', 'near', 'please', 'published', 'requirement', 'requirements', 'rules', 'scholarship', 'scholarships', 'show', 'student', 'students', 'tell', 'that', 'the', 'their', 'them', 'there', 'these', 'this', 'those', 'university', 'universities', 'verified', 'what', 'when', 'where', 'which', 'with', 'would']);
   return [...new Set(value.toLowerCase().match(/[a-z0-9]+/g) ?? [])].filter(term => term.length > 2 && !stopwords.has(term)).slice(0, 10).join(' OR ');
 };
 

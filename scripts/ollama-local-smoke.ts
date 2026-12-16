@@ -14,13 +14,14 @@ const status = getAiProviderStatus(env);
 const provider = createAiProvider(env);
 if (!provider || !status.liveInvocation) throw new Error('Local Ollama is not configured for this model.');
 
+const startedAt = performance.now();
 const response = await provider.complete([
-  { role: 'developer', content: 'For this local provider smoke check, reply with exactly the requested words. Do not add explanation.' },
+  { role: 'developer', content: 'This is a deterministic smoke check. Return only the exact requested text; do not include analysis or a preamble.' },
   { role: 'user', content: 'Reply exactly: local inference verified' },
 ], new AbortController().signal);
 
-if (!response.text.toLowerCase().includes('local inference verified')) {
+if (response.text.trim() !== 'local inference verified') {
   throw new Error('Local Ollama returned a response that did not satisfy the smoke check.');
 }
 
-process.stdout.write(`${JSON.stringify({ provider: provider.name, model, endpoint: '127.0.0.1 loopback', verified: true, completion: response.text.trim(), usage: response.usage })}\n`);
+process.stdout.write(`${JSON.stringify({ provider: provider.name, model, endpoint: '127.0.0.1 loopback', verified: true, elapsedMs: Math.round(performance.now() - startedAt), outputTokens: response.usage.outputTokens })}\n`);

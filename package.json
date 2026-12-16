@@ -21,6 +21,7 @@
     "build": "npm run typecheck && npm run typecheck:server && vite build && npm run build:server",
     "test:server": "vitest run --maxWorkers=1",
     "test:ai:ollama": "node --import tsx scripts/ollama-local-smoke.ts",
+    "test:browser:copilot-ollama": "node scripts/copilot-ollama-browser-e2e.mjs",
     "test:malware:clamav-local": "node --import tsx scripts/clamav-local-smoke.ts",
     "test:migrations:upgrade66": "node --import tsx scripts/migration-upgrade-66-smoke.ts",
     "test:browser:commercial-readiness": "node scripts/commercial-readiness-browser-smoke.mjs",
