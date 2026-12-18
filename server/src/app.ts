@@ -64,6 +64,7 @@ import dataRetentionRouter from './modules/data-lifecycle/retention-routes.js';
 import documentScanAdminRouter from './modules/documents/scan-admin-routes.js';
 import adminPaymentRouter from './modules/commercial/admin-payment-routes.js';
 import adminUsersRouter from './modules/admin-users/routes.js';
+import sourceListedDiscoveryRouter, { adminSourceListedDiscoveryRouter } from './modules/source-listed-discovery/routes.js';
 
 export function createApp(){
  const app=express();
@@ -116,6 +117,7 @@ app.use('/api/mcp',catalogueMcpRouter);
  app.use('/api/currencies',currenciesRouter);
  app.use('/api/intelligence',intelligenceRouter);
  app.use('/api/discovery',universityDiscoveryRouter);
+ app.use('/api/source-listed-discovery',sourceListedDiscoveryRouter);
  app.use('/api/contact',contactRouter);
  app.use('/api/commercial',commercialRouter);
  app.use('/api/commercial/checkout',paymentRouter);
@@ -179,6 +181,7 @@ app.use('/api/student-journey/visa-guidance',visaGuidanceRouter);
  }));
  admin.use('/opportunities',adminOpportunityRouter);
  admin.use('/users',adminUsersRouter);
+ admin.use('/source-listed-discovery',adminSourceListedDiscoveryRouter);
  admin.use('/catalogue-corrections',adminCatalogueCorrectionRouter);
  admin.use('/contact-messages',adminContactRouter);
  admin.use('/commercial',adminCommercialRouter);

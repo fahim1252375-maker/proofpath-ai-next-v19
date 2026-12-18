@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowUpRight,
   BookOpen,
@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import './technical-docs.css';
+import { api } from '../lib/api';
 
 type DocsSection = 'overview' | 'ai' | 'mcp';
 
@@ -45,6 +46,21 @@ function StatusCard({
       <p>{children}</p>
     </article>
   );
+}
+
+function SourceListedStatusCard() {
+  const [result, setResult] = useState<{ state: 'loading' | 'live' | 'not_published' | 'unavailable'; counts?: { universities: number; programmes: number; scholarships: number; total: number } }>({ state: 'loading' });
+  useEffect(() => {
+    let active = true;
+    void api<{ release: { counts: { universities: number; programmes: number; scholarships: number; total: number } } | null }>('/source-listed-discovery?page=1&pageSize=1')
+      .then((data) => { if (active) setResult(data.release ? { state: 'live', counts: data.release.counts } : { state: 'not_published' }); })
+      .catch(() => { if (active) setResult({ state: 'unavailable' }); });
+    return () => { active = false; };
+  }, []);
+  if (result.state === 'live' && result.counts) return <StatusCard status="LIVE · SOURCE-LISTED" icon={CheckCircle2} title="Source-Listed Discovery">{result.counts.universities} universities, {result.counts.programmes} programmes and {result.counts.scholarships} scholarships/awards ({result.counts.total} total). All are explicitly not independently verified and remain separate from the Verified Catalogue.</StatusCard>;
+  if (result.state === 'not_published') return <StatusCard status="APPROVED PACKAGE · NOT PUBLIC" icon={CircleDashed} title="Source-Listed Discovery">The approved package contains 68 universities, 157 programmes and 48 scholarships/awards (273 total). Staging shows zero public source-listed records until an Administrator imports and publishes the exact release.</StatusCard>;
+  if (result.state === 'unavailable') return <StatusCard status="STATUS UNAVAILABLE" icon={CircleDashed} title="Source-Listed Discovery">The public source-listed count could not be loaded. See the live discovery page for the current release state; source-listed records are never independently verified by this dataset.</StatusCard>;
+  return <StatusCard status="CHECKING LIVE API" icon={CircleDashed} title="Source-Listed Discovery">Checking the public release API for the current source-listed counts and publication state.</StatusCard>;
 }
 
 export function TechnicalDocsPage({ section = 'overview' }: { section?: DocsSection }) {
@@ -136,6 +152,7 @@ export function TechnicalDocsPage({ section = 'overview' }: { section?: DocsSect
               <StatusCard status="IMPLEMENTED" icon={CheckCircle2} title="Product modules">Student profiles, pathways, personal opportunities, applications, tasks, private document flows, agency/institution workspaces, CRM and administrator review controls are present in the source. Billing is not live.</StatusCard>
               <StatusCard status="LOCALLY TESTED" icon={CheckCircle2} title="Engineering checks">On 2026-12-18, 93 server test files passed and 1 was skipped; 350 tests passed and 2 were skipped. Both TypeScript checks and the production build passed. Migrations 0001–0075 replayed on disposable PostgreSQL 17, npm audit found zero vulnerabilities, and local qwen3.5:4b inference passed. The build reports a 543.62 kB lazy Atlas scene chunk advisory.</StatusCard>
               <StatusCard status="STAGING VERIFIED" icon={CheckCircle2} title="Pre-release staging baseline">Before this release, the Render staging service was live at commit <code>6d1a26d</code>. Health and readiness returned HTTP 200. Public university, programme and scholarship endpoints each returned zero published records.</StatusCard>
+              <SourceListedStatusCard />
               <StatusCard status="REQUIRES CONFIGURATION" icon={Settings2} title="External services">Staging readiness reports hosted AI unconfigured. Its email adapter reports Resend configured, but delivery was not tested here. Checkout is disabled; no paid plans or payment outcomes are claimed.</StatusCard>
               <StatusCard status="PLANNED" icon={CircleDashed} title="Future work">Catalogue expansion, new integrations and commercial offerings require evidence, human review, provider configuration and owner-approved terms. Research candidates are not public catalogue records.</StatusCard>
             </div>
@@ -145,7 +162,7 @@ export function TechnicalDocsPage({ section = 'overview' }: { section?: DocsSect
             <article className="card"><h2><Database size={16} aria-hidden="true" /> Application architecture</h2><p>React 19, TypeScript, React Router and Vite serve the client. Express 5 provides session-authenticated JSON and streaming endpoints. PostgreSQL 17 persists account-scoped product data and source evidence. SQL migrations are ordered from 0001 through 0075 in this release branch.</p></article>
             <article className="card"><h2><Bot size={16} aria-hidden="true" /> AI and retrieval</h2><p>Provider adapters remain server-side. Retrieval uses PostgreSQL lexical search over published records; there is no configured vector store. Grounding and citations are application-controlled. Local Ollama is for a developer machine, not Render.</p><Link to="/docs/ai">Read AI architecture <ArrowUpRight size={14} aria-hidden="true" /></Link></article>
             <article className="card"><h2><Network size={16} aria-hidden="true" /> MCP inventory</h2><p>Five read-only tools support published catalogue search, detail, and programme comparison. Local stdio and authenticated application transport are implemented; a remote public MCP deployment is not claimed.</p><Link to="/docs/mcp">Inspect the five tools <ArrowUpRight size={14} aria-hidden="true" /></Link></article>
-            <article className="card"><h2>Privacy and guardrails</h2><p>Session authentication, CSRF protection, role checks, account ownership, organization membership and publication gates protect private workflows. AI output is not an approval. Student-entered opportunities are labelled unverified and stay private.</p><Link to="/docs/data">Read data lifecycle details <ArrowUpRight size={14} aria-hidden="true" /></Link></article>
+            <article className="card"><h2>Privacy and guardrails</h2><p>Session authentication, CSRF protection, role checks, account ownership, organization membership and publication gates protect private workflows. Source-listed Discovery is separate from Verified Catalogue records and is excluded from Copilot evidence. AI output is not an approval. Student-entered opportunities are labelled unverified and stay private.</p><Link to="/docs/data">Read data lifecycle details <ArrowUpRight size={14} aria-hidden="true" /></Link></article>
             <article className="card"><h2>Commercial model</h2><p>The staging API exposes an available Free Student plan and proposed Premium Student, Agency/Counsellor and Institution plans. Prices are unset and checkout reports disabled. These are product foundations, not paying customers or revenue.</p></article>
             <article className="card"><h2>Business and roadmap</h2><p>Potential value is reduced fragmentation for students and clearer collaboration for counsellors and institutions. Future paid offerings depend on approved commercial terms, operational controls and a configured sandbox payment provider.</p></article>
           </section>

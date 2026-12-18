@@ -236,3 +236,27 @@ ab5cd18813763d42ee1612ece7ec96086943483b:catalogue/research/global/execution-sli
 ab5cd18813763d42ee1612ece7ec96086943483b:catalogue/research/global/execution-slice-v21-data-lifecycle-2026-12-10T16-18-37-122Z/parsed_rows.json:generic-api-key:11015
 ab5cd18813763d42ee1612ece7ec96086943483b:catalogue/research/global/execution-slice-v21-data-lifecycle-2026-12-10T16-18-37-122Z/parsed_rows.json:generic-api-key:5248
 ab5cd18813763d42ee1612ece7ec96086943483b:catalogue/research/global/execution-slice-v21-data-lifecycle-2026-12-10T16-18-37-122Z/parsed_rows.json:generic-api-key:5368
+# Exact false positives reviewed 2026-12-18: public U.S. Department of Education DAPIP institution identifiers (us-dapip-*), not credentials. Keep these commit fingerprints specific.
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3699
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3789
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3861
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3897
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3915
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3933
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3951
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3969
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:3987
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4005
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4113
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4149
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4167
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4203
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4221
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4257
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4275
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4293
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4329
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4347
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4419
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4437
+451d7cd18aa7ead06a3b14cb9ae15bcb5d831eee:catalogue/source-listed-discovery/release-v1/records.json:generic-api-key:4455

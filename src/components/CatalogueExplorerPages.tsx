@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Building2, Check, GitCompareArrows, GraduationCap, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../auth';
 import { api } from '../lib/api';
@@ -134,6 +134,30 @@ export function UniversityExplorerPage() {
     {notice && <p className="inline-notice" role="status">{notice}</p>}{error ? <StatePanel tone="error" title="University Explorer unavailable" text={error}/> : loading ? <div className="explorer-card-grid" role="status" aria-busy="true" aria-label="Loading universities">{Array.from({ length: 6 }, (_, index) => <div className="explorer-skeleton" key={index}><i/><b/><span/><span/></div>)}</div> : items.length ? <div className="explorer-card-grid">{items.map((university) => <article className="explorer-card" key={university.id}><div className="explorer-card-top"><div className="explorer-initials" aria-hidden="true">{initials(university.official_name)}</div><span className="explorer-badge"><Check size={12}/> Published</span></div><Link className="explorer-card-title" to={`/app/universities/${university.id}`}><h2>{university.official_name}</h2></Link><p className="explorer-location">{[university.city, university.country_code].filter(Boolean).join(' · ') || 'Location not stated'}</p><p className="explorer-description">{university.institution_type || 'Institution type not stated'}{university.region ? ` · ${university.region}` : ''}</p><div className="explorer-card-meta"><span><GraduationCap size={14}/>{university.program_count} published programmes</span>{university.website_url && <a href={university.website_url} target="_blank" rel="noreferrer">Official site <ArrowUpRight size={12}/></a>}</div><ChoiceButtons itemId={university.id} saved={selection.savedUniversities.includes(university.id)} compared={selection.compareUniversities.includes(university.id)} onSave={() => toggle('savedUniversities', university.id)} onCompare={() => toggle('compareUniversities', university.id)}/></article>)}</div> : <StatePanel title={savedOnly ? 'No saved universities yet' : filtersActive ? 'No matching universities' : 'The published directory is ready'} text={savedOnly ? 'Save a published university to keep it in your private account.' : 'Published university records will appear here after source review. No sample institutions are added.'} action={savedOnly ? <Link className="inline-link" to="/app/universities">Browse the directory <ArrowUpRight size={13}/></Link> : undefined}/>}
     {!loading && !error && !savedOnly && <Pager total={total} offset={offset} onPage={setOffset}/>}<SelectionBar count={selection.compareUniversities.length} type="universities" clear={() => clear('compareUniversities')}/>
   </div>;
+}
+
+/** Route entry that keeps the Verified Catalogue as the canonical destination
+ * when populated, but makes the separately labelled source-listed index the
+ * default discovery view when there are no published university records. */
+export function UniversityCatalogueEntryPage() {
+  const [params] = useSearchParams();
+  const savedOnly = params.get('saved') === 'true';
+  const [directoryState, setDirectoryState] = useState<'checking' | 'populated' | 'empty'>('checking');
+  useEffect(() => {
+    if (savedOnly) { setDirectoryState('populated'); return; }
+    let active = true;
+    void api<PageResult<University>>('/education/universities?limit=1&offset=0')
+      .then((result) => { if (active) setDirectoryState((result.total ?? result.universities?.length ?? 0) > 0 ? 'populated' : 'empty'); })
+      .catch(() => { if (active) setDirectoryState('populated'); });
+    return () => { active = false; };
+  }, [savedOnly]);
+  if (directoryState === 'checking') return <main className="page-content"><StatePanel tone="loading" title="Checking the verified university directory" text="Loading the current published catalogue count…"/></main>;
+  if (directoryState === 'empty') {
+    const next = new URLSearchParams();
+    for (const key of ['q', 'country']) { const value = params.get(key); if (value) next.set(key, value); }
+    return <Navigate to={`/app/source-listed-discovery${next.size ? `?${next.toString()}` : ''}`} replace/>;
+  }
+  return <UniversityExplorerPage/>;
 }
 
 export function ProgrammeExplorerPage() {
