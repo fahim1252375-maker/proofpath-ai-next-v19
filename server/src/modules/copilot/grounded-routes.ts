@@ -5,6 +5,7 @@ import { asyncRoute, badRequest, notFound, query, requireUuid } from '../../lib.
 import { requireAuth, requireCsrf } from '../../auth.js';
 import { AiProviderError, createAiProvider, getAiProviderStatus, resolveAiMaxOutputTokens, type AiInputMessage, type AiUsage, type AiResponseFormat, type AiToolDefinition } from './provider.js';
 import { groundedDeveloperInstruction, hasNamedCatalogueTargetMatch, hasUnsupportedSensitiveClaim, retrieveGroundedContext } from './grounding.js';
+import { isStudyPlanningRequest, loadStudentCopilotContext, profileSearchHints } from './student-context.js';
 import { releaseCloudflareNeurons, reserveCloudflareNeurons, settleCloudflareNeurons, type AiNeuronReservation } from './neuron-quota.js';
 import { catalogueTools, executeCatalogueTool, isCatalogueToolName } from '../mcp/catalogue-tools.js';
 
@@ -19,7 +20,7 @@ function emit(res: any, event: string, data: unknown) {
 
 async function recordUsage(userId: string, conversationId: string, usage: AiUsage | null, status: 'completed' | 'cancelled' | 'error', errorCode: string | null) {
   const provider = getAiProviderStatus();
-  const model = provider.model ?? process.env.AI_MODEL ?? 'unconfigured';
+  const model = usage?.model ?? provider.model ?? process.env.AI_MODEL ?? 'unconfigured';
   const inputRate = Number(process.env.AI_INPUT_COST_PER_1K_USD) || 0;
   const outputRate = Number(process.env.AI_OUTPUT_COST_PER_1K_USD) || 0;
   const estimated = provider.provider === 'openai' && usage && (usage.inputTokens !== null || usage.outputTokens !== null) ? (Number(usage.inputTokens ?? 0) / 1000) * inputRate + (Number(usage.outputTokens ?? 0) / 1000) * outputRate : null;
@@ -27,7 +28,7 @@ async function recordUsage(userId: string, conversationId: string, usage: AiUsag
 }
 
 const noEvidenceAnswer = 'I could not find a matching published record with official evidence, so I cannot verify that information. I will not guess about fees, deadlines, admission requirements, eligibility, or funding.';
-const localModelFallback = 'Local AI is unavailable. Matching published records are attached with their official sources; please check those sources for details.';
+const localModelFallback = 'Local AI is unavailable. No matching verified catalogue evidence was available for this planning request. I cannot recommend a specific institution, programme, scholarship, fee, deadline, requirement, or visa pathway without current official evidence.';
 const unsupportedClaimFallback = 'I could not verify those details from the published evidence. Please check the attached official source; I will not guess about amounts, deadlines, requirements, rankings, or probabilities.';
 
 async function recordEvidenceGate(userId: string, conversationId: string) {
@@ -101,9 +102,12 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
   if (!parsed.success) throw badRequest('Enter a message of up to 8,000 characters.');
   const owned = await query`SELECT id FROM conversations WHERE id=${conversationId} AND user_id=${req.user!.id}`;
   if (!owned.length) throw notFound('Conversation not found');
-  const retrieved = await retrieveGroundedContext(parsed.data.content);
+  const provider = createAiProvider();
+  const studentContext = provider?.name === 'ollama' ? await loadStudentCopilotContext(req.user!.id) : null;
+  const retrieved = await retrieveGroundedContext(parsed.data.content, 8, studentContext ? profileSearchHints(studentContext, parsed.data.content) : []);
   const grounded = hasNamedCatalogueTargetMatch(parsed.data.content, retrieved) ? retrieved : [];
-  if (!grounded.length) {
+  const planningOnly = !grounded.length && provider?.name === 'ollama' && isStudyPlanningRequest(parsed.data.content);
+  if (!grounded.length && !planningOnly) {
     await query`INSERT INTO messages(conversation_id,user_id,role,content) VALUES(${conversationId},${req.user!.id},'user',${parsed.data.content})`;
     const answer = noEvidenceAnswer;
     const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${answer},'[]'::jsonb) RETURNING id,role,content,citations,created_at`;
@@ -121,11 +125,10 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
     res.end();
     return;
   }
-  const provider = createAiProvider();
   if (!provider) throw Object.assign(new Error('Live Copilot is not configured. Guided mode remains available.'), { status: 503, code: 'AI_NOT_CONFIGURED' });
 
   const recent = await query<{ role: 'user' | 'assistant'; content: string }>`SELECT role,content FROM messages WHERE conversation_id=${conversationId} AND user_id=${req.user!.id} ORDER BY created_at DESC LIMIT 12`;
-  const input: AiInputMessage[] = [{ role: 'developer', content: groundedDeveloperInstruction(grounded) }, ...recent.reverse(), { role: 'user', content: parsed.data.content }];
+  const input: AiInputMessage[] = [{ role: 'developer', content: groundedDeveloperInstruction(grounded, { studentContext, planningOnly }) }, ...recent.reverse(), { role: 'user', content: parsed.data.content }];
   let neuronReservation: AiNeuronReservation | null = provider.name === 'cloudflare' ? await reserveCloudflareNeurons(input, resolveAiMaxOutputTokens(), getAiProviderStatus().model ?? '', 3) : null;
   await query`INSERT INTO messages(conversation_id,user_id,role,content) VALUES(${conversationId},${req.user!.id},'user',${parsed.data.content})`;
 
@@ -194,10 +197,11 @@ router.post('/conversations/:id/messages/stream', requireCsrf, limit, asyncRoute
     if (canUseLocalFallback(provider, providerError) && !disconnected && !text) {
       await recordUsage(req.user!.id, conversationId, usage, 'error', providerError.code);
       const citations = recordCitations(grounded);
-      const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${localModelFallback},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
+      const fallback = grounded.length ? 'Local AI is unavailable. Matching verified catalogue records and their official sources are attached; use those sources to confirm details.' : localModelFallback;
+      const reply = await query`INSERT INTO messages(conversation_id,user_id,role,content,citations) VALUES(${conversationId},${req.user!.id},'assistant',${fallback},${JSON.stringify(citations)}::jsonb) RETURNING id,role,content,citations,created_at`;
       await query`UPDATE conversations SET title=CASE WHEN title='New conversation' THEN ${parsed.data.content.slice(0, 64)} ELSE title END,updated_at=now() WHERE id=${conversationId}`;
       emit(res, 'response.fallback', { mode: 'deterministic_local_provider_unavailable' });
-      emit(res, 'response.delta', { delta: localModelFallback });
+      emit(res, 'response.delta', { delta: fallback });
       emit(res, 'response.completed', { message: reply[0], usage: null, mode: 'deterministic_fallback' });
       emit(res, 'done', {});
       res.end();

@@ -1,0 +1,35 @@
+.technical-docs-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.technical-docs-status-card{display:grid;align-content:start;gap:9px;padding:16px}
+.technical-docs-status{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;color:#c9e8a8;font:700 8px var(--mono);letter-spacing:.06em}
+.technical-docs-status svg{flex:none}
+.technical-docs-status-card h3{margin:0;color:#e7efe5;font:500 15px var(--display)}
+.technical-docs-status-card p,.technical-docs-intro p,.technical-docs-columns p,.technical-docs-whitepaper>p{margin:0;color:#a7b4a7;font-size:10px;line-height:1.75}
+.technical-docs-intro{padding:17px;margin-bottom:13px}
+.technical-docs-intro .section-kicker,.technical-docs-whitepaper>.section-kicker{margin-bottom:10px}
+.technical-docs-intro code,.technical-docs-status-card code,.technical-docs-grid code,.technical-docs-whitepaper code{color:#cfe4ba;overflow-wrap:anywhere}
+.technical-docs-journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0;padding:0;list-style:none}
+.technical-docs-journey li{display:grid;align-content:start;gap:8px;min-height:76px;padding:11px;border:1px solid #2e3c31;background:#0d140f;color:#dfeadd;font-size:9px;line-height:1.6}
+.technical-docs-journey li span,.technical-docs-tool-index{color:#b8ff65;font:8px var(--mono)}
+.technical-docs-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.technical-docs-columns article{display:grid;align-content:start;gap:10px;padding:16px}
+.technical-docs-columns h2{margin:0;font:500 16px var(--display)}
+.technical-docs-columns code{padding:8px;border:1px solid #2f3d32;background:#0b110d;color:#c7d9bd;font:8px var(--mono)}
+.technical-docs-tool{position:relative;min-height:148px}
+.technical-docs-tool-index{display:block}
+.technical-docs-tool h2{overflow-wrap:anywhere}
+.technical-docs-tool p{margin:0;color:#9cab9d;font-size:10px;line-height:1.7}
+.technical-docs-health-link,.technical-docs-live-links a{display:inline-flex;align-items:center;gap:5px;color:#b8ff65;font-size:9px;text-decoration:none}
+.technical-docs-health-link{white-space:nowrap}
+.technical-docs-live-links{display:flex;flex-wrap:wrap;gap:14px;margin:11px 0}
+.technical-docs-live-links a:hover,.technical-docs-health-link:hover{text-decoration:underline}
+.atlas-public .technical-docs-hero>div>p{color:#3e5564}
+.atlas-public .technical-docs-status{color:#2f5c31}
+.atlas-public .technical-docs-status-card h3,.atlas-public .technical-docs-journey li{color:#18334a}
+.atlas-public .technical-docs-status-card p,.atlas-public .technical-docs-intro p,.atlas-public .technical-docs-columns p,.atlas-public .technical-docs-whitepaper>p,.atlas-public .technical-docs-tool p{color:#40596a}
+.atlas-public .technical-docs-journey li{border-color:#d3e0e6;background:#f5f9fb}
+.atlas-public .technical-docs-journey li span,.atlas-public .technical-docs-tool-index{color:#476c32}
+.atlas-public .technical-docs-intro code,.atlas-public .technical-docs-status-card code,.atlas-public .technical-docs-grid code,.atlas-public .technical-docs-whitepaper code{color:#315672}
+.atlas-public .technical-docs-health-link,.atlas-public .technical-docs-live-links a{color:#315f84}
+@media(max-width:900px){.technical-docs-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.technical-docs-journey{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.technical-docs-status-grid,.technical-docs-columns{grid-template-columns:1fr}.technical-docs-journey{grid-template-columns:repeat(2,minmax(0,1fr))}.technical-docs-health-link{white-space:normal}}
+@media(max-width:420px){.technical-docs-journey{grid-template-columns:1fr}}

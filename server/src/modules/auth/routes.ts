@@ -48,7 +48,7 @@ router.post('/register',authLimit,requireCsrf,asyncRoute(async(req,res)=>{
 }));
 router.post('/login',authLimit,requireCsrf,asyncRoute(async(req,res)=>{
   const parsed=credentials.safeParse(req.body);if(!parsed.success)throw badRequest('Enter a valid email and password.');
-  const email=parsed.data.email.toLowerCase();const rows=await query<{id:string;email:string;role:'student'|'admin';age_band:'unknown'|'under_18'|'18_plus';password_hash:string}>`SELECT id,email,role,age_band,password_hash FROM users WHERE email=${email}`;
+  const email=parsed.data.email.toLowerCase();const rows=await query<{id:string;email:string;role:'student'|'admin';age_band:'unknown'|'under_18'|'18_plus';password_hash:string}>`SELECT id,email,role,age_band,password_hash FROM users WHERE email=${email} AND account_status='active'`;
   const row=rows[0];if(!row||!(await verifyPassword(parsed.data.password,row.password_hash)))throw Object.assign(new Error('Email or password is incorrect.'),{status:401});
   const oldToken=req.cookies?.pp_session as string|undefined;if(oldToken)await query`DELETE FROM sessions WHERE token_hash=${sha256(oldToken)}`;
   const token=randomToken(),csrf=randomToken(),expires=new Date(Date.now()+ttlHours*3600_000);

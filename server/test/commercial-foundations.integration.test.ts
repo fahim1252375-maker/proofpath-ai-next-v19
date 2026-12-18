@@ -8,9 +8,12 @@ const app=createApp();
 const stamp=Date.now();
 const studentEmail=`commercial-student-${stamp}@proofpath.invalid`;
 const adminEmail=`commercial-admin-${stamp}@proofpath.invalid`;
+const suspendedAdminEmail=`commercial-suspended-admin-${stamp}@proofpath.invalid`;
 const password='Disposable-commercial-test-Password-73';
 const student=request.agent(app);
 const admin=request.agent(app);
+const suspendedAdmin=request.agent(app);
+let suspendedAdminId='';
 async function csrf(agent:typeof student){const response=await agent.get('/api/auth/csrf');expect(response.status).toBe(200);return response.body.csrfToken as string;}
 async function register(agent:typeof student,email:string){const token=await csrf(agent);const response=await agent.post('/api/auth/register').set('x-csrf-token',token).send({email,password,termsAccepted:true});expect(response.status,JSON.stringify(response.body)).toBe(201);}
 
@@ -18,14 +21,16 @@ beforeAll(async()=>{
  await pool.query('SELECT 1');
  await register(student,studentEmail);
  await register(admin,adminEmail);
+ await register(suspendedAdmin,suspendedAdminEmail);
  await pool.query("UPDATE users SET role='admin' WHERE email=$1",[adminEmail]);
+ await pool.query("UPDATE users SET role='admin',account_status='suspended' WHERE email=$1 RETURNING id",[suspendedAdminEmail]).then(result=>{suspendedAdminId=result.rows[0].id as string;});
 });
 
 afterAll(async()=>{
- await pool.query("DELETE FROM audit_events WHERE actor_id IN (SELECT id FROM users WHERE email=ANY($1::text[])) OR target_id IN (SELECT id FROM crm_leads WHERE contact_message_id IN (SELECT id FROM contact_messages WHERE email=ANY($1::text[]))) OR target_id IN (SELECT id FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[])))",[[studentEmail,adminEmail]]);
- await pool.query('DELETE FROM contact_messages WHERE email=ANY($1::text[])',[[studentEmail,adminEmail]]);
- await pool.query('DELETE FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[]))',[[studentEmail,adminEmail]]);
- await pool.query('DELETE FROM users WHERE email=ANY($1::text[])',[[studentEmail,adminEmail]]);
+ await pool.query("DELETE FROM audit_events WHERE actor_id IN (SELECT id FROM users WHERE email=ANY($1::text[])) OR target_id IN (SELECT id FROM crm_leads WHERE contact_message_id IN (SELECT id FROM contact_messages WHERE email=ANY($1::text[]))) OR target_id IN (SELECT id FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[])))",[[studentEmail,adminEmail,suspendedAdminEmail]]);
+ await pool.query('DELETE FROM contact_messages WHERE email=ANY($1::text[])',[[studentEmail,adminEmail,suspendedAdminEmail]]);
+ await pool.query('DELETE FROM pilot_feedback WHERE user_id IN (SELECT id FROM users WHERE email=ANY($1::text[]))',[[studentEmail,adminEmail,suspendedAdminEmail]]);
+ await pool.query('DELETE FROM users WHERE email=ANY($1::text[])',[[studentEmail,adminEmail,suspendedAdminEmail]]);
  await closeDatabase();
 });
 
@@ -52,12 +57,14 @@ describe('commercial, CRM, pilot and analytics foundations',()=>{
   const lead=listed.body.leads.find((item:{email:string})=>item.email===studentEmail);
   expect((await student.get('/api/admin/commercial/assignees')).status).toBe(403);
   const assigneeResponse=await admin.get('/api/admin/commercial/assignees');expect(assigneeResponse.status).toBe(200);
+  expect(assigneeResponse.body.assignees.some((item:{id:string})=>item.id===suspendedAdminId)).toBe(false);
   const adminId=(await pool.query('SELECT id FROM users WHERE email=$1',[adminEmail])).rows[0].id as string;
   const adminAssignee=assigneeResponse.body.assignees.find((item:{id:string})=>item.id===adminId);expect(adminAssignee?.id).toBeTruthy();
   const studentId=(await pool.query('SELECT id FROM users WHERE email=$1',[studentEmail])).rows[0].id as string;
   expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).send({status:'qualified'})).status).toBe(403);
   const updated=await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({status:'qualified',priority:'high',assignedTo:adminAssignee.id});
   expect(updated.status).toBe(200);expect(updated.body.lead).toMatchObject({status:'qualified',priority:'high',assigned_to:adminAssignee.id});
+  expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({assignedTo:suspendedAdminId})).status).toBe(400);
   expect((await admin.get(`/api/admin/commercial/leads?assignee=${adminAssignee.id}`)).body.leads).toEqual(expect.arrayContaining([expect.objectContaining({id:lead.id,assignee_name:adminEmail})]));
   expect((await admin.patch(`/api/admin/commercial/leads/${lead.id}`).set('x-csrf-token',await csrf(admin)).send({assignedTo:studentId})).status).toBe(400);
   const note=await admin.post(`/api/admin/commercial/leads/${lead.id}/activities`).set('x-csrf-token',await csrf(admin)).send({type:'note',content:'Synthetic test note; do not contact.'});

@@ -34,6 +34,7 @@ beforeAll(async()=>{
 });
 
 afterAll(async()=>{
+ if(workspaceId)await pool.query("DELETE FROM workspace_memberships WHERE workspace_id=$1 AND role='counsellor'",[workspaceId]);
  if(workspaceId||otherWorkspaceId||institutionId)await pool.query('DELETE FROM customer_workspaces WHERE id=ANY($1::uuid[])',[[workspaceId,otherWorkspaceId,institutionId].filter(Boolean)]);
  await pool.query('DELETE FROM users WHERE email=ANY($1::text[])',[Object.values(emails)]);
  await closeDatabase();
@@ -86,7 +87,8 @@ describe('tenant-scoped agency CRM',()=>{
   expect(activity.status).toBe(201);
   expect(activity.body.outboundMessageSent).toBe(false);
 
-  const dueAt=new Date(Date.now()-60_000).toISOString();
+  const dueTime=await pool.query<{due_at:Date}>('SELECT now()-interval \'1 minute\' AS due_at');
+  const dueAt=dueTime.rows[0].due_at.toISOString();
   const task=await mutate(agents.manager,'post',`/api/workspaces/${workspaceId}/agency/crm/leads/${leadId}/tasks`,{title:'Review synthetic prospect notes',dueAt,assignedCounsellorId:counsellorId});
   expect(task.status,JSON.stringify(task.body)).toBe(201);
   const report=await agents.manager.get(`/api/workspaces/${workspaceId}/agency/crm/report`);

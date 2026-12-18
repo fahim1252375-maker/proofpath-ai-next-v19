@@ -1,0 +1,63 @@
+import 'dotenv/config';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { closeDatabase, pool } from '../db/index.js';
+
+const app=createApp();const stamp=Date.now();const password='Disposable-pathway-test-Password-49';
+const owner=request.agent(app),other=request.agent(app);let ownerId='',otherId='',universityId='',pathwayId='',milestoneId='';let csrf='',otherCsrf='';
+async function token(agent:typeof owner){const response=await agent.get('/api/auth/csrf');expect(response.status).toBe(200);return String(response.body.csrfToken);}
+async function register(agent:typeof owner,email:string){let csrfToken=await token(agent);const result=await agent.post('/api/auth/register').set('x-csrf-token',csrfToken).send({email,password,termsAccepted:true});expect(result.status,JSON.stringify(result.body)).toBe(201);return String(result.body.user.id);}
+const payload=(title:string)=>({title,targetDegreeLevel:"Master's",subject:'Public health',preferredCountries:['CA','GB'],preferredUniversityId:null,intendedIntake:'Autumn 2028',targetAdmissionYear:2028,fundingPreference:'partially_funded',maxTuitionBudget:18000,budgetCurrency:'CAD',currentQualifications:'Synthetic bachelor degree; student-entered.',englishQualification:'IELTS planned; no score entered.',careerObjectives:'Work on community health access.'});
+const csrfHeader=(agent:typeof owner,tokenValue:string)=>agent.set('x-csrf-token',tokenValue);
+
+beforeAll(async()=>{
+ ownerId=await register(owner,`pathway-owner-${stamp}@proofpath.invalid`);otherId=await register(other,`pathway-other-${stamp}@proofpath.invalid`);csrf=await token(owner);otherCsrf=await token(other);
+ universityId=(await pool.query("INSERT INTO universities(official_name,country_code,created_by) VALUES('Synthetic unpublished test fixture','CA',$1) RETURNING id",[ownerId])).rows[0].id;
+});
+afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
+afterAll(async()=>{const ids=[ownerId,otherId].filter(Boolean);if(ids.length)await pool.query('DELETE FROM users WHERE id=ANY($1::uuid[])',[ids]);if(universityId)await pool.query('DELETE FROM universities WHERE id=$1',[universityId]);await closeDatabase();});
+
+describe('persisted student study pathways',()=>{
+ it('creates resumable drafts with ten milestones and preserves account-scoped pathway fields',async()=>{
+  expect((await request(app).get('/api/study-pathways')).status).toBe(401);expect((await owner.post('/api/study-pathways').send({title:'Missing CSRF'})).status).toBe(403);
+  const blockedUniversity=await csrfHeader(owner,csrf).post('/api/study-pathways').send({...payload('Blocked university selection'),preferredUniversityId:universityId});expect(blockedUniversity.status).toBe(400);
+  const created=await csrfHeader(owner,csrf).post('/api/study-pathways').send(payload('Community health pathway'));expect(created.status,JSON.stringify(created.body)).toBe(201);pathwayId=created.body.pathway.id;expect(created.body).toMatchObject({milestoneCount:10,pathway:{title:'Community health pathway',status:'draft',target_degree_level:"Master's",subject:'Public health',preferred_countries:['CA','GB'],preferred_university_id:null,progress_percent:0,milestones_total:10,milestones_completed:0}});
+  const detail=await owner.get(`/api/study-pathways/${pathwayId}`);expect(detail.status).toBe(200);expect(detail.body.milestones).toHaveLength(10);expect(detail.body.milestones.map((row:{title:string})=>row.title)).toEqual(['Academic preparation','Destination planning','University discovery','Programme discovery','Funding and scholarship planning','English-language preparation','Document preparation','Application preparation','Application submission tracking','Pre-departure preparation']);
+  const otherDetail=await other.get(`/api/study-pathways/${pathwayId}`);expect(otherDetail.status).toBe(404);expect(JSON.stringify(otherDetail.body)).not.toContain('Community health pathway');
+  const update=await csrfHeader(owner,csrf).patch(`/api/study-pathways/${pathwayId}`).send({status:'active',subject:'Health policy'});expect(update.status,JSON.stringify(update.body)).toBe(200);expect(update.body.pathway).toMatchObject({status:'active',subject:'Health policy',career_objectives:'Work on community health access.',preferred_countries:['CA','GB']});
+  expect((await csrfHeader(owner,csrf).patch(`/api/study-pathways/${pathwayId}`).send({maxTuitionBudget:null})).status).toBe(400);
+  expect((await csrfHeader(other,otherCsrf).patch(`/api/study-pathways/${pathwayId}`).send({title:'Other account edit'})).status).toBe(404);
+  const overview=await owner.get('/api/study-pathways/dashboard');expect(overview.status).toBe(200);expect(overview.body.summary).toMatchObject({active:1,drafts:0,total:1,milestones_total:10,milestones_completed:0,progress_percent:0});expect(overview.body.saved).toEqual({universities:0,programmes:0,scholarships:0});expect(overview.body.pathways[0].preferred_countries).toEqual(['CA','GB']);
+ });
+
+ it('creates, edits, completes, blocks and deletes milestones with real progress and due-date counts',async()=>{
+  const fresh=await csrfHeader(owner,csrf).post('/api/study-pathways').send(payload('Milestone lifecycle test'));expect(fresh.status).toBe(201);pathwayId=fresh.body.pathway.id;
+  const due=new Date();due.setDate(due.getDate()-10);const overdueDate=due.toISOString().slice(0,10);
+  const created=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/milestones`).send({title:'Ask registrar for transcript',description:'Use the student portal.',dueDate:overdueDate,status:'in_progress',notes:'My private reminder'});expect(created.status,JSON.stringify(created.body)).toBe(201);milestoneId=created.body.milestone.id;expect(created.body.milestone).toMatchObject({status:'in_progress',notes:'My private reminder',is_custom:true});
+  const blocked=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/milestones`).send({title:'Confirm exam date',description:'Check the official test provider.',dueDate:overdueDate,status:'blocked'});expect(blocked.status).toBe(201);
+  const overview=await owner.get('/api/study-pathways/dashboard');expect(overview.body.summary.overdue_milestones).toBe(2);expect(overview.body.next_actions.some((row:{id:string})=>row.id===milestoneId)).toBe(true);
+  const updated=await csrfHeader(owner,csrf).patch(`/api/study-pathways/${pathwayId}/milestones/${milestoneId}`).send({title:'Request transcript copy',status:'completed',notes:'Requested by me'});expect(updated.status,JSON.stringify(updated.body)).toBe(200);expect(updated.body.milestone).toMatchObject({title:'Request transcript copy',status:'completed',notes:'Requested by me'});expect(updated.body.milestone.completed_at).toBeTruthy();
+  const detail=await owner.get(`/api/study-pathways/${pathwayId}`);expect(detail.body.pathway).toMatchObject({milestones_total:12,milestones_completed:1,progress_percent:8,overdue_milestones:1});expect(detail.body.activity.map((item:{action:string})=>item.action)).toContain('pathway_milestone.updated');expect(detail.body.activity.some((item:{target_id:string})=>item.target_id===milestoneId)).toBe(true);
+  expect((await csrfHeader(other,otherCsrf).patch(`/api/study-pathways/${pathwayId}/milestones/${milestoneId}`).send({status:'blocked'})).status).toBe(404);
+  expect((await csrfHeader(other,otherCsrf).delete(`/api/study-pathways/${pathwayId}/milestones/${milestoneId}`)).status).toBe(404);
+  expect((await csrfHeader(owner,csrf).delete(`/api/study-pathways/${pathwayId}/milestones/${milestoneId}`)).status).toBe(204);expect((await owner.get(`/api/study-pathways/${pathwayId}`)).body.milestones.some((row:{id:string})=>row.id===milestoneId)).toBe(false);
+ });
+
+ it('generates editable local Ollama suggestions only and never invokes hosted providers with private plan fields',async()=>{
+  const fresh=await csrfHeader(owner,csrf).post('/api/study-pathways').send(payload('Local AI pathway test'));expect(fresh.status).toBe(201);pathwayId=fresh.body.pathway.id;
+  await pool.query("UPDATE student_profiles SET education_level='Undergraduate student',country_code='BD' WHERE user_id=$1",[ownerId]);
+  const calls:RequestInit[]=[];vi.stubEnv('AI_PROVIDER','ollama');vi.stubEnv('AI_MODEL','qwen3.5:4b');vi.stubGlobal('fetch',vi.fn(async(input:string|URL,init?:RequestInit)=>{expect(String(input)).toBe('http://127.0.0.1:11434/api/chat');calls.push(init??{});const body=JSON.parse(String(init?.body));expect(body.model).toBe('qwen3.5:4b');const content=body.messages.map((message:{content:string})=>message.content).join('\n');expect(content).toContain('Work on community health access');expect(content).toContain('Home country code: BD');expect(content).toContain('Current education level: Undergraduate student');return new Response(JSON.stringify({message:{content:JSON.stringify({suggestions:[{stageKey:'academic_preparation',title:'List academic records to confirm',description:'Make a personal list of academic records and note where you will confirm each item.'}]})},prompt_eval_count:100,eval_count:35,done:true}),{status:200,headers:{'content-type':'application/json'}})}));
+  const result=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/ai-suggestions`).send({});expect(result.status,JSON.stringify(result.body)).toBe(200);expect(result.body).toMatchObject({provider:'ollama',model:'qwen3.5:4b',saved:false,suggestions:[{stageKey:'academic_preparation',aiGenerated:true}]});expect(calls).toHaveLength(1);expect((await owner.get(`/api/study-pathways/${pathwayId}`)).body.milestones).toHaveLength(10);
+  const suggestion=result.body.suggestions[0];const savedSuggestion=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/milestones`).send({title:suggestion.title,description:suggestion.description,status:'not_started',aiGenerated:true,stageKey:suggestion.stageKey});expect(savedSuggestion.status,JSON.stringify(savedSuggestion.body)).toBe(201);expect(savedSuggestion.body.milestone).toMatchObject({ai_generated:true,milestone_key:expect.stringContaining('.ai.academic_preparation.')});expect((await owner.get(`/api/study-pathways/${pathwayId}`)).body.milestones).toHaveLength(11);
+  vi.stubEnv('AI_PROVIDER','openai');vi.stubEnv('AI_MODEL','gpt-4.1-mini');vi.stubEnv('AI_API_KEY','synthetic-test-only');const hosted=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/ai-suggestions`).send({});expect(hosted.status).toBe(503);expect(hosted.body.error.code).toBe('PATHWAY_LOCAL_AI_REQUIRED');expect(calls).toHaveLength(1);
+  vi.stubEnv('AI_PROVIDER','ollama');vi.stubEnv('AI_MODEL','qwen3.5:4b');vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({message:{content:JSON.stringify({suggestions:[{stageKey:'academic_preparation',title:'Confirm your eligibility',description:'You are eligible for admission and the scholarship.'}]})},done:true}),{status:200,headers:{'content-type':'application/json'}})));
+  const unsafe=await csrfHeader(owner,csrf).post(`/api/study-pathways/${pathwayId}/ai-suggestions`).send({});expect(unsafe.status).toBe(502);expect(unsafe.body.error.code).toBe('PATHWAY_AI_UNAVAILABLE');expect((await owner.get(`/api/study-pathways/${pathwayId}`)).body.milestones).toHaveLength(11);
+ });
+
+ it('isolates multiple pathways and cascades only the selected plan on deletion',async()=>{
+  const first=await csrfHeader(owner,csrf).post('/api/study-pathways').send({title:'Cascade test pathway',subject:'Public policy'});expect(first.status).toBe(201);pathwayId=first.body.pathway.id;const second=await csrfHeader(owner,csrf).post('/api/study-pathways').send({title:'Second pathway draft',subject:'Data science'});expect(second.status).toBe(201);expect(second.body.milestoneCount).toBe(10);expect((await owner.get('/api/study-pathways')).body.pathways.length).toBeGreaterThanOrEqual(2);
+  expect((await csrfHeader(other,otherCsrf).delete(`/api/study-pathways/${pathwayId}`)).status).toBe(404);const before=await pool.query('SELECT count(*)::int AS count FROM pathfinder_milestones WHERE pathway_id=$1',[pathwayId]);expect(before.rows[0].count).toBe(10);
+  const beforeList=(await owner.get('/api/study-pathways')).body.pathways.length;expect((await csrfHeader(owner,csrf).delete(`/api/study-pathways/${pathwayId}`)).status).toBe(204);expect((await owner.get(`/api/study-pathways/${pathwayId}`)).status).toBe(404);const after=await pool.query('SELECT count(*)::int AS count FROM pathfinder_milestones WHERE pathway_id=$1',[pathwayId]);expect(after.rows[0].count).toBe(0);expect((await owner.get('/api/study-pathways')).body.pathways).toHaveLength(beforeList-1);
+ });
+});

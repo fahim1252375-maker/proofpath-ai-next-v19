@@ -8,7 +8,7 @@ ProofPath AI helps students organize university, programme, scholarship and appl
   <img src="docs/evidence/v29/home-desktop-1440.png" alt="ProofPath AI homepage on a desktop viewport" width="820">
 </p>
 
-> **Project status:** Product source and local checks are available. A populated public catalogue, live AI and email providers, agency or institution tenancy, paid subscriptions, and production deployment are not verified by this repository snapshot. Read the [latest completion report](docs/V29_COMPLETION_REPORT.md) before evaluating readiness.
+> **Project status:** ProofPath is under active development. The staging website is live, but the published university, programme and scholarship catalogues currently return zero records. Local Ollama has been exercised on a developer machine; staging AI is unconfigured. Read the [current release report](docs/FINAL_RELEASE_REPORT.md) and distinguish local verification from live staging state.
 
 ## Contents
 
@@ -19,6 +19,7 @@ ProofPath AI helps students organize university, programme, scholarship and appl
 - [Repository map](#repository-map)
 - [Prerequisites](#prerequisites)
 - [Run locally](#run-locally)
+- [Detailed local setup](docs/LOCAL_SETUP.md)
 - [Configuration](#configuration)
 - [Database and migrations](#database-and-migrations)
 - [Development and verification](#development-and-verification)
@@ -49,18 +50,20 @@ Status describes implementation in the reviewed source. It is not a production-r
 | Capability | Source status | Important limit |
 | --- | --- | --- |
 | Student account and profile | Implemented | Live email verification depends on server email configuration. |
-| University, programme and scholarship catalogue | Implemented with review/publication gates | The reviewed release report records an empty published catalogue. Research leads are not verified catalogue records. |
+| University, programme and scholarship catalogue | Implemented with review/publication gates | Staging public APIs currently return zero published records. Research leads are not verified catalogue records. |
 | Saved searches, comparison and scholarship matching | Implemented | Results depend on available published catalogue data and the student's saved information. |
 | Applications, tasks, deadlines and documents | Implemented | Students must verify current requirements with linked official sources. |
-| 16-stage Student Pathfinder | Implemented and persisted | User outcomes are not guaranteed. |
-| AI Copilot and PostgreSQL full-text retrieval | Adapter and grounded-retrieval paths implemented | Live provider access, quota and end-to-end production operation are unverified. |
-| MCP catalogue tools | Read-only published-catalogue tools implemented | Private research-review records are outside the student-facing catalogue boundary; external client operation is unverified. |
+| Study pathways and Student Command Center | Implemented and persisted | Progress reflects saved milestones and tasks; outcomes are not guaranteed. |
+| Personal Opportunity Library | Implemented | Student-entered records are private and explicitly unverified. |
+| Agency CRM and institution workspaces | Implemented foundations | Live tenant operation and external message delivery have not been verified for this release. |
+| AI Copilot and PostgreSQL retrieval | Grounded provider adapters and published-record retrieval implemented | Local Ollama is available only where the app can reach developer loopback. Staging AI is unconfigured. |
+| MCP catalogue tools | Five read-only published-catalogue tools implemented | Local stdio and authenticated application transports exist; no remote public MCP deployment is claimed. |
 | Administrator research review and publication | Review/import/publication workflow implemented | Human evidence review is required; no candidate is automatically approved or published. |
-| CRM and Free Student plan | Foundations implemented | Paid entitlements, checkout and billing lifecycle are not active. |
-| Agency and institution workspaces | Planned on this canonical branch | No tenant membership model or cross-tenant isolation is included in the merged V29 baseline. |
-| Live email, staging and production | Not verified | See the [service readiness report](docs/V28_SERVICE_READINESS.md) and [deployment guide](docs/ULTIMATE_DEPLOYMENT_GUIDE.md). |
+| Account administration and audit | Account suspension/role controls and audit UI implemented | Full administrator browser QA is not part of every local check. |
+| Commercial plans | Free plan and entitlement foundations implemented | Staging checkout is disabled; proposed plans have no confirmed pricing or paid customers. |
+| Staging service | Render staging is verified | Production is not part of this release scope. See the [deployment runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). |
 
-**Supported use case today:** an individual student can research the available catalogue, save and compare opportunities, track planning stages and organize applications and documents. Agency and institution pages describe intended audiences; multi-user organization management is not implemented on this branch.
+**Supported use case today:** a student can organize personal opportunities, pathways, comparisons, applications, documents and tasks even while the public catalogue is empty. Every public catalogue record still requires evidence review and the protected publication workflow.
 
 ## Architecture
 
@@ -74,12 +77,13 @@ flowchart LR
   API --> RAG[PostgreSQL full-text retrieval]
   RAG --> DB
   API --> MCP[Read-only catalogue MCP tools]
+  API -. local only .-> Ollama[Ollama loopback model]
   API -. optional, server-side configuration .-> AI[Cloudflare Workers AI / OpenAI adapters]
   API -. optional, server-side configuration .-> Search[Tavily discovery adapter]
   API -. optional, server-side configuration .-> Email[Transactional email adapter]
 ```
 
-The optional provider connections are configuration-dependent. No provider is considered live merely because a setting exists. Uploaded documents and private research records are protected by account/admin authorization paths; review the [security and QA report](docs/V28_SECURITY_AND_QA.md) before adapting those boundaries.
+Provider availability is deployment-specific. At the current staging check, AI is unconfigured and the email readiness endpoint reports Resend configured without proving delivery. Local Ollama is never exposed to Render. Uploaded documents and private research records remain behind account/admin authorization paths; see [security and privacy](docs/SECURITY_AND_PRIVACY.md).
 
 ## Technology
 
@@ -143,7 +147,7 @@ compose.production.yaml      Reference single-origin container deployment
 
 4. Open [http://127.0.0.1:4174](http://127.0.0.1:4174). Vite proxies `/api` to `http://127.0.0.1:3001`. The API health endpoint is `http://127.0.0.1:3001/api/health`.
 
-The local account registration and student workflows require a reachable PostgreSQL database. To create a local administrator, see the guarded [`admin:bootstrap:owner` script](package.json) and its required confirmation settings in `server/src/admin-bootstrap.ts`; do not enable bootstrap in a public environment.
+The local account registration and student workflows require a reachable PostgreSQL database. To create a local administrator, see the guarded [`admin:bootstrap:owner` script](package.json) and its required confirmation settings in `server/src/admin-bootstrap.ts`; do not enable bootstrap in a public environment. For optional loopback-only inference, see [AI usage and local Ollama setup](docs/AI_USAGE_REPORT.md).
 
 ## Configuration
 
@@ -159,17 +163,17 @@ Copy [`.env.example`](.env.example) to `.env`; keep actual secrets out of Git. S
 | Email | `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `BREVO_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, `EMAIL_BASE_URL`, `EMAIL_TIMEOUT_MS` | Optional server-side delivery. A configured key is not proof of a verified domain or successful delivery. |
 | Other | `REVIEW_DECISION_LEDGER_ENABLED`, `RESEARCH_CANDIDATE_PREVIEW_STUDENT_EMAILS`, `OCR_API_KEY`, `VITE_PUBLIC_CONTACT_EMAIL`, `VITE_API_BASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT` | Enable only for the reviewed deployment scenario; `VITE_` values are public. Compose variables are documented in the compose files. |
 
-The `.env.example` is the canonical local template. Optional scripts may require additional one-time settings; inspect the relevant source and deployment checklist before configuring them.
+The `.env.example` is the canonical local template. The local Ollama setting is opt-in; the default `AI_PROVIDER=none` keeps inference disabled. Never put provider or database secrets in a `VITE_` variable.
 
 ## Database and migrations
 
-Migrations are ordered SQL files in [`server/db/migrations/`](server/db/migrations/). The V29 baseline contains migrations through `0037_commercial_crm_pilot_foundations.sql`. The runner records applied filenames in `schema_migrations` and serializes runs with a PostgreSQL advisory lock.
+Migrations are ordered SQL files in [`server/db/migrations/`](server/db/migrations/). This release branch contains migrations 0001–0075. The runner records applied filenames in `schema_migrations`, serializes runs with a PostgreSQL advisory lock and commits each migration with its ledger row in one transaction.
 
 ```sh
 npm run db:migrate
 ```
 
-Run migration rehearsals and automated tests against a disposable local database. Never point test commands at production or shared staging. The production container entrypoint applies pending migrations before starting the API; review the migration diff and obtain the required deployment/database approval before using that path. See the [staging deployment and rollback guide](docs/ULTIMATE_DEPLOYMENT_GUIDE.md).
+Run migration rehearsals and automated tests against a disposable local database. Never point test commands at production or shared staging. The Render staging start command applies pending migrations before starting the API. See the [migration and recovery runbook](docs/MIGRATION_RUNBOOK.md) before any remote release.
 
 ## Development and verification
 
@@ -198,13 +202,13 @@ Useful local endpoints:
 - `GET /api/auth/csrf` — initialize a CSRF token for browser requests.
 - `GET /api/education/universities`, `/api/education/programs`, `/api/scholarships` — public catalogue reads, which expose published records only.
 
-The API uses session cookies and CSRF checks on state-changing browser requests. Provider adapters and optional external APIs are server-side. No production AI, email, discovery or payment availability is implied.
+The API uses session cookies and CSRF checks on state-changing browser requests. Provider adapters and optional external APIs are server-side. Staging readiness currently reports hosted AI unconfigured; checkout is disabled. See the [live readiness endpoint](https://proofpath-atlas-staging-onma.onrender.com/api/health/readiness).
 
 ## Deployment
 
-The repository includes a Docker image and [`compose.production.yaml`](compose.production.yaml). The compose file is a deployment template, not evidence of a live service. It starts PostgreSQL and the app on one origin; the app container runs pending migrations at startup. Configure TLS, secure secrets, backups, monitoring and an owner-approved migration/rollback plan before accepting users.
+The repository includes a Docker image and [`compose.production.yaml`](compose.production.yaml). The Render staging service is a live Git-linked web service with automatic deploys disabled; its start command applies pending migrations before API startup. This does not establish production readiness. Configure and verify backup/recovery, secure secrets, monitoring and owner-approved release practices before any production use.
 
-Read the [deployment guide](docs/ULTIMATE_DEPLOYMENT_GUIDE.md), [V28 release guide](docs/V28_RELEASE_GUIDE.md), and [service readiness report](docs/V28_SERVICE_READINESS.md). No deployment target or production state is asserted here.
+Read the [deployment runbook](docs/DEPLOYMENT_AND_ROLLBACK.md), [migration runbook](docs/MIGRATION_RUNBOOK.md), and [final release report](docs/FINAL_RELEASE_REPORT.md). Production is strictly outside this staging release.
 
 ## Security and privacy
 
@@ -233,9 +237,9 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a change. Keep migratio
 
 ## Roadmap and known limits
 
-The near-term priorities are official-source review of private research candidates, populated-catalogue verification, complete local/browser role QA, accessible responsive workflows, live-provider checks under owner control, staging validation and commercial tenant/payment foundations. See the [product roadmap](docs/investor/PRODUCT_ROADMAP.md) and [current completion matrix](docs/ULTIMATE_COMPLETION_MATRIX.md) for detailed status. Roadmap items are plans, not implemented features.
+The remaining release limits are source review and human approval for catalogue candidates, full browser QA across every route/role, external provider delivery checks, payment configuration and production operational review. See the [hackathon submission](docs/HACKATHON_SUBMISSION.md) and [final release report](docs/FINAL_RELEASE_REPORT.md). Roadmap items are plans, not implemented features.
 
-The current reviewed source has no organization membership/tenant isolation, no live paid checkout, no verified live provider calls and no confirmed production deployment. The public catalogue may remain empty until review and publication gates are completed.
+The staging public catalogue is currently empty. Organization workspace foundations exist, but this repository does not claim validated customers or active subscriptions. Paid checkout is disabled and hosted AI is unconfigured on staging. Candidate research remains private until review and publication gates are completed.
 
 ## License and contact
 

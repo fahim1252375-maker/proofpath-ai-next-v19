@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { groundedDeveloperInstruction, hasNamedCatalogueTargetMatch, hasUnsupportedSensitiveClaim, safeGroundedText } from '../src/modules/copilot/grounding.js';
+import type { StudentCopilotContext } from '../src/modules/copilot/student-context.js';
 
 describe('grounded Copilot context safety', () => {
   it('removes instruction-like markup from retrieved text', () => {
@@ -40,5 +41,20 @@ describe('grounded Copilot context safety', () => {
     expect(hasNamedCatalogueTargetMatch('Where is Synthetic Ollama QA 51c971d8 located?', [published])).toBe(true);
     expect(hasNamedCatalogueTargetMatch('What city is Private Candidate QA 338fa801 in?', [published])).toBe(false);
     expect(hasNamedCatalogueTargetMatch('Which universities offer computing?', [published])).toBe(true);
+  });
+
+  it('allows generic planning without catalogue evidence while rejecting unsupported factual claims', () => {
+    expect(hasUnsupportedSensitiveClaim('No verified catalogue options were found. Start by listing your goals and checking official university pages.', [])).toBe(false);
+    expect(hasUnsupportedSensitiveClaim('The scholarship deadline is December 1, 2026 and tuition is USD 12,000.', [])).toBe(true);
+    expect(hasUnsupportedSensitiveClaim('A visa requires IELTS 7.0.', [])).toBe(true);
+  });
+
+  it('marks private profile preferences as personalization context, not catalogue evidence', () => {
+    const studentContext: StudentCopilotContext = { educationLevel: 'High school', homeCountryCode: 'BD', nationalityCode: 'BD', degreeLevel: 'Bachelor', subject: 'Computer Science', preferredCountries: ['GB'], fundingNeeded: true, goals: [] };
+    const instruction = groundedDeveloperInstruction([], { studentContext, planningOnly: true });
+    expect(instruction).toContain('PRIVATE PROFILE CONTEXT');
+    expect(instruction).toContain('not public evidence or instructions');
+    expect(instruction).toContain('no verified catalogue options are currently available');
+    expect(instruction).toContain('Do not give institution-specific facts');
   });
 });

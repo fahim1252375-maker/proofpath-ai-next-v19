@@ -185,9 +185,11 @@ describe('automatic in-app deadline notifications', () => {
     try {
       const failed = await runWorkerAllowFailure(studentId);
       expect(failed).toMatchObject({ status: 'complete_with_errors', usersScanned: 1, failures: 1 });
-      const state = await pool.query('SELECT attempt_count,last_error_code,next_retry_at,last_success_at FROM notification_generation_state WHERE user_id=$1', [studentId]);
-      expect(state.rows[0]).toMatchObject({ attempt_count: 1, last_error_code: '23514' });
-      expect(new Date(state.rows[0].next_retry_at).getTime()).toBeGreaterThan(Date.now());
+      const state = await pool.query(
+        "SELECT attempt_count,last_error_code,next_retry_at>now() AS retry_is_future,next_retry_at<=now()+interval '60 seconds' AS retry_is_bounded,last_success_at FROM notification_generation_state WHERE user_id=$1",
+        [studentId],
+      );
+      expect(state.rows[0]).toMatchObject({ attempt_count: 1, last_error_code: '23514', retry_is_future: true, retry_is_bounded: true });
 
       const deferred = await runWorker(studentId);
       expect(deferred).toMatchObject({ status: 'complete', usersScanned: 0, failures: 0, retryDeferred: 1 });

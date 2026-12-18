@@ -6,9 +6,9 @@ Provider status is resolved server-side by `server/src/modules/copilot/provider.
 
 OpenAI uses `AI_PROVIDER=openai`, `AI_API_KEY` (or the compatibility alias `OPENAI_API_KEY`) and `AI_MODEL` (or `OPENAI_MODEL`). Cloudflare uses `AI_PROVIDER=cloudflare`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and the currently reviewed model `@cf/zai-org/glm-4.7-flash`, with daily quota safeguards. Do not put any of these secrets in Vite variables, docs, logs or screenshots.
 
-## Live status — checked 2026-12-16
+## Live status — checked 2026-12-18 before release deployment
 
-Render staging service `proofpath-atlas-staging-onma` is configured for `codex/v9-completion-20261208`. Its latest deploy, `dep-dch0l3gm7kps73b68flg`, is `live` at commit `86d831b7a53370f30b3a53ca8efe98de00465ede`. The live `/api/health/readiness` endpoint returned HTTP 200 and reported AI `unconfigured`, provider `none`, and `liveInvocation=false`. Render environment-variable key names contained no AI provider/model/key entries; the live readiness response is the runtime check. No secret values were requested or read.
+Render staging service `proofpath-atlas-staging-onma` is configured for `codex/v9-completion-20261208`. Before the release PR, deployment `dep-dch8m9cs728c73c99cjg` was `live` at commit `6d1a26dc5d5d1927d014de9dd6d1c532a6508f27`. The live `/api/health/readiness` endpoint returned HTTP 200 and reported AI `unconfigured`, provider `none`, and `liveInvocation=false`. Render environment-variable key names contained no AI provider/model/key entries. No secret values were requested or read.
 
 For an owner-approved OpenAI staging activation, set these in Render's service environment, keeping the key server-side:
 
@@ -20,9 +20,9 @@ No separate `AI_ENABLED` flag is read by this adapter; a valid provider, key and
 
 When no provider is configured, guided responses remain the fallback and are constrained to published workspace records. Provider adapters, server-side status reporting, usage metadata, retries, timeouts, rate limits, and provider-error handling are implemented in source. Local invocation has now been tested on this machine; hosted provider invocation, deployment billing/quota behavior, and answer quality on real student questions remain unverified until an owner-configured hosted provider is tested.
 
-## Local Ollama implementation — checked 2026-12-16
+## Local Ollama implementation — checked 2026-12-18
 
-The existing Ollama adapter is enabled only when `AI_PROVIDER=ollama` and `AI_MODEL` names an installed local model. All requests and runtime readiness checks use `127.0.0.1:11434`; no remote tunnel or public Ollama listener is used. `/api/copilot/status` and readiness now distinguish an installed, reachable local model from a configured-but-unavailable one. Request rate limiting remains in force.
+The existing Ollama adapter is enabled only when `AI_PROVIDER=ollama` and `AI_MODEL` names an installed local model. The tested preferred tag is `qwen3.5:4b`; `qwen3:4b` is the default fallback when the preferred model is missing. All requests and runtime readiness checks use `127.0.0.1:11434`; no remote tunnel or public Ollama listener is used. `/api/copilot/status` and readiness distinguish an installed, reachable local model from a configured-but-unavailable one. Request rate limiting remains in force.
 
 This worktree's local Ollama was exercised through the authenticated Student Copilot route using `qwen3.5:4b` and a disposable PostgreSQL 17 database replayed through migrations 0001–0069. The integration covered registration/session authentication, CSRF, student role boundaries, live model invocation, source citation, token usage logging, local model-unavailable fallback, and an adversarial prompt. A synthetic published university fixture was created only inside that disposable database and removed with the container.
 

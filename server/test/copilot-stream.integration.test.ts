@@ -18,6 +18,8 @@ const password = 'Disposable-stream-test-Password-72';
 const fixtureName = `PP_TEST grounded Copilot ${Date.now()}`;
 let universityId = '';
 let agent: any;
+let userId = '';
+const providerBodies: string[] = [];
 
 async function csrf() {
   const response = await agent.get('/api/auth/csrf');
@@ -31,10 +33,15 @@ beforeAll(async () => {
       res.writeHead(404).end();
       return;
     }
-    res.writeHead(200, { 'content-type': 'text/event-stream' });
-    res.write('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"Mock "}\n\n');
-    res.write('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"stream"}\n\n');
-    res.end('event: response.completed\ndata: {"type":"response.completed","response":{"id":"resp_mock","usage":{"input_tokens":20,"output_tokens":3,"total_tokens":23}}}\n\n');
+    let body = '';
+    req.on('data', chunk => { body += chunk.toString(); });
+    req.on('end', () => {
+      providerBodies.push(body);
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      res.write('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"Mock "}\n\n');
+      res.write('event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"stream"}\n\n');
+      res.end('event: response.completed\ndata: {"type":"response.completed","response":{"id":"resp_mock","usage":{"input_tokens":20,"output_tokens":3,"total_tokens":23}}}\n\n');
+    });
   });
   await new Promise<void>(resolve => mockProvider.listen(0, '127.0.0.1', resolve));
   const address = mockProvider.address();
@@ -64,6 +71,8 @@ describe('OpenAI Responses Copilot stream', () => {
     const token = await csrf();
     const created = await agent.post('/api/auth/register').set('x-csrf-token', token).send({ email, password, termsAccepted: true });
     expect(created.status).toBe(201);
+    userId = created.body.user.id as string;
+    await pool.query("INSERT INTO pathfinder_preferences(user_id,degree_level,subject,preferred_countries,funding_needed,current_step) VALUES($1,'Bachelor','PRIVATE_PROFILE_MARKER','[\"GB\"]'::jsonb,true,'preferences')", [userId]);
     const conversation = await agent.post('/api/copilot/conversations').set('x-csrf-token', await csrf()).send({});
     expect(conversation.status).toBe(201);
     const response = await agent.post(`/api/copilot/conversations/${conversation.body.conversation.id}/messages/stream`).set('x-csrf-token', await csrf()).send({ content: `Tell me about ${fixtureName} University` });
@@ -75,6 +84,8 @@ describe('OpenAI Responses Copilot stream', () => {
     expect(response.text).toContain('https://copilot.example.invalid/university');
     expect(response.text).toContain('postgresql_full_text');
     expect(response.text).toContain('response.completed');
+    expect(providerBodies).toHaveLength(1);
+    expect(providerBodies[0]).not.toContain('PRIVATE_PROFILE_MARKER');
     const usage = await pool.query('SELECT provider,model,input_tokens,output_tokens,status FROM ai_usage_events WHERE user_id=(SELECT id FROM users WHERE email=$1)', [email]);
     expect(usage.rows).toEqual([{ provider: 'openai', model: 'test-model', input_tokens: 20, output_tokens: 3, status: 'completed' }]);
   });

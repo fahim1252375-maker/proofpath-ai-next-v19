@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getAiProviderRuntimeStatus, getAiProviderStatus } from '../src/modules/copilot/provider.js';
+import { getAiProviderRuntimeStatus, getAiProviderStatus, resolveAiFallbackModel } from '../src/modules/copilot/provider.js';
 
 describe('Copilot provider boundary', () => {
   it('reports a safe unconfigured state without credentials', () => {
@@ -66,6 +66,18 @@ describe('Copilot provider boundary', () => {
     expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'ollama', liveInvocation: true });
   });
 
+  it('selects qwen3:4b as the default fallback only for the preferred qwen3.5:4b model', () => {
+    expect(resolveAiFallbackModel({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3.5:4b' })).toBe('qwen3:4b');
+    expect(resolveAiFallbackModel({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3:4b' })).toBeNull();
+    expect(resolveAiFallbackModel({ AI_PROVIDER: 'openai', AI_MODEL: 'qwen3.5:4b' })).toBeNull();
+  });
+
+  it('reports the installed Ollama fallback when the preferred model is absent', async () => {
+    const status = await getAiProviderRuntimeStatus({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3.5:4b' }, async () => new Response(JSON.stringify({ models: [{ name: 'qwen3:4b', model: 'qwen3:4b' }] }), { status: 200 }));
+    expect(status).toMatchObject({ state: 'configured', configured: true, provider: 'ollama', model: 'qwen3:4b', liveInvocation: true });
+    expect(status.message).toContain('fallback is available');
+  });
+
   it('sends structured completions only to the fixed Ollama loopback endpoint without credentials', async () => {
     let requestedUrl = '';
     let requestInit: RequestInit | undefined;
@@ -86,7 +98,21 @@ describe('Copilot provider boundary', () => {
     expect(body.messages[0].content).toContain('never include analysis, deliberation, scratch work, or a preamble');
     expect(body.messages[0].content).toContain('Return JSON.');
     expect(body.messages[1]).toEqual({ role: 'user', content: 'Synthetic question' });
-    expect(result).toEqual({ text: '{"answer":"local only"}', usage: { inputTokens: 7, outputTokens: 4, totalTokens: 11, neurons: null, responseId: null } });
+    expect(result).toEqual({ text: '{"answer":"local only"}', usage: { inputTokens: 7, outputTokens: 4, totalTokens: 11, neurons: null, responseId: null, model: 'local-test-model' } });
+  });
+
+  it('retries a missing preferred Ollama model with the fallback and attributes usage to the actual model', async () => {
+    const requests: Array<Record<string, unknown>> = [];
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'qwen3.5:4b', AI_MAX_RETRIES: '0' }, async (_input, init) => {
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      requests.push(body);
+      if (body.model === 'qwen3.5:4b') return new Response(JSON.stringify({ error: 'model not found' }), { status: 404 });
+      return new Response(JSON.stringify({ message: { role: 'assistant', content: 'Grounded fallback answer.' }, prompt_eval_count: 9, eval_count: 3 }), { status: 200, headers: { 'content-type': 'application/json' } });
+    });
+    const result = await provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal);
+    expect(requests.map(body => body.model)).toEqual(['qwen3.5:4b', 'qwen3:4b']);
+    expect(result.usage.model).toBe('qwen3:4b');
+    expect(result.text).toBe('Grounded fallback answer.');
   });
 
   it('streams local Ollama content, ignores internal reasoning, and records token usage', async () => {
@@ -103,7 +129,7 @@ describe('Copilot provider boundary', () => {
     const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_MAX_RETRIES: '0' }, fetchMock);
     const events = [];
     for await (const event of provider!.stream([{ role: 'developer', content: 'Use retrieved public context.' }, { role: 'user', content: 'Synthetic question' }], new AbortController().signal)) events.push(event);
-    expect(events).toEqual([{ type: 'delta', delta: 'Grounded ' }, { type: 'delta', delta: 'answer' }, { type: 'completed', usage: { inputTokens: 21, outputTokens: 5, totalTokens: 26, neurons: null, responseId: null } }]);
+    expect(events).toEqual([{ type: 'delta', delta: 'Grounded ' }, { type: 'delta', delta: 'answer' }, { type: 'completed', usage: { inputTokens: 21, outputTokens: 5, totalTokens: 26, neurons: null, responseId: null, model: 'local-test-model' } }]);
   });
 
   it('returns a sanitized unavailable-model error for local Ollama 404 responses', async () => {
@@ -125,6 +151,16 @@ describe('Copilot provider boundary', () => {
     }));
     await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_PROVIDER_TIMEOUT', status: 504 });
     expect(calls).toBe(1);
+  });
+
+  it('caps retries for transient local Ollama failures at two attempts', async () => {
+    let calls = 0;
+    const provider = (await import('../src/modules/copilot/provider.js')).createAiProvider({ AI_PROVIDER: 'ollama', AI_MODEL: 'local-test-model', AI_MAX_RETRIES: '99' }, async () => {
+      calls += 1;
+      return new Response(JSON.stringify({ error: 'synthetic temporary failure' }), { status: 503 });
+    });
+    await expect(provider!.complete([{ role: 'user', content: 'Synthetic question' }], new AbortController().signal)).rejects.toMatchObject({ code: 'AI_LOCAL_PROVIDER_UNAVAILABLE', status: 503 });
+    expect(calls).toBe(3);
   });
 
   it('bounds Ollama output even when the global token limit is higher', async () => {

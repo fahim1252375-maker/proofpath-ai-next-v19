@@ -72,7 +72,7 @@ export const adminCommercialRouter = Router();
 adminCommercialRouter.use(requireAuth, requireAdmin);
 
 adminCommercialRouter.get('/assignees', asyncRoute(async (_req, res) => {
-  const result = await pool.query("SELECT u.id,left(coalesce(nullif(p.display_name,''),split_part(u.email,'@',1)),28) AS name FROM users u LEFT JOIN student_profiles p ON p.user_id=u.id WHERE u.role='admin' ORDER BY name");
+  const result = await pool.query("SELECT u.id,left(coalesce(nullif(p.display_name,''),split_part(u.email,'@',1)),28) AS name FROM users u LEFT JOIN student_profiles p ON p.user_id=u.id WHERE u.role='admin' AND u.account_status='active' ORDER BY name");
   res.json({ assignees: result.rows });
 }));
 
@@ -121,7 +121,7 @@ adminCommercialRouter.patch('/leads/:id', requireCsrf, asyncRoute(async (req, re
     const current = await client.query('SELECT status,priority,assigned_to FROM crm_leads WHERE id=$1 FOR UPDATE',[id]);
     if (!current.rowCount) throw notFound('CRM lead not found.');
     const nextAssignee = parsed.data.assignedTo === undefined ? current.rows[0].assigned_to : parsed.data.assignedTo;
-    if (nextAssignee && !(await client.query("SELECT id FROM users WHERE id=$1 AND role='admin'",[nextAssignee])).rowCount) throw badRequest('Leads can only be assigned to an active administrator.');
+    if (nextAssignee && !(await client.query("SELECT id FROM users WHERE id=$1 AND role='admin' AND account_status='active'",[nextAssignee])).rowCount) throw badRequest('Leads can only be assigned to an active administrator.');
     const nextStatus = parsed.data.status ?? current.rows[0].status;
     const nextPriority = parsed.data.priority ?? current.rows[0].priority;
     const updated = await client.query('UPDATE crm_leads SET status=$1,priority=$2,assigned_to=$3,updated_at=now() WHERE id=$4 RETURNING id,status,priority,assigned_to,updated_at',[nextStatus,nextPriority,nextAssignee,id]);
