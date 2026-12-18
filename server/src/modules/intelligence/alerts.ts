@@ -17,7 +17,7 @@ export async function generateUserAlerts(userId: string, now = new Date()): Prom
     };
 
     if (settings.deadline_alerts) {
-      const tasks = await client.query('SELECT id,title,due_at FROM application_tasks WHERE user_id=$1 AND completed_at IS NULL AND due_at IS NOT NULL AND due_at::date BETWEEN current_date AND current_date + 365', [userId]);
+      const tasks = await client.query('SELECT id,title,due_at FROM application_tasks WHERE user_id=$1 AND archived_at IS NULL AND completed_at IS NULL AND due_at IS NOT NULL AND due_at::date BETWEEN current_date AND current_date + 365', [userId]);
       for (const task of tasks.rows) {
         const days = Math.ceil((new Date(task.due_at).getTime() - now.getTime()) / DAY_MS);
         if (!reminderDays.includes(days)) continue;

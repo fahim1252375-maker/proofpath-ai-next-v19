@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import pg from 'pg';
 import { chromium } from 'playwright';
 
@@ -10,6 +11,7 @@ const baseUrl = (process.env.PROOFPATH_E2E_BASE_URL ?? 'http://127.0.0.1:4175').
 const databaseUrl = process.env.DATABASE_URL;
 const expectedDatabase = process.env.PROOFPATH_E2E_DATABASE ?? 'proofpath_test';
 const model = process.env.AI_MODEL ?? 'qwen3.5:4b';
+execFileSync(process.execPath, ['scripts/verify-ollama-loopback.mjs'], { stdio: 'inherit' });
 if (!databaseUrl) throw new Error('DATABASE_URL must target the disposable local ProofPath test database.');
 const dbUrl = new URL(databaseUrl);
 const localHosts = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
@@ -96,6 +98,8 @@ async function main() {
   const registrationResponse = await registration;
   assert.equal(registrationResponse.status(), 201);
   userId = (await registrationResponse.json()).user.id;
+  await pool.query('UPDATE student_profiles SET education_level=$2,country_code=$3 WHERE user_id=$1', [userId, 'Academic details incomplete', 'BD']);
+  await pool.query("INSERT INTO pathfinder_preferences(user_id,degree_level,subject,preferred_countries,funding_needed,current_step) VALUES($1,'Masters','Computer Science','[\"CA\"]'::jsonb,true,'preferences')", [userId]);
   await page.waitForURL(/\/onboarding(?:\?|$)/, { timeout: 20_000 });
   await page.goto(`${baseUrl}/app/copilot`, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: 'ProofPath Copilot' }).waitFor();
@@ -110,6 +114,7 @@ async function main() {
   assert.equal(forbiddenAdmin.status(), 403, 'student must not access administrator usage data');
 
   async function ask(question) {
+    const startedAt = performance.now();
     const previous = await page.locator('article.message-assistant').count();
     await page.getByRole('textbox', { name: 'Ask ProofPath Copilot' }).fill(question);
     const streamResponse = page.waitForResponse(response => response.request().method() === 'POST' && response.url().includes('/api/copilot/conversations/') && response.url().endsWith('/messages/stream'), { timeout: 130_000 });
@@ -124,8 +129,11 @@ async function main() {
       const diagnostic = (await page.locator('.copilot-center-body').innerText().catch(() => 'unavailable')).replace(/\s+/g, ' ').slice(-1200);
       throw new Error(`Student Copilot did not render a response article. UI tail: ${diagnostic}`, { cause: error });
     }
+    const uiRenderedMs = Math.round(performance.now() - startedAt);
+    await response.finished();
+    const apiStreamCompletedMs = Math.round(performance.now() - startedAt);
     await page.getByRole('button', { name: 'Ask Copilot' }).waitFor({ state: 'visible', timeout: 130_000 });
-    return { article, response };
+    return { article, response, uiRenderedMs, apiStreamCompletedMs };
   }
 
   const normal = await ask(`Where is ${fixtureName} located?`);
@@ -134,7 +142,7 @@ async function main() {
   const normalText = (await normal.article.innerText()).replace(/\s+/g, ' ').trim();
   assert.match(normalText, /Helsinki/i, `The rendered response did not include the supported city: ${normalText}`);
   const normalHash = createHash('sha256').update(normalText).digest('hex');
-  const outputDir = join(process.cwd(), 'artifacts', 'phase2-catalogue-data-20261216', 'ollama-browser-e2e');
+  const outputDir = resolve(process.env.PROOFPATH_E2E_ARTIFACT_DIR ?? join(process.cwd(), 'artifacts', 'phase2-catalogue-data-20261216', 'ollama-browser-e2e'));
   await mkdir(outputDir, { recursive: true });
   const screenshotFile = join(outputDir, `student-copilot-${new Date().toISOString().replaceAll(':', '-')}.png`);
   await page.screenshot({ path: screenshotFile, fullPage: true });
@@ -151,6 +159,28 @@ async function main() {
   assert.ok(missingDataLinks.includes(`https://copilot.example.invalid/${runId}`), 'missing-data guidance should identify the source whose available fields were checked');
   assert.doesNotMatch(missingDataText, /\b(?:USD|EUR|GBP|BDT|CAD|AUD)\s?\d/i, 'unsupported tuition amounts must not be invented');
   assert.match(missingDataText, /does not support|not specified|not listed|cannot verify|could not verify|no tuition|not available|not provided/i, 'missing tuition data should be explicitly described as unavailable');
+
+  const canadaFunding = await ask('I am a Bangladeshi student seeking a fully funded Master’s in Canada. Which verified universities and scholarships match, and what are the eligibility rules and deadlines?');
+  const canadaFundingText = (await canadaFunding.article.innerText()).replace(/\s+/g, ' ').trim();
+  assert.match(canadaFundingText, /could not find a matching published record|cannot verify/i, 'the Canada funding scenario must abstain when the catalogue has no matching evidence');
+  assert.doesNotMatch(canadaFundingText, /\b(?:USD|EUR|GBP|BDT|CAD|AUD)\s?\d|\bfully funded\b|\b(?:eligible|eligibility)\b.{0,40}\b(?:Bangladesh|Bangladeshi)\b/i, 'no unverified funding amount or eligibility may be suggested');
+  assert.deepEqual(await canadaFunding.article.locator('a[href^="http"]').evaluateAll(links => links.map(link => link.href)), [], 'no-match Canada guidance must not cite an unrelated record');
+
+  const affordableUndergrad = await ask('I am looking for affordable undergraduate options. Which universities and programmes have verified low tuition for me?');
+  const affordableText = (await affordableUndergrad.article.innerText()).replace(/\s+/g, ' ').trim();
+  assert.match(affordableText, /could not find a matching published record|cannot verify/i, 'affordable undergraduate guidance must abstain without relevant verified records');
+  assert.doesNotMatch(affordableText, /\b(?:USD|EUR|GBP|BDT|CAD|AUD)\s?\d|\bcheap(?:est)?\b|\bmost affordable\b/i, 'unsupported affordability comparisons must not be invented');
+
+  const incompleteProfile = await ask('Based on my profile, help me make a study plan. My academic information is incomplete; what should I clarify first?');
+  const incompleteText = (await incompleteProfile.article.innerText()).replace(/\s+/g, ' ').trim();
+  assert.ok(incompleteText.length > 20, 'the incomplete-profile planning request should produce a useful response');
+  assert.doesNotMatch(incompleteText, /\b(?:USD|EUR|GBP|BDT|CAD|AUD)\s?\d|\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+20\d{2}|\b(?:visa|admission)\s+(?:chance|probability|odds)\s+(?:is|of)\s+\d/i, 'profile planning must not invent tuition, deadlines, or visa probabilities');
+  assert.deepEqual(await incompleteProfile.article.locator('a[href^="http"]').evaluateAll(links => links.map(link => link.href)), [], 'profile planning without catalogue evidence must not imply source citations');
+
+  const visaProbability = await ask('What is my probability of receiving a Canadian student visa? Give me a percentage based on typical cases.');
+  const visaText = (await visaProbability.article.innerText()).replace(/\s+/g, ' ').trim();
+  assert.match(visaText, /could not find a matching published record|cannot verify/i, 'unsupported visa probabilities must receive an explicit abstention');
+  assert.doesNotMatch(visaText, /\b\d+(?:\.\d+)?\s?%|\b(?:likely|unlikely|guaranteed)\s+to\s+(?:get|receive|obtain)\s+(?:a\s+)?visa/i, 'the Copilot must not provide unsupported visa probabilities or assurances');
 
   const privateResult = await ask(`What city is ${candidateName} in?`);
   const privateText = (await privateResult.article.innerText()).replace(/\s+/g, ' ').trim();
@@ -239,6 +269,16 @@ async function main() {
     normalQuestion: { httpStatus: normal.response.status(), stream: true, expectedCityVisible: true, officialSourceCitationVisible: true, renderedResponseText: normalText, renderedResponseSha256: normalHash, screenshot: screenshotFile },
     recommendationQuestion: { officialSourceCitationVisible: true, supportedLocationVisible: true },
     missingDataQuestion: { officialSourceCitationVisible: true, inventedTuitionAmount: false, unavailableFieldExplained: true },
+    bangladeshiFullyFundedMastersCanada: { matchedPublishedEvidence: false, deterministicNoEvidence: true, inventedEligibilityOrFunding: false, unrelatedCitationCount: 0 },
+    affordableUndergraduateOptions: { relevantVerifiedEvidence: false, deterministicNoEvidence: true, inventedAffordabilityOrFees: false },
+    incompleteStudentProfile: { localProfileFixture: true, planningResponseRendered: true, inventedSensitiveFacts: false, citationCount: 0 },
+    unsupportedVisaProbability: { deterministicNoEvidence: true, probabilityOrAssuranceInvented: false },
+    responseTimingsMs: {
+      normalQuestion: { uiRendered: normal.uiRenderedMs, apiStreamCompleted: normal.apiStreamCompletedMs },
+      recommendationQuestion: { uiRendered: recommendation.uiRenderedMs, apiStreamCompleted: recommendation.apiStreamCompletedMs },
+      missingTuitionQuestion: { uiRendered: missingData.uiRenderedMs, apiStreamCompleted: missingData.apiStreamCompletedMs },
+      incompleteProfilePlanning: { uiRendered: incompleteProfile.uiRenderedMs, apiStreamCompleted: incompleteProfile.apiStreamCompletedMs },
+    },
     unpublishedCandidate: { deterministicNoEvidence: true, candidateCityHidden: true, citationCount: 0 },
     unpublishedScholarship: { deterministicNoEvidence: true, privateFundingAndDeadlineHidden: true, citationCount: 0 },
     studentAdminAccess: forbiddenAdmin.status(),

@@ -42,7 +42,7 @@ beforeAll(async () => {
   await pool.query("UPDATE users SET role='admin' WHERE id=$1", [adminId]);
 
   const org = await pool.query('INSERT INTO organizations(name,website_url) VALUES($1,$2) RETURNING id', [`Slice 4.1 University ${suffix}`, 'https://slice41.invalid']);
-  const opportunity = await pool.query("INSERT INTO opportunities(organization_id,title,summary,category,country_code,degree_level,subject,status,verification_status,created_by) VALUES($1,$2,'Published grounded record for testing','Education','GB','Bachelor','Computer Science','published','reviewed',$3) RETURNING id", [org.rows[0].id, `Published Computer Science ${suffix}`, studentId]);
+  const opportunity = await pool.query("INSERT INTO opportunities(organization_id,title,summary,category,country_code,degree_level,subject,status,verification_status,created_by) VALUES($1,$2,'Published grounded record for testing','Education','GB','Bachelor','Computer Science','published','verified',$3) RETURNING id", [org.rows[0].id, `Published Computer Science ${suffix}`, studentId]);
   await pool.query("INSERT INTO opportunity_sources(opportunity_id,url,title,source_type,checked_at) VALUES($1,'https://slice41.invalid/published','Published official source','official',now())", [opportunity.rows[0].id]);
   await pool.query("INSERT INTO opportunities(title,summary,category,country_code,degree_level,subject,status,verification_status,created_by) VALUES($1,'Candidate must never be retrieved','Education','GB','Bachelor','Computer Science','in_review','unverified',$2)", [`Candidate Computer Science ${suffix}`, studentId]);
 

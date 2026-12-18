@@ -32,6 +32,8 @@ const ProfilePage=lazy(()=>import('./components/Workspace').then(m=>({default:m.
 const SettingsPage=lazy(()=>import('./components/Workspace').then(m=>({default:m.SettingsPage})));
 const WorkspaceThemeControl=lazy(()=>import('./components/WorkspaceThemeControl').then(m=>({default:m.WorkspaceThemeControl})));
 const AdminPage=lazy(()=>import('./components/AdminAccessPage').then(m=>({default:m.AdminAccessPage})));
+const AdminUsersPage=lazy(()=>import('./components/AdminUsersPage').then(m=>({default:m.AdminUsersPage})));
+const AdminAuditPage=lazy(()=>import('./components/AdminAuditPage').then(m=>({default:m.AdminAuditPage})));
 const AdminContactPage=lazy(()=>import('./components/AdminContactPage'));
 const AdminCatalogueCorrectionsPage=lazy(()=>import('./components/AdminCatalogueCorrectionsPage').then(m=>({default:m.AdminCatalogueCorrectionsPage})));
 const CommercialAdminPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.CommercialAdminPage})));
@@ -51,6 +53,7 @@ const ResearchLibraryPage=lazy(()=>import('./components/ResearchPages').then(m=>
 const SavedSearchesPage=lazy(()=>import('./components/ResearchPages').then(m=>({default:m.SavedSearchesPage})));
 const PathfinderPage=lazy(()=>import('./components/Pathfinder').then(m=>({default:m.PathfinderPage})));
 const AtlasPathfinderPage=lazy(()=>import('./components/AtlasPathfinderPage').then(m=>({default:m.AtlasPathfinderPage})));
+const StudyPathwayPlannerPage=lazy(()=>import('./components/StudyPathwayPlannerPage').then(m=>({default:m.StudyPathwayPlannerPage})));
 const StudentJourneyPage=lazy(()=>import('./components/StudentJourneyPage').then(m=>({default:m.StudentJourneyPage})));
 const AdminRequirementsPage=lazy(()=>import('./components/AdminRequirementsPage').then(m=>({default:m.AdminRequirementsPage})));
 const CatalogueOperationsPage=lazy(()=>import('./components/CatalogueOperationsPage').then(m=>({default:m.CatalogueOperationsPage})));
@@ -65,6 +68,7 @@ const PathfinderRoadmap=lazy(()=>import('./components/PhaseDExtensionPages').the
 const IntelligencePage=lazy(()=>import('./components/IntelligencePage').then(m=>({default:m.IntelligencePage})));
 const UniversityDiscoveryPage=lazy(()=>import('./components/UniversityDiscoveryPage').then(m=>({default:m.UniversityDiscoveryPage})));
 const ApplicationCommandCenterPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ApplicationCommandCenterPage})));
+const PersonalOpportunityLibraryPage=lazy(()=>import('./components/PersonalOpportunityLibraryPage').then(m=>({default:m.PersonalOpportunityLibraryPage})));
 const DocumentVaultPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.DocumentVaultPage})));
 const WritingStudioPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.WritingStudioPage})));
 const ReadinessPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ReadinessPage})));
@@ -149,6 +153,13 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="pathfinder-roadmap" element={<PathfinderRoadmap/>}/>
   <Route path="copilot" element={<CopilotPage/>}/>
   <Route path="applications" element={<ApplicationCommandCenterPage/>}/>
+  <Route path="applications/:applicationId" element={<ApplicationCommandCenterPage/>}/>
+  <Route path="personal-opportunities" element={<PersonalOpportunityLibraryPage/>}/>
+  <Route path="personal-opportunities/scholarships" element={<PersonalOpportunityLibraryPage/>}/>
+  <Route path="personal-opportunities/compare" element={<PersonalOpportunityLibraryPage/>}/>
+  <Route path="personal-opportunities/saved-comparisons" element={<PersonalOpportunityLibraryPage/>}/>
+  <Route path="personal-opportunities/saved-comparisons/:comparisonId" element={<PersonalOpportunityLibraryPage/>}/>
+  <Route path="personal-opportunities/:opportunityId" element={<PersonalOpportunityLibraryPage/>}/>
   <Route path="deadlines" element={<DeadlinesPage/>}/>
   <Route path="tests" element={<TestPlannerPage/>}/>
   <Route path="budget" element={<BudgetPlannerPage/>}/>
@@ -160,6 +171,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="writing" element={<WritingStudioPage/>}/>
   <Route path="readiness" element={<ReadinessPage/>}/>
   <Route path="pathfinder" element={<AtlasPathfinderPage/>}/>
+  <Route path="study-pathways" element={<StudyPathwayPlannerPage/>}/>
   <Route path="student-journey" element={<StudentJourneyPage/>}/>
   <Route path="pathfinder/matcher" element={<PathfinderPage/>}/>
   <Route path="intelligence" element={<IntelligencePage/>}/>
@@ -168,6 +180,8 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="settings" element={<><SettingsPage/><SuspenseView><WorkspaceThemeControl/></SuspenseView></>}/>
   <Route path="workspaces" element={<WorkspacesPage/>}/>
   <Route path="admin" element={<AdminPage/>}/>
+  <Route path="admin/users" element={<AdminUsersPage/>}/>
+  <Route path="admin/audit" element={<AdminAuditPage/>}/>
   <Route path="admin/contact" element={<AdminContactPage/>}/>
   <Route path="admin/corrections" element={<AdminCatalogueCorrectionsPage/>}/>
   <Route path="admin/commercial" element={<CommercialAdminPage/>}/>

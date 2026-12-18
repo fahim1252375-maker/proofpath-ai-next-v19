@@ -1,7 +1,10 @@
-import { createAiProvider, getAiProviderStatus } from '../server/src/modules/copilot/provider.js';
+import { spawnSync } from 'node:child_process';
+import { createAiProvider, getAiProviderRuntimeStatus, getAiProviderStatus } from '../server/src/modules/copilot/provider.js';
 
-const model = (process.env.AI_MODEL ?? '').trim();
-if (!model) throw new Error('Set AI_MODEL to a model that is already installed in local Ollama. This script never downloads a model.');
+const model = (process.env.AI_MODEL ?? '').trim() || 'qwen3.5:4b';
+
+const loopbackCheck = spawnSync(process.execPath, ['scripts/verify-ollama-loopback.mjs'], { encoding: 'utf8' });
+if (loopbackCheck.status !== 0) throw new Error(loopbackCheck.stderr.trim() || 'Ollama must be listening on loopback only before the local inference smoke test runs.');
 
 const env: NodeJS.ProcessEnv = {
   AI_PROVIDER: 'ollama',
@@ -11,8 +14,9 @@ const env: NodeJS.ProcessEnv = {
   AI_MAX_RETRIES: process.env.AI_MAX_RETRIES ?? '0',
 };
 const status = getAiProviderStatus(env);
+const runtimeStatus = await getAiProviderRuntimeStatus(env);
 const provider = createAiProvider(env);
-if (!provider || !status.liveInvocation) throw new Error('Local Ollama is not configured for this model.');
+if (!provider || !status.liveInvocation || runtimeStatus.state !== 'configured') throw new Error(runtimeStatus.message || 'Local Ollama is not configured for this model.');
 
 const startedAt = performance.now();
 const response = await provider.complete([

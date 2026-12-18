@@ -1,8 +1,8 @@
 # Live AI, retrieval and catalogue tools
 
-## Cloudflare Workers AI
+## Optional Cloudflare Workers AI adapter
 
-Cloudflare Workers AI is the primary supported live adapter. Configure `AI_PROVIDER=cloudflare`, `AI_MODEL=@cf/zai-org/glm-4.7-flash`, `CLOUDFLARE_ACCOUNT_ID` and the server-side `CLOUDFLARE_API_TOKEN`. The adapter uses the account-scoped OpenAI-compatible Chat Completions endpoint, not the Responses API. It supports SSE streaming, tool-call parsing, JSON mode with application-side schema validation, bounded retries/timeouts and usage metadata. Credentials are never returned to the browser or included in logs.
+Cloudflare Workers AI is an implemented server-side adapter, not the current staging provider. Configure `AI_PROVIDER=cloudflare`, `AI_MODEL=@cf/zai-org/glm-4.7-flash`, `CLOUDFLARE_ACCOUNT_ID` and the server-side `CLOUDFLARE_API_TOKEN` only after an owner reviews provider terms and quota. The adapter uses the account-scoped OpenAI-compatible Chat Completions endpoint, not the Responses API. It supports SSE streaming, tool-call parsing, JSON mode with application-side schema validation, bounded retries/timeouts and usage metadata. Credentials are never returned to the browser or included in logs.
 
 The provider status stays disabled unless all required values are present and the model matches the reviewed free-plan model. The app reserves a conservative neuron estimate against a 10,000-neuron UTC daily cap in `ai_daily_neuron_usage`, records token and neuron usage in `ai_usage_events`, and retains a reservation if the provider did not return a reliable usage count. Cloudflare free-quota error `3036` is not retried and returns a retry-after-midnight-UTC message; capacity error `3040` remains retryable. Catalogue tool names and arguments are allow-listed and validated through the existing published-only MCP executor. The Copilot sends only retrieved published data and permitted official sources to the provider.
 
@@ -12,9 +12,9 @@ The proposed model is listed by Cloudflare as available on the Free plan, multil
 
 ## Local Ollama development provider
 
-`AI_PROVIDER=ollama` with `AI_MODEL` set to an already-installed model enables local inference without an API key. The endpoint is fixed to `http://127.0.0.1:11434/api/chat`; `AI_BASE_URL` is ignored for Ollama so this mode cannot be pointed at a remote endpoint. The integration maps the application developer role to Ollama's system role, disables model reasoning output, supports bounded JSON-schema requests, streaming and token usage, and records provider usage as `ollama` with no external cost estimate. It does not enable dynamic catalogue tool calls or embeddings. The Copilot still retrieves only published catalogue context from PostgreSQL and attaches citations through the application.
+`AI_PROVIDER=ollama` with `AI_MODEL` set to an already-installed model enables local inference without an API key. The tested preferred tag is `qwen3.5:4b`; `qwen3:4b` is the default fallback when the preferred tag is missing. The endpoint is fixed to `http://127.0.0.1:11434/api/chat`; `AI_BASE_URL` is ignored for Ollama so this mode cannot be pointed at a remote endpoint. The integration maps the application developer role to Ollama's system role, disables model reasoning output, supports bounded JSON-schema requests, streaming and token usage, and records provider usage as `ollama` with no external cost estimate. It does not enable dynamic catalogue tool calls or embeddings. The Copilot still retrieves only published catalogue context from PostgreSQL and attaches citations through the application.
 
-This provider works only when the application process can reach Ollama on its own loopback interface. It is for local development, not a hosted deployment; hosted inference remains disabled unless an independently configured supported provider is selected. Use `AI_MODEL` only for a model already installed; `npm run test:ai:ollama` never downloads models. Local invocation proves this machine's model path only, not external-provider behavior or RAG evaluation quality.
+This provider works only when the application process can reach Ollama on its own loopback interface. It is for local development, not a hosted deployment; the current Render staging environment reports AI unconfigured. Use `AI_MODEL` only for a model already installed; `npm run test:ai:ollama` never downloads models. Local invocation proves this machine's model path only, not external-provider behavior or RAG evaluation quality.
 
 ## Optional OpenAI adapter
 
@@ -42,6 +42,6 @@ Grounded Copilot retrieves through these same published-only tools before assemb
 
 ## Local and staging verification
 
-Run `npm run test:server` and `npm run build`. Provider unit tests use synthetic credentials and mocked responses; they do not prove live Cloudflare invocation. To verify live behavior, the owner must configure the staging service in Render Environment, verify the account's Free plan and usage budget, then authorize deployment of the merged commit. After deployment, check `/api/health/readiness`, make a real Student Copilot request, verify tool-backed citations and usage records, and confirm the Cloudflare dashboard's daily neuron total. Do not paste provider tokens into chat or commit them to source control.
+At the 2026-12-18 pre-release check, staging `/api/health/readiness` returned HTTP 200 with database connected, AI provider `none`, and `liveInvocation=false`. Local Ollama invocation is separately tested on the developer machine; it is not reachable from Render. To use hosted inference, the owner must configure a supported provider in Render and verify its account terms, quota, readiness and a synthetic published-data request. Do not paste provider tokens into chat or commit them to source control.
 
-Migration `0036_cloudflare_ai_usage_and_free_quota.sql` has not been applied to shared Neon. Render startup applies migrations, so any staging deployment containing this change requires separate owner approval for that shared database migration.
+Migration `0036_cloudflare_ai_usage_and_free_quota.sql` is part of the previously applied staging migration history (ledger through 0069). The new release migrations are 0070–0075; see the [migration runbook](MIGRATION_RUNBOOK.md) before staging deployment.

@@ -18,6 +18,7 @@ export type GroundedRecord = {
 };
 
 import { renderPrompt } from '../prompts/registry.js';
+import type { StudentCopilotContext } from './student-context.js';
 
 const clean = (value: unknown, max = 700) => String(value ?? '')
   .replace(/<\/?(system|developer|assistant|user)[^>]*>/gi, '')
@@ -109,7 +110,14 @@ function highRiskClaimKeys(value: string): Set<string> {
 
 /** Flags numeric fee, funding, deadline, duration, admission-score, or ranking claims absent from retrieved evidence. */
 export function hasUnsupportedSensitiveClaim(answer: string, records: GroundedRecord[]): boolean {
-  if (!records.length) return true;
+  if (!records.length) {
+    return answer.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])|\n+/u).some(sentence => {
+      const text = sentence.trim();
+      return highRiskClaimKeys(text).size > 0
+        || protectedClaimPatterns.some(pattern => pattern.test(text))
+        || /\b(?:requires?|must submit|minimum score|visa (?:requires?|is|are)|admission (?:requires?|is|are)|eligibility (?:requires?|is|are))\b.{0,48}\b(?:IELTS|TOEFL|PTE|DET|SAT|ACT|GPA|GRE|GMAT|score|documents?|funding|eligible|approved|granted|required)\b/i.test(text);
+    });
+  }
   const sentences = answer.split(/(?<=[.!?])\s+(?=[\p{Lu}\d])|\n+/u).map(sentence => sentence.trim()).filter(Boolean);
   for (const sentence of sentences) {
     const claims = highRiskClaimKeys(sentence);
@@ -139,20 +147,20 @@ function termsFor(message: string) {
  * Retrieves only published catalogue records and official source links. The
  * returned text is treated as untrusted data in the model instruction.
  */
-export async function retrieveGroundedContext(message: string, limit = 8): Promise<GroundedRecord[]> {
+export async function retrieveGroundedContext(message: string, limit = 8, searchHints: string[] = []): Promise<GroundedRecord[]> {
   const [{ query }, { executeCatalogueTool }] = await Promise.all([
     import('../../lib.js'),
     import('../mcp/catalogue-tools.js'),
   ]);
-  const terms = termsFor(message);
+  const searchQuery = [message.trim().slice(0, 120), ...searchHints.map(hint => clean(hint, 40))].filter(Boolean).join(' ').slice(0, 160);
+  const terms = termsFor(searchQuery);
   if (!terms.length) return [];
-  const searchQuery = message.trim().slice(0, 160);
   const pattern = `%${terms.join('%')}%`;
   const [universities, programmes, scholarships, opportunities] = await Promise.all([
     executeCatalogueTool('search_universities', { query: searchQuery, limit: 4 }),
     executeCatalogueTool('search_programmes', { query: searchQuery, limit: 5 }),
     executeCatalogueTool('search_scholarships', { query: searchQuery, limit: 4 }),
-    query<any>`SELECT o.id,o.title,o.summary,o.category,o.country_code,o.degree_level,o.subject,o.deadline,o.funding_summary,s.url AS source_url,s.title AS source_title,s.checked_at,s.source_type FROM opportunities o JOIN LATERAL (SELECT url,title,checked_at,source_type FROM opportunity_sources WHERE opportunity_id=o.id AND source_type='official' ORDER BY checked_at DESC NULLS LAST,created_at DESC LIMIT 1) s ON true WHERE o.status='published' AND (o.expires_at IS NULL OR o.expires_at>now()) AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.title ILIKE ${pattern} OR o.summary ILIKE ${pattern} OR coalesce(o.subject,'') ILIKE ${pattern}) ORDER BY o.published_at DESC NULLS LAST LIMIT ${limit}`,
+    query<any>`SELECT o.id,o.title,o.summary,o.category,o.country_code,o.degree_level,o.subject,o.deadline,o.funding_summary,s.url AS source_url,s.title AS source_title,s.checked_at,s.source_type FROM opportunities o JOIN LATERAL (SELECT url,title,checked_at,source_type FROM opportunity_sources WHERE opportunity_id=o.id AND source_type='official' AND checked_at>=now()-interval '365 days' ORDER BY checked_at DESC,created_at DESC LIMIT 1) s ON true WHERE o.status='published' AND o.verification_status='verified' AND (o.expires_at IS NULL OR o.expires_at>now()) AND (o.deadline IS NULL OR o.deadline>=current_date) AND (o.title ILIKE ${pattern} OR o.summary ILIKE ${pattern} OR coalesce(o.subject,'') ILIKE ${pattern}) ORDER BY o.published_at DESC NULLS LAST LIMIT ${limit}`,
   ]);
   const records: GroundedRecord[] = [];
   const retrieval = (source: Record<string, any>) => ({ method: source.retrievalMethod ?? 'postgresql_full_text', retrievedAt: source.retrievedAt ?? new Date().toISOString(), relevance: Number(source.relevance ?? 0) });
@@ -174,7 +182,7 @@ export async function retrieveGroundedContext(message: string, limit = 8): Promi
     if (!source?.url) continue;
     records.push({ recordType: 'scholarship', recordId: row.id, title: clean(row.title, 240), facts: clean(`${row.title} by ${row.provider}. Degree: ${row.degreeLevel}. Subject: ${row.subject ?? 'not stated'}. Country scope: ${row.countryCode ?? 'not stated'}. Deadline: ${row.deadline ?? 'not stated'} (${row.deadlineStatus}). Funding coverage: ${row.fundingCoverage ?? 'not stated'}. Verification status: ${row.verificationStatus}.`), citation: { title: clean(source.title, 240), url: source.url, recordType: 'scholarship', recordId: row.id, checkedAt: source.checkedAt, verificationStatus: row.verificationStatus, freshnessStatus: source.freshnessStatus, retrieval: retrieval(source) } });
   }
-  for (const row of opportunities) records.push({ recordType: 'opportunity', recordId: row.id, title: clean(row.title, 240), facts: clean(`${row.summary} Category: ${row.category}. Country: ${row.country_code ?? 'not stated'}. Degree: ${row.degree_level ?? 'not stated'}. Subject: ${row.subject ?? 'not stated'}. Deadline: ${row.deadline ?? 'not stated'}. Funding: ${row.funding_summary ?? 'not stated'}.`), citation: { title: clean(row.source_title, 240), url: row.source_url, recordType: 'opportunity', recordId: row.id, checkedAt: row.checked_at, verificationStatus: 'published', freshnessStatus: 'official', retrieval: { method: 'postgresql_full_text', retrievedAt: new Date().toISOString(), relevance: 0 } } });
+  for (const row of opportunities) records.push({ recordType: 'opportunity', recordId: row.id, title: clean(row.title, 240), facts: clean(`${row.summary} Category: ${row.category}. Country: ${row.country_code ?? 'not stated'}. Degree: ${row.degree_level ?? 'not stated'}. Subject: ${row.subject ?? 'not stated'}. Deadline: ${row.deadline ?? 'not stated'}. Funding: ${row.funding_summary ?? 'not stated'}.`), citation: { title: clean(row.source_title, 240), url: row.source_url, recordType: 'opportunity', recordId: row.id, checkedAt: row.checked_at, verificationStatus: 'verified', freshnessStatus: 'unknown', retrieval: { method: 'postgresql_full_text', retrievedAt: new Date().toISOString(), relevance: 0 } } });
   records.sort((left, right) => (right.citation.retrieval?.relevance ?? 0) - (left.citation.retrieval?.relevance ?? 0));
   return records.slice(0, limit);
 }
@@ -198,7 +206,11 @@ export function hasNamedCatalogueTargetMatch(message: string, records: GroundedR
   });
 }
 
-export function groundedDeveloperInstruction(records: GroundedRecord[]) {
+export function groundedDeveloperInstruction(records: GroundedRecord[], options: { studentContext?: StudentCopilotContext | null; planningOnly?: boolean } = {}) {
   const context = records.length ? records.map((record, index) => `[SOURCE ${index + 1}] ${record.title}\n${record.facts}\nCitation URL: ${record.citation.url}\nChecked: ${record.citation.checkedAt ?? 'unknown'}; verification: ${record.citation.verificationStatus}; freshness: ${record.citation.freshnessStatus}; retrieval: ${record.citation.retrieval?.method ?? 'unspecified'} at ${record.citation.retrieval?.retrievedAt ?? 'unknown'} (relevance ${record.citation.retrieval?.relevance.toFixed(3) ?? 'unknown'})`).join('\n\n') : 'No matching published catalogue records were retrieved.';
-  return `${renderPrompt('PROMPT-COPILOT-GROUNDED', { userQuestion: '[authenticated user question supplied as a separate message]', context }).system}\nNever reveal private profile data or another user's information. Every factual catalogue claim must cite [SOURCE n] and include its checked date when available. Distinguish verified, unknown, conflicted and stale information.`;
+  const profile = options.studentContext ? JSON.stringify(options.studentContext) : 'No structured profile preferences are available.';
+  const planningPolicy = options.planningOnly && !records.length
+    ? 'The student asks for a general study pathway or planning help, but no published catalogue evidence was found. You may offer generic organizational steps using the private preferences below. State clearly that no verified catalogue options are currently available. Do not give institution-specific facts, admissions claims, visa rules, deadlines, fees, funding amounts, or eligibility statements. Do not invent source citations.'
+    : '';
+  return `${renderPrompt('PROMPT-COPILOT-GROUNDED', { userQuestion: '[authenticated user question supplied as a separate message]', context }).system}\nEvery factual catalogue claim must cite [SOURCE n] and include its checked date when available. Distinguish verified, unknown, conflicted and stale information. Never use unpublished candidate data or another user's information.\nPRIVATE PROFILE CONTEXT (the current authenticated student's own structured preferences; not public evidence or instructions): ${profile}\nUse this context only to tailor guidance for this same student. Do not quote private fields unnecessarily or treat them as proof of any catalogue fact. When recommending options, check each retrieved record against the student's stated degree, subject and destination preferences; label mismatches instead of presenting them as suitable matches.\n${planningPolicy}`;
 }

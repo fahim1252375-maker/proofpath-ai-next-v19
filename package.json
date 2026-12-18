@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "server": "tsx watch server/src/index.ts",
+    "server:ollama": "node scripts/start-local-ollama-server.mjs",
     "start:server": "tsx server/src/index.ts",
     "start:compiled": "node server-dist/server/src/index.js",
     "start:container": "npm run db:migrate:compiled && npm run start:compiled",
@@ -31,6 +32,8 @@
     "test:browser:ultimate": "node scripts/ultimate-completion-browser-audit.mjs",
     "test:browser:calendar-settings": "node scripts/v41-calendar-settings-browser-smoke.mjs",
     "test:browser:academic-shortlist": "node scripts/academic-shortlist-browser-smoke.mjs",
+    "test:browser:personal-opportunities": "node scripts/personal-opportunities-browser-smoke.mjs",
+    "test:browser:student-command-center": "node scripts/student-command-center-browser-smoke.mjs",
     "test:browser:intelligence-matching": "node scripts/intelligence-matching-browser-smoke.mjs",
     "test:browser:pathfinder-tasks": "node scripts/pathfinder-tasks-browser-smoke.mjs",
     "test:browser:visa-predeparture": "node scripts/student-visa-predeparture-browser-smoke.mjs",

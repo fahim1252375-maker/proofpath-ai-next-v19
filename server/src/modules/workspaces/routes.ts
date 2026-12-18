@@ -461,11 +461,11 @@ router.get('/:workspaceId/counsellor/students', asyncRoute(async (req, res) => {
             CASE WHEN 'applications'=ANY(consent.scopes) THEN
               (SELECT count(*)::int FROM applications a WHERE a.user_id=m.user_id) END AS application_count,
             CASE WHEN 'tasks'=ANY(consent.scopes) THEN
-              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL) END AS open_task_count,
+              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL) END AS open_task_count,
             CASE WHEN 'tasks'=ANY(consent.scopes) THEN
-              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL AND t.due_at<now()) END AS overdue_task_count,
+              (SELECT count(*)::int FROM application_tasks t WHERE t.user_id=m.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL AND t.due_at<now()) END AS overdue_task_count,
             CASE WHEN 'tasks'=ANY(consent.scopes) THEN
-              (SELECT min(t.due_at) FROM application_tasks t WHERE t.user_id=m.user_id AND t.completed_at IS NULL AND t.due_at>=now()) END AS next_task_due_at,
+              (SELECT min(t.due_at) FROM application_tasks t WHERE t.user_id=m.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL AND t.due_at>=now()) END AS next_task_due_at,
             CASE WHEN 'document_status'=ANY(consent.scopes) THEN
               (SELECT count(*)::int FROM student_documents d WHERE d.user_id=m.user_id AND d.deleted_at IS NULL) END AS document_count,
             CASE WHEN 'pathfinder_progress'=ANY(consent.scopes) THEN
@@ -520,9 +520,9 @@ router.get('/:workspaceId/agency/overview', asyncRoute(async (req, res) => {
        count(*) FILTER (WHERE counsellor_user_id IS NOT NULL)::int AS assigned_student_count,
        count(*) FILTER (WHERE counsellor_user_id IS NULL)::int AS unassigned_student_count,
        coalesce(sum((SELECT count(*)::int FROM applications a WHERE a.user_id=s.user_id)) FILTER (WHERE 'applications'=ANY(s.scopes)),0)::int AS shared_application_count,
-       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL)) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_open_task_count,
-       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL AND t.due_at<now())) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_overdue_task_count,
-       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.completed_at IS NULL AND t.due_at>=now() AND t.due_at<now()+interval '30 days')) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_tasks_due_30_days
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL)) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_open_task_count,
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL AND t.due_at<now())) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_overdue_task_count,
+       coalesce(sum((SELECT count(*)::int FROM application_tasks t WHERE t.user_id=s.user_id AND t.archived_at IS NULL AND t.completed_at IS NULL AND t.due_at>=now() AND t.due_at<now()+interval '30 days')) FILTER (WHERE 'tasks'=ANY(s.scopes)),0)::int AS shared_tasks_due_30_days
        FROM active_students s`,
     [workspaceId],
   );
@@ -577,7 +577,7 @@ router.get('/:workspaceId/students/:studentId/summary', asyncRoute(async (req, r
       summary.applications = applications.rows;
     }
     if (scopes.includes('tasks')) {
-      const tasks = await client.query('SELECT title,due_at,completed_at FROM application_tasks WHERE user_id=$1 ORDER BY due_at NULLS LAST,created_at DESC LIMIT 100', [studentId]);
+      const tasks = await client.query('SELECT title,due_at,completed_at FROM application_tasks WHERE user_id=$1 AND archived_at IS NULL ORDER BY due_at NULLS LAST,created_at DESC LIMIT 100', [studentId]);
       summary.tasks = tasks.rows;
     }
     if (scopes.includes('document_status')) {

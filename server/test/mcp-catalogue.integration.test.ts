@@ -160,6 +160,34 @@ describe('authenticated MCP catalogue tools and grounded retrieval', () => {
     expect(records.some(record => record.recordId === unpublishedUniversityId)).toBe(false);
   });
 
+  it('excludes published catalogue records with stale or unverified official sources', async () => {
+    const source = await pool.query("SELECT id FROM university_sources WHERE university_id=$1 AND source_type='official' ORDER BY created_at LIMIT 1", [universityId]);
+    const scholarshipSource = await pool.query("SELECT id FROM scholarship_sources WHERE scholarship_id=$1 AND source_type='official' ORDER BY created_at LIMIT 1", [scholarshipId]);
+    expect(source.rows).toHaveLength(1);
+    expect(scholarshipSource.rows).toHaveLength(1);
+    await pool.query("UPDATE university_sources SET checked_at=now()-interval '400 days' WHERE id=$1", [source.rows[0].id]);
+    await pool.query("UPDATE scholarship_sources SET checked_at=now()-interval '400 days' WHERE id=$1", [scholarshipSource.rows[0].id]);
+    try {
+      const staleResponse = await callTool('search_universities', { query: fixtureName });
+      expect(staleResponse.status).toBe(200);
+      expect(staleResponse.body.result.structuredContent.universities.map((row: { id: string }) => row.id)).not.toContain(universityId);
+      expect((await retrieveGroundedContext(fixtureName)).some(record => record.recordId === universityId)).toBe(false);
+      const staleScholarship = await callTool('search_scholarships', { query: fixtureName });
+      expect(staleScholarship.status).toBe(200);
+      expect(staleScholarship.body.result.structuredContent.scholarships.map((row: { id: string }) => row.id)).not.toContain(scholarshipId);
+      expect((await retrieveGroundedContext(fixtureName)).some(record => record.recordType === 'scholarship' && record.recordId === scholarshipId)).toBe(false);
+      await pool.query("UPDATE university_sources SET freshness_status='unverified',checked_at=now() WHERE id=$1", [source.rows[0].id]);
+      await pool.query("UPDATE scholarship_sources SET freshness_status='unverified',checked_at=now() WHERE id=$1", [scholarshipSource.rows[0].id]);
+      const unverifiedResponse = await callTool('search_universities', { query: fixtureName });
+      expect(unverifiedResponse.body.result.structuredContent.universities.map((row: { id: string }) => row.id)).not.toContain(universityId);
+      const unverifiedScholarship = await callTool('search_scholarships', { query: fixtureName });
+      expect(unverifiedScholarship.body.result.structuredContent.scholarships.map((row: { id: string }) => row.id)).not.toContain(scholarshipId);
+    } finally {
+      await pool.query("UPDATE university_sources SET freshness_status='officially_verified',checked_at=now() WHERE id=$1", [source.rows[0].id]);
+      await pool.query("UPDATE scholarship_sources SET freshness_status='officially_verified',checked_at=now() WHERE id=$1", [scholarshipSource.rows[0].id]);
+    }
+  });
+
   it('does not mutate catalogue rows while tools execute', async () => {
     const before = await pool.query('SELECT (SELECT count(*) FROM universities WHERE id=$1)::int AS universities,(SELECT count(*) FROM academic_programs WHERE id=ANY($2::uuid[]))::int AS programmes,(SELECT count(*) FROM scholarships WHERE id=$3)::int AS scholarships', [universityId, programmeIds, scholarshipId]);
     await callTool('search_universities', { query: fixtureName });

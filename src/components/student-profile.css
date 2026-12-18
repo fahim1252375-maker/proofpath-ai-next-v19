@@ -1,0 +1,21 @@
+.student-profile-page{display:grid;gap:18px}
+.student-profile-completeness{border-color:rgba(34,107,90,.18);background:linear-gradient(145deg,rgba(236,248,244,.78),rgba(255,255,255,.96))}
+.student-profile-progress-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.student-profile-progress-heading h2{margin:7px 0 2px;font-size:1.55rem;letter-spacing:-.035em}
+.student-profile-progress-heading p,.student-profile-section-heading p{margin:5px 0 0;color:#657487;font-size:.9rem;line-height:1.5}
+.student-profile-progress-heading>svg{color:#27715f}
+.student-profile-completeness progress{display:block;width:100%;height:9px;margin:17px 0 8px;accent-color:#28745f}
+.student-profile-policy{margin:0;color:#637387;font-size:.8rem;line-height:1.5}
+.student-profile-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:20px 0 0;padding:0;list-style:none}
+.student-profile-checklist li{display:flex;align-items:flex-start;gap:9px;color:#69788a;font-size:.84rem}
+.student-profile-checklist li>svg{flex:none;margin-top:2px}
+.student-profile-checklist li.is-complete{color:#26735e}
+.student-profile-checklist li span{display:grid;gap:3px}
+.student-profile-checklist li b{font-weight:650;color:#26364a}
+.student-profile-checklist li small{color:#718096;line-height:1.4}
+.student-profile-pathfinder{display:inline-flex;margin-top:18px;align-items:center;gap:5px}
+.student-profile-section-heading{margin:4px 0 17px}
+.student-profile-section-heading h2{margin:6px 0 0;font-size:1.12rem}
+.student-profile-long-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.student-profile-long-fields textarea{width:100%;resize:vertical;min-height:110px}
+@media(max-width:680px){.student-profile-checklist,.student-profile-long-fields{grid-template-columns:1fr}.student-profile-progress-heading h2{font-size:1.35rem}}
