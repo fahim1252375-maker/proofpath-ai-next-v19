@@ -2,13 +2,13 @@
 
 **Evidence-led international education research and application planning.**
 
-ProofPath AI helps students organize university, programme, scholarship and application research in one workspace. Catalogue records shown publicly pass an administrator review and publication workflow. Research leads remain private until their evidence is reviewed.
+ProofPath AI helps students organize university, programme, scholarship and application research in one workspace. Verified Catalogue records pass an administrator evidence review and publication workflow. A separate Source-Listed Discovery index shows source-listed identities with clear unverified labels; private research leads and reviewer notes remain private.
 
 <p align="center">
   <img src="docs/evidence/v29/home-desktop-1440.png" alt="ProofPath AI homepage on a desktop viewport" width="820">
 </p>
 
-> **Project status:** ProofPath is under active development. The approved Source-Listed Discovery package contains 68 universities, 157 academic programmes and 48 scholarships/awards. These records are explicitly unverified and remain separate from the Verified Catalogue. Staging visibility depends on completing the Admin import/publication step; the live status is shown on [`/docs`](https://proofpath-atlas-staging-onma.onrender.com/docs) after deployment. Local Ollama has been exercised on a developer machine; staging AI is unconfigured. Read the [current release report](docs/FINAL_RELEASE_REPORT.md) and distinguish local verification from live staging state.
+> **Project status:** ProofPath is under active development. Staging currently publishes 68 universities, 157 academic programmes and 48 scholarships/awards (273 total) in the separate Source-Listed Discovery index. Each result is labelled “Source-listed” and “Not independently verified”; these records remain outside the Verified Catalogue and Copilot evidence. The Verified Catalogue APIs currently return zero records. Local Ollama has been exercised on a developer machine; staging AI is unconfigured. The live [`/docs`](https://proofpath-atlas-staging-onma.onrender.com/docs) page reads current discovery counts from the API. See the [release report](docs/FINAL_RELEASE_REPORT.md).
 
 ## Contents
 
@@ -50,8 +50,8 @@ Status describes implementation in the reviewed source. It is not a production-r
 | Capability | Source status | Important limit |
 | --- | --- | --- |
 | Student account and profile | Implemented | Live email verification depends on server email configuration. |
-| University, programme and scholarship catalogue | Implemented with review/publication gates | Staging public APIs currently return zero published records. Research leads are not verified catalogue records. |
-| Source-Listed Discovery | Implemented as a separate discovery dataset | Approved package: 68 universities, 157 programmes and 48 scholarships/awards (273 total); every result is labelled “Source-listed” and “Not independently verified.” It does not enter the Verified Catalogue or Copilot evidence. |
+| University, programme and scholarship catalogue | Implemented with review/publication gates | Verified Catalogue APIs return 0 universities, 0 programmes and 0 scholarships on staging. Research leads are not verified catalogue records. |
+| Source-Listed Discovery | Published as a separate staging discovery index | Live staging API returns 68 universities, 157 programmes and 48 scholarships/awards (273 total); every result is labelled “Source-listed” and “Not independently verified.” It does not enter the Verified Catalogue or Copilot evidence. |
 | Saved searches, comparison and scholarship matching | Implemented | Results depend on available published catalogue data and the student's saved information. |
 | Applications, tasks, deadlines and documents | Implemented | Students must verify current requirements with linked official sources. |
 | Study pathways and Student Command Center | Implemented and persisted | Progress reflects saved milestones and tasks; outcomes are not guaranteed. |
@@ -64,7 +64,7 @@ Status describes implementation in the reviewed source. It is not a production-r
 | Commercial plans | Free plan and entitlement foundations implemented | Staging checkout is disabled; proposed plans have no confirmed pricing or paid customers. |
 | Staging service | Render staging is verified | Production is not part of this release scope. See the [deployment runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). |
 
-**Supported use case today:** a student can organize personal opportunities, pathways, comparisons, applications, documents and tasks even while the public catalogue is empty. Every public catalogue record still requires evidence review and the protected publication workflow.
+**Supported use case today:** a student can organize personal opportunities, pathways, comparisons, applications, documents and tasks, and browse the separate Source-Listed Discovery index. Source-listed identities are not independently verified. Every Verified Catalogue record still requires evidence review and the protected publication workflow.
 
 ## Architecture
 
@@ -229,7 +229,7 @@ Read the [deployment runbook](docs/DEPLOYMENT_AND_ROLLBACK.md), [migration runbo
 | Vite loads but API calls fail | Start `npm run server`; check port `3001` and `PROOFPATH_API_PROXY` if using a non-default API host. |
 | `npm run db:migrate` fails | Verify the database exists, `DATABASE_URL` points to the intended local database, and PostgreSQL is healthy. Do not “fix” this by pointing at shared production data. |
 | Browser sign-in/CSRF fails | Use the same site origin for Vite/API, allow cookies, and check `COOKIE_SECURE`, `CORS_ORIGINS` and proxy configuration. |
-| No catalogue results appear | Published catalogue records may not exist. Research candidates and discovery leads are intentionally not public catalogue data. |
+| No Verified Catalogue results appear | The Verified Catalogue may not yet have approved records. Browse the separate Source-Listed Discovery index for unverified, source-listed identities; research candidates and reviewer notes remain private. |
 | AI or email is unavailable | Check the administrator readiness view and server configuration. A present environment variable does not verify account, quota, domain or delivery. |
 
 ## Contributing
@@ -240,7 +240,7 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a change. Keep migratio
 
 The remaining release limits are source review and human approval for catalogue candidates, full browser QA across every route/role, external provider delivery checks, payment configuration and production operational review. See the [hackathon submission](docs/HACKATHON_SUBMISSION.md) and [final release report](docs/FINAL_RELEASE_REPORT.md). Roadmap items are plans, not implemented features.
 
-The staging public catalogue is currently empty. Organization workspace foundations exist, but this repository does not claim validated customers or active subscriptions. Paid checkout is disabled and hosted AI is unconfigured on staging. Candidate research remains private until review and publication gates are completed.
+The Verified Catalogue on staging currently returns zero universities, programmes and scholarships. The separate Source-Listed Discovery index returns 68 universities, 157 programmes and 48 scholarships/awards; these 273 identities are explicitly not independently verified and are excluded from verified eligibility evidence. Organization workspace foundations exist, but this repository does not claim validated customers or active subscriptions. Paid checkout is disabled and hosted AI is unconfigured on staging. Private candidate research remains behind review and publication gates.
 
 ## License and contact
 
