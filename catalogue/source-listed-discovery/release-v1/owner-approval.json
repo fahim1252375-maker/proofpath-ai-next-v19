@@ -1,0 +1,15 @@
+{
+  "approvalState": "owner_approved_for_staging_release",
+  "approvedAt": "2026-12-18",
+  "releaseKey": "proofpath-source-listed-discovery-2026-12-v1",
+  "approvedRecordsSha256": "f46c8186c841ae16391dd28edad8e843b31b51f025ed741f304b56a7208ebe6c",
+  "approvedManifestSha256": "a9a04b57c0ab01a5f5ab6473e9805a002b5b42671813126d0ff5d0f8de470f2f",
+  "approvedCounts": {
+    "universities": 68,
+    "programmes": 157,
+    "scholarships": 48,
+    "total": 273
+  },
+  "approvalSource": "Explicit owner approval in the ProofPath release conversation.",
+  "scope": "GitHub release branch and PR, Render staging deployment, staging migration, and publication through the authenticated Administrator workflow. Source-listed and not independently verified. Production and Verified Catalogue publication are excluded."
+}

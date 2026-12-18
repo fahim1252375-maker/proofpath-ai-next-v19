@@ -1,0 +1,40 @@
+{
+  "contentSha256": "f46c8186c841ae16391dd28edad8e843b31b51f025ed741f304b56a7208ebe6c",
+  "counts": {
+    "programmes": 157,
+    "scholarships": 48,
+    "total": 273,
+    "universities": 68
+  },
+  "exclusions": {
+    "historicalOrUnreopenedProgrammes": 25,
+    "programmeDuplicateParticipants": 2,
+    "quarantinedUgcIdentityConflict": 1,
+    "scholarshipSimilarityOrIdentityParticipants": 23,
+    "unhashedOrNonCambridgeScholarshipCandidates": 75,
+    "universityConflictOrDuplicateParticipants": 59
+  },
+  "fieldPolicy": "Only identity fields and public source references are included. Unsupported values are null and must display as Not available. No tuition, deadlines, requirements, accreditation, rankings, funding, private notes, or reviewer decisions are included.",
+  "labels": {
+    "independentlyVerified": "Not independently verified",
+    "sourceListed": "Source-listed",
+    "verified": "Never assigned by this dataset; only shown in the separate reviewed Verified Catalogue."
+  },
+  "preparedAt": "2026-12-18",
+  "publication": "No record is publicly exposed until an authenticated Administrator approves this exact content SHA-256 through the guarded Source-Listed Release page.",
+  "releaseKey": "proofpath-source-listed-discovery-2026-12-v1",
+  "releaseState": "prepared_pending_owner_approval",
+  "selectionPolicy": {
+    "programmes": "Current official UBC programme-directory identity matches except the unresolved Creative Writing BA/BFA relationship; individual duration, subject, tuition, admission requirements, and current application availability are not represented.",
+    "scholarships": "Cambridge Trust official award-page identities with captured source-body hashes, excluding every candidate participating in a recorded similarity/identity relationship. No award terms or current-cycle availability are included.",
+    "universities": "UGC directory-listed identities except the quarantined Jessore/Jashore conflict; DAPIP matched candidates only when no recorded status, field, identity, or duplicate reconciliation conflict remains; plus the UBC identity present in the current official programme-directory snapshot used for parent links."
+  },
+  "sourcePackageDate": "2026-12-17",
+  "sourcePublishers": [
+    "Bangladesh University Grants Commission",
+    "Cambridge Commonwealth, European & International Trust",
+    "U.S. Department of Education OPE / DAPIP",
+    "UBC Undergraduate Programs and Admissions"
+  ],
+  "verifiedCatalogue": "No changes; this dataset does not write to, join, or feed verified catalogue or AI-evidence tables."
+}

@@ -39,7 +39,7 @@ const AdminCatalogueCorrectionsPage=lazy(()=>import('./components/AdminCatalogue
 const CommercialAdminPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.CommercialAdminPage})));
 const BusinessAnalyticsPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.BusinessAnalyticsPage})));
 const PilotFeedbackPage=lazy(()=>import('./components/CommercialAdminPages').then(m=>({default:m.PilotFeedbackPage})));
-const UniversitiesPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.UniversityExplorerPage})));
+const UniversitiesPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.UniversityCatalogueEntryPage})));
 const UniversityDetailPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.UniversityDetailPage})));
 const ProgramsPage=lazy(()=>import('./components/CatalogueExplorerPages').then(m=>({default:m.ProgrammeExplorerPage})));
 const ProgramDetailPage=lazy(()=>import('./components/DiscoveryPages').then(m=>({default:m.ProgramDetailPage})));
@@ -69,6 +69,8 @@ const IntelligencePage=lazy(()=>import('./components/IntelligencePage').then(m=>
 const UniversityDiscoveryPage=lazy(()=>import('./components/UniversityDiscoveryPage').then(m=>({default:m.UniversityDiscoveryPage})));
 const ApplicationCommandCenterPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ApplicationCommandCenterPage})));
 const PersonalOpportunityLibraryPage=lazy(()=>import('./components/PersonalOpportunityLibraryPage').then(m=>({default:m.PersonalOpportunityLibraryPage})));
+const SourceListedDiscoveryPage=lazy(()=>import('./components/SourceListedDiscoveryPage').then(m=>({default:m.SourceListedDiscoveryPage})));
+const AdminSourceListedReleasePage=lazy(()=>import('./components/SourceListedDiscoveryPage').then(m=>({default:m.AdminSourceListedReleasePage})));
 const DocumentVaultPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.DocumentVaultPage})));
 const WritingStudioPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.WritingStudioPage})));
 const ReadinessPage=lazy(()=>import('./components/ApplicationStudio').then(m=>({default:m.ReadinessPage})));
@@ -150,6 +152,8 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="compare" element={<ComparisonLabPage/>}/>
   <Route path="atlas" element={<GlobalAtlas/>}/>
   <Route path="scholarship-matches" element={<ScholarshipMatchingPage/>}/>
+  <Route path="source-listed-discovery" element={<SourceListedDiscoveryPage/>}/>
+  <Route path="source-listed-discovery/:type/:recordKey" element={<SourceListedDiscoveryPage/>}/>
   <Route path="pathfinder-roadmap" element={<PathfinderRoadmap/>}/>
   <Route path="copilot" element={<CopilotPage/>}/>
   <Route path="applications" element={<ApplicationCommandCenterPage/>}/>
@@ -190,6 +194,7 @@ function App(){return <BrowserRouter><AuthProvider><Routes>
   <Route path="admin/catalog" element={<AdminCatalogPage/>}/>
   <Route path="admin/requirements" element={<AdminRequirementsPage/>}/>
   <Route path="admin/catalogue-ops" element={<CatalogueOperationsPage/>}/>
+  <Route path="admin/source-listed-discovery" element={<AdminSourceListedReleasePage/>}/>
   <Route path="admin/catalogue-review" element={<CatalogueReviewPage/>}/>
   <Route path="admin/completion" element={<ProjectCompletionPage/>}/>
   <Route path="admin/research-review" element={<ResearchReviewPage/>}/>

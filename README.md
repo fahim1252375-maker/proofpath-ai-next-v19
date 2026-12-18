@@ -8,7 +8,7 @@ ProofPath AI helps students organize university, programme, scholarship and appl
   <img src="docs/evidence/v29/home-desktop-1440.png" alt="ProofPath AI homepage on a desktop viewport" width="820">
 </p>
 
-> **Project status:** ProofPath is under active development. The staging website is live, but the published university, programme and scholarship catalogues currently return zero records. Local Ollama has been exercised on a developer machine; staging AI is unconfigured. Read the [current release report](docs/FINAL_RELEASE_REPORT.md) and distinguish local verification from live staging state.
+> **Project status:** ProofPath is under active development. The approved Source-Listed Discovery package contains 68 universities, 157 academic programmes and 48 scholarships/awards. These records are explicitly unverified and remain separate from the Verified Catalogue. Staging visibility depends on completing the Admin import/publication step; the live status is shown on [`/docs`](https://proofpath-atlas-staging-onma.onrender.com/docs) after deployment. Local Ollama has been exercised on a developer machine; staging AI is unconfigured. Read the [current release report](docs/FINAL_RELEASE_REPORT.md) and distinguish local verification from live staging state.
 
 ## Contents
 
@@ -51,6 +51,7 @@ Status describes implementation in the reviewed source. It is not a production-r
 | --- | --- | --- |
 | Student account and profile | Implemented | Live email verification depends on server email configuration. |
 | University, programme and scholarship catalogue | Implemented with review/publication gates | Staging public APIs currently return zero published records. Research leads are not verified catalogue records. |
+| Source-Listed Discovery | Implemented as a separate discovery dataset | Approved package: 68 universities, 157 programmes and 48 scholarships/awards (273 total); every result is labelled “Source-listed” and “Not independently verified.” It does not enter the Verified Catalogue or Copilot evidence. |
 | Saved searches, comparison and scholarship matching | Implemented | Results depend on available published catalogue data and the student's saved information. |
 | Applications, tasks, deadlines and documents | Implemented | Students must verify current requirements with linked official sources. |
 | Study pathways and Student Command Center | Implemented and persisted | Progress reflects saved milestones and tasks; outcomes are not guaranteed. |
