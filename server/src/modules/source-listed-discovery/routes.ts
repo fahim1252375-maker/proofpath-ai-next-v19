@@ -142,6 +142,9 @@ router.get('/', asyncRoute(async (req, res) => {
   const type = rawType || null;
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 120) : '';
   const country = typeof req.query.country === 'string' && /^[A-Za-z]{2}$/.test(req.query.country) ? req.query.country.toUpperCase() : '';
+  const degree = typeof req.query.degree === 'string' ? req.query.degree.trim().slice(0, 100) : '';
+  const subject = typeof req.query.subject === 'string' ? req.query.subject.trim().slice(0, 160) : '';
+  const institution = typeof req.query.institution === 'string' ? req.query.institution.trim().slice(0, 160) : '';
   const page = Math.max(1, Math.min(10_000, Math.floor(Number(req.query.page) || 1)));
   const pageSize = Math.max(1, Math.min(48, Math.floor(Number(req.query.pageSize) || 24)));
   const sort = ['institution', 'country'].includes(String(req.query.sort)) ? String(req.query.sort) : 'name';
@@ -149,16 +152,19 @@ router.get('/', asyncRoute(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.json({ release: null, records: [], pagination: { page, pageSize, total: 0, totalPages: 0 } });
   }
-  const values = [release.id, type, q || null, country || null];
+  const values = [release.id, type, q || null, country || null, degree || null, subject || null, institution || null];
   const where = `release_id=$1 AND ($2::text IS NULL OR entity_type=$2)
-    AND ($3::text IS NULL OR position(lower($3) in lower(concat_ws(' ',display_name,institution_name,country_code,degree_level,subject)))>0)
-    AND ($4::text IS NULL OR country_code=$4)`;
+    AND ($3::text IS NULL OR position(lower($3) in lower(concat_ws(' ',display_name,institution_name,country_code,city,region,degree_level,subject)))>0)
+    AND ($4::text IS NULL OR country_code=$4)
+    AND ($5::text IS NULL OR position(lower($5) in lower(coalesce(degree_level,'')))>0)
+    AND ($6::text IS NULL OR position(lower($6) in lower(coalesce(subject,'')))>0)
+    AND ($7::text IS NULL OR position(lower($7) in lower(coalesce(institution_name,display_name)))>0)`;
   const [rows, count] = await Promise.all([
     pool.query(
       `SELECT id,record_key,entity_type,display_name,country_code,institution_name,degree_level,subject,city,region,source_url,source_publisher,source_retrieved_at::text,source_sha256
        FROM source_listed_discovery_records WHERE ${where}
        ORDER BY ${sort === 'institution' ? "lower(coalesce(institution_name,display_name))" : sort === 'country' ? "lower(coalesce(country_code,'')),lower(display_name)" : 'lower(display_name)'},record_key
-       LIMIT $5 OFFSET $6`,
+       LIMIT $8 OFFSET $9`,
       [...values, pageSize, (page - 1) * pageSize],
     ),
     pool.query(`SELECT count(*)::int AS total FROM source_listed_discovery_records WHERE ${where}`, values),

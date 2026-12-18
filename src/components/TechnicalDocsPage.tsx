@@ -10,6 +10,7 @@ import {
   Database,
   FileCheck2,
   GraduationCap,
+  Globe2,
   Network,
   Settings2,
   ShieldCheck,
@@ -150,9 +151,10 @@ export function TechnicalDocsPage({ section = 'overview' }: { section?: DocsSect
             <div className="section-kicker"><FileCheck2 size={14} aria-hidden="true" /> Release status</div>
             <div className="technical-docs-status-grid">
               <StatusCard status="IMPLEMENTED" icon={CheckCircle2} title="Product modules">Student profiles, pathways, personal opportunities, applications, tasks, private document flows, agency/institution workspaces, CRM and administrator review controls are present in the source. Billing is not live.</StatusCard>
-              <StatusCard status="LOCALLY TESTED" icon={CheckCircle2} title="Engineering checks">On 2026-12-18, 93 server test files passed and 1 was skipped; 350 tests passed and 2 were skipped. Both TypeScript checks and the production build passed. Migrations 0001–0075 replayed on disposable PostgreSQL 17, npm audit found zero vulnerabilities, and local qwen3.5:4b inference passed. The build reports a 543.62 kB lazy Atlas scene chunk advisory.</StatusCard>
+              <StatusCard status="LOCALLY TESTED" icon={CheckCircle2} title="Engineering checks">On 2026-12-18, 95 server test files passed and 1 was skipped; 358 tests passed and 2 were skipped. The focused Source-Listed Discovery integration test passed all 3 tests. Client and server TypeScript checks, production build and Gitleaks secret scan passed; server tests used disposable local PostgreSQL. The build reports a 543.62 kB lazy Atlas scene chunk advisory.</StatusCard>
               <StatusCard status="STAGING VERIFIED" icon={CheckCircle2} title="Verified Catalogue status">Staging health and readiness return HTTP 200. The Verified Catalogue university, programme and scholarship APIs each return zero records; Source-Listed Discovery counts appear in the separate live card.</StatusCard>
               <SourceListedStatusCard />
+              <StatusCard status="STUDENT DISCOVERY" icon={Globe2} title="Browse available listings">Universities, Academic Programmes, Scholarships and Opportunities include separate Source-Listed Discovery sections. Search and supported filters use the live public discovery API; details link to the captured source and clearly state that listings are not independently verified. <Link to="/app/source-listed-discovery">Open Source-Listed Discovery <ArrowUpRight size={13} aria-hidden="true" /></Link></StatusCard>
               <StatusCard status="REQUIRES CONFIGURATION" icon={Settings2} title="External services">Staging readiness reports hosted AI unconfigured. Its email adapter reports Resend configured, but delivery was not tested here. Checkout is disabled; no paid plans or payment outcomes are claimed.</StatusCard>
               <StatusCard status="PLANNED" icon={CircleDashed} title="Future work">Catalogue expansion, new integrations and commercial offerings require evidence, human review, provider configuration and owner-approved terms. Research candidates are not public catalogue records.</StatusCard>
             </div>

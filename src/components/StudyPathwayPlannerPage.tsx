@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, Clock3, FileTe
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Button, Card, Eyebrow, StatePanel } from './ui';
+import { SourceListedCatalogueSection } from './SourceListedCatalogueSection';
 import './study-pathway-planner.css';
 
 type PathwayStatus='draft'|'active'|'paused'|'completed'|'archived';
@@ -75,6 +76,7 @@ export function StudyPathwayPlannerPage(){
     <Card className="study-pathway-history"><div className="card-heading"><div><Eyebrow>PATHWAY HISTORY</Eyebrow><h3>Recent changes</h3></div></div>{detail.activity.length?detail.activity.map(item=><div className="study-pathway-activity" key={item.id}><b>{humanize(item.action.replace('study pathway.',''))}</b><small>{new Date(item.created_at).toLocaleString()}</small></div>):<p className="study-pathway-muted">No changes recorded yet.</p>}</Card>
    </section>}
   </>}
+  <SourceListedCatalogueSection title="Study options to organize" description="Explore source-listed universities, programmes and scholarships. Saving a listing creates a private unverified record that you can link to a pathway, compare, or use to draft an application."/>
  </div>;
 }
 

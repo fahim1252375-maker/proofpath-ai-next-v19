@@ -118,6 +118,11 @@ describe('separate source-listed discovery lifecycle', () => {
     expect(universitySearch.body.records[0]).not.toHaveProperty('reviewNotes');
     expect(universitySearch.body.records[0]).not.toHaveProperty('privateNotes');
 
+    const universityCitySearch = await request(app).get('/api/source-listed-discovery?type=university&q=Alamosa&page=1&pageSize=1');
+    expect(universityCitySearch.status).toBe(200);
+    expect(universityCitySearch.body.pagination.total).toBe(1);
+    expect(universityCitySearch.body.records[0]).toMatchObject({ name: 'Adams State University', city: 'Alamosa' });
+
     const pageOne = await request(app).get('/api/source-listed-discovery?type=university&country=BD&page=1&pageSize=1');
     const pageTwo = await request(app).get('/api/source-listed-discovery?type=university&country=BD&page=2&pageSize=1');
     expect(pageOne.body.pagination.total).toBe(29);
@@ -131,6 +136,17 @@ describe('separate source-listed discovery lifecycle', () => {
     const program = await request(app).get('/api/source-listed-discovery/programme/ubc-computer-science-ba-bachelor-of-arts');
     expect(program.status).toBe(200);
     expect(program.body.relatedUniversity).toMatchObject({ name: 'University of British Columbia', type: 'university', verified: false });
+
+    const programmesByUniversity = await request(app).get('/api/source-listed-discovery?type=programme&institution=British%20Columbia&degree=Bachelor&country=CA&page=1&pageSize=2');
+    expect(programmesByUniversity.status).toBe(200);
+    expect(programmesByUniversity.body.pagination.total).toBe(157);
+    expect(programmesByUniversity.body.records).toHaveLength(2);
+    expect(programmesByUniversity.body.records.every((record: { institutionName: string; degreeLevel: string }) => record.institutionName === 'University of British Columbia' && record.degreeLevel.includes('Bachelor'))).toBe(true);
+
+    const scholarshipsByProvider = await request(app).get('/api/source-listed-discovery?type=scholarship&institution=Cambridge%20Trust&page=1&pageSize=3');
+    expect(scholarshipsByProvider.status).toBe(200);
+    expect(scholarshipsByProvider.body.pagination.total).toBeGreaterThan(0);
+    expect(scholarshipsByProvider.body.records.every((record: { institutionName: string }) => record.institutionName === 'Cambridge Trust')).toBe(true);
 
     const scholarshipSearch = await request(app).get('/api/source-listed-discovery?type=scholarship&q=Aker');
     expect(scholarshipSearch.body.pagination.total).toBe(1);
