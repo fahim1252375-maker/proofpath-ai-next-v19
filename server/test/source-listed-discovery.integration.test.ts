@@ -102,6 +102,15 @@ describe('separate source-listed discovery lifecycle', () => {
     expect(published.body.published).toBe(true);
     expect(published.body.release.content_sha256).toBe(JSON.parse(manifestText).contentSha256);
 
+    const studentUniversityAccess = await student.get('/api/source-listed-discovery?type=university&page=1&pageSize=1');
+    expect(studentUniversityAccess.status).toBe(200);
+    expect(studentUniversityAccess.body.pagination.total).toBe(68);
+    expect(studentUniversityAccess.body.records[0]).toMatchObject({ type: 'university', sourceListed: true, verified: false, statusLabel: 'Source-listed', verificationLabel: 'Not independently verified' });
+    const studentProgrammeAccess = await student.get('/api/source-listed-discovery?type=programme&page=1&pageSize=1');
+    expect(studentProgrammeAccess.body.pagination.total).toBe(157);
+    const studentScholarshipAccess = await student.get('/api/source-listed-discovery?type=scholarship&page=1&pageSize=1');
+    expect(studentScholarshipAccess.body.pagination.total).toBe(48);
+
     const universitySearch = await request(app).get('/api/source-listed-discovery?type=university&country=US&q=Adams&page=1&pageSize=1');
     expect(universitySearch.status).toBe(200);
     expect(universitySearch.body.pagination).toMatchObject({ total: 1, page: 1, pageSize: 1 });

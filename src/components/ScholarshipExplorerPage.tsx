@@ -2,6 +2,7 @@ import { useEffect,useState } from 'react';
 import { Link,useSearchParams } from 'react-router-dom';
 import { ArrowLeft,ArrowRight,ArrowUpRight,Award,ExternalLink,GitCompareArrows,Search,ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
+import { sourceListedDiscoveryHref } from '../lib/sourceListedDiscovery';
 import { SaveSearchButton } from './SaveSearchButton';
 import { useAcademicChoices } from './CatalogueExplorerPages';
 import { Button,Card,Eyebrow,StatePanel } from './ui';
@@ -55,7 +56,7 @@ export function ScholarshipExplorerPage(){
    <div className="explorer-fact-pills"><span>{item.award_amount&&item.award_currency&&item.verification_status==='officially_verified'?item.award_amount+' '+item.award_currency:'Award amount not verified or not listed'}</span>{item.deadline&&<span>{item.deadline}</span>}</div>
    <span className={'catalog-verification '+(item.verification_status==='officially_verified'?'verified':'')}><ShieldCheck size={13}/>{verificationText(item.verification_status)}</span>
    <div className="explorer-card-actions"><Link className="button button-secondary" to={'/app/scholarships/'+item.id}>View details <ArrowUpRight size={13}/></Link><Button variant="secondary" aria-pressed={selection.compareScholarships.includes(item.id)} onClick={()=>toggle('compareScholarships',item.id)}><GitCompareArrows size={14}/>{selection.compareScholarships.includes(item.id)?'Selected to compare':'Compare award'}</Button>{item.application_url&&item.verification_status==='officially_verified'&&<a className="button button-secondary" href={item.application_url} target="_blank" rel="noreferrer">Official page <ExternalLink size={13}/></a>}</div>
-  </article>)}</div>:<StatePanel title={q||country||degree||subject||funding?'No matching scholarships':'No published scholarship records'} text="Published award records appear after source review. No sample awards or eligibility claims are generated." action={<Link className="inline-link" to="/app/scholarship-matches">Open scholarship matching <ArrowUpRight size={13}/></Link>}/>}
+  </article>)}</div>:<StatePanel title={q||country||degree||subject||funding?'No matching scholarships':'No published scholarship records'} text="Verified awards appear after evidence review. Source-listed identities are available separately and are not independently verified." action={<><Link className="inline-link" to={sourceListedDiscoveryHref('scholarship', { q: q || subject, country })}>Browse source-listed scholarships <ArrowUpRight size={13}/></Link><Link className="inline-link" to="/app/scholarship-matches">Open scholarship matching <ArrowUpRight size={13}/></Link></>}/>}
   {!loading&&!error&&<nav className="explorer-pager" aria-label="Scholarship pages"><span>{total?String(offset+1)+'–'+String(Math.min(offset+rows.length,total))+' of '+total:'0 awards'}</span><div><Button variant="secondary" disabled={offset===0} onClick={()=>setOffset(Math.max(0,offset-pageSize))}><ArrowLeft size={14}/> Previous</Button><span aria-live="polite">Page {Math.floor(offset/pageSize)+1} of {Math.max(1,Math.ceil(total/pageSize))}</span><Button variant="secondary" disabled={offset+rows.length>=total} onClick={()=>setOffset(offset+pageSize)}>Next <ArrowRight size={14}/></Button></div></nav>}
  </div>;
 }

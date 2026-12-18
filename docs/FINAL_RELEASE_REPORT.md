@@ -71,3 +71,17 @@ The final operator delivery message should provide the PR URL, merge SHA, Render
 - Hosted AI, verified email delivery, payment processing, prices and commercial terms require owner configuration. No secrets should be shared in chat.
 - Local Ollama is a developer-machine integration only; it is not available to the staging host.
 - Local AI evaluation is small and synthetic and does not establish education, admissions, scholarship or visa accuracy.
+
+## Post-release staging verification (2026-12-18)
+
+The source-listed release has since been published on the staging service. Read-only checks observed the following live state:
+
+- Render service `proofpath-atlas-staging-onma` is linked to `codex/v9-completion-20261208`; deployment `dep-dcif96ss728c73fvsv90` is live at commit `ff61609a455c5f79ab39ece7c13e8a3fe61bf14f`.
+- `GET /api/source-listed-discovery?type=university&page=1&pageSize=1` returned HTTP 200 and total 68.
+- `GET /api/source-listed-discovery?type=programme&page=1&pageSize=1` returned HTTP 200 and total 157.
+- `GET /api/source-listed-discovery?type=scholarship&page=1&pageSize=1` returned HTTP 200 and total 48.
+- Returned records retain `Source-listed`, `Not independently verified`, and `verified: false` labels.
+- The Verified Catalogue endpoints for universities, programmes and scholarships each returned total 0. Readiness returned HTTP 200 with the database connected.
+- These are source-listed identity records only. They were not reimported, duplicated, republished or used as verified evidence by this follow-up.
+
+The checks above are later observations than the pre-release baseline and do not rewrite the historical verification results recorded earlier in this report. The follow-up UI contrast fixes and catalogue entry links are delivered separately; their deployment status is reported after release verification.
