@@ -25,10 +25,11 @@ Personal entries are private and labelled student-provided/unverified. Verified 
 - Server-side Copilot provider adapters, PostgreSQL lexical retrieval and five read-only MCP catalogue tools.
 - Responsive React/TypeScript client and Express/PostgreSQL API.
 - A separate, owner-approved Source-Listed Discovery release published on staging with 68 university, 157 programme and 48 scholarship/award identities (273 total). Live APIs label records source-listed and not independently verified; they are excluded from verified eligibility evidence and the Verified Catalogue publication lifecycle.
+- University, Academic Programmes, Scholarship and Opportunities pages expose those records in separate source-listed views with category-aware search and filters, detail/source links and a path to save an unverified private copy for planning. This does not add records to the Verified Catalogue.
 
 ## Verification categories
 
-- **Locally tested:** production build, TypeScript, migration rehearsal, server tests and local Ollama integration are run as part of the final release checks. Exact counts are reported in `FINAL_RELEASE_REPORT.md` after those checks complete.
+- **Locally tested (2026-12-18):** 95 server test files passed and 1 was skipped; 358 tests passed and 2 were skipped. The focused Source-Listed Discovery integration test passed all 3 tests. Client and server TypeScript checks, production build and Gitleaks secret scan passed. Server tests used the disposable local PostgreSQL database.
 - **Staging verified:** Source-Listed Discovery APIs return 68 universities, 157 programmes and 48 scholarships/awards (273 total), with “Source-listed” and “Not independently verified” labels. The three Verified Catalogue APIs each return zero. Health and readiness return HTTP 200; readiness reports the database connected and AI unconfigured.
 - **Source-listed discovery:** The approved sanitized package is published on staging as identity/source listings only, not independent verification. It remains separate from the Verified Catalogue and Copilot evidence. The live `/docs` page reads current counts from the public API.
 - **Requires configuration:** hosted AI, email delivery verification, payment provider and approved commercial terms.

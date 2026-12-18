@@ -85,6 +85,8 @@ export function ApplicationCommandCenterPage(){
       <Card><Eyebrow>OVERDUE TASKS</Eyebrow><strong>{overview?.metrics.overdue_tasks??0}</strong><small>Based on saved task due dates</small></Card>
     </section>
     <section className="application-saved-links" aria-label="Saved study options">
+      <Link to="/app/source-listed-discovery"><Link2 size={14}/>Discover source-listed options</Link>
+      <Link to="/app/personal-opportunities"><Link2 size={14}/>Private opportunity library</Link>
       <Link to="/app/universities?saved=true"><Link2 size={14}/>Saved universities <b>{overview?.saved_items.universities??0}</b></Link>
       <Link to="/app/programs?saved=true"><Link2 size={14}/>Saved programmes <b>{overview?.saved_items.programmes??0}</b></Link>
       <Link to="/app/scholarships"><Link2 size={14}/>Saved scholarships <b>{overview?.saved_items.scholarships??0}</b></Link>

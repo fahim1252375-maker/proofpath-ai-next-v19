@@ -2,7 +2,7 @@
 
 **Evidence-led international education research and application planning.**
 
-ProofPath AI helps students organize university, programme, scholarship and application research in one workspace. Verified Catalogue records pass an administrator evidence review and publication workflow. A separate Source-Listed Discovery index shows source-listed identities with clear unverified labels; private research leads and reviewer notes remain private.
+ProofPath AI helps students organize university, programme, scholarship and application research in one workspace. University, Academic Programmes, Scholarships and Opportunities include separate Source-Listed Discovery views alongside the evidence-reviewed catalogue. Source-listed identities retain unverified labels; private research leads and reviewer notes remain private.
 
 <p align="center">
   <img src="docs/evidence/v29/home-desktop-1440.png" alt="ProofPath AI homepage on a desktop viewport" width="820">
@@ -51,7 +51,7 @@ Status describes implementation in the reviewed source. It is not a production-r
 | --- | --- | --- |
 | Student account and profile | Implemented | Live email verification depends on server email configuration. |
 | University, programme and scholarship catalogue | Implemented with review/publication gates | Verified Catalogue APIs return 0 universities, 0 programmes and 0 scholarships on staging. Research leads are not verified catalogue records. |
-| Source-Listed Discovery | Published as a separate staging discovery index | Live staging API returns 68 universities, 157 programmes and 48 scholarships/awards (273 total); every result is labelled “Source-listed” and “Not independently verified.” It does not enter the Verified Catalogue or Copilot evidence. |
+| Source-Listed Discovery | Published as a separate staging discovery index and integrated into student discovery pages | Live staging API returns 68 universities, 157 programmes and 48 scholarships/awards (273 total); results retain “Source-listed” status and a separate unverified explanation. Search, supported filters, details and source links operate in the separate view. It does not enter the Verified Catalogue or Copilot evidence. |
 | Saved searches, comparison and scholarship matching | Implemented | Results depend on available published catalogue data and the student's saved information. |
 | Applications, tasks, deadlines and documents | Implemented | Students must verify current requirements with linked official sources. |
 | Study pathways and Student Command Center | Implemented and persisted | Progress reflects saved milestones and tasks; outcomes are not guaranteed. |
@@ -64,7 +64,7 @@ Status describes implementation in the reviewed source. It is not a production-r
 | Commercial plans | Free plan and entitlement foundations implemented | Staging checkout is disabled; proposed plans have no confirmed pricing or paid customers. |
 | Staging service | Render staging is verified | Production is not part of this release scope. See the [deployment runbook](docs/DEPLOYMENT_AND_ROLLBACK.md). |
 
-**Supported use case today:** a student can organize personal opportunities, pathways, comparisons, applications, documents and tasks, and browse the separate Source-Listed Discovery index. Source-listed identities are not independently verified. Every Verified Catalogue record still requires evidence review and the protected publication workflow.
+**Supported use case today:** a student can browse source-listed identities directly from the University, Academic Programmes, Scholarship and Opportunities pages; open details and source references; and save an option to their private opportunity library for comparison and planning. They can also manage pathways, applications, documents and tasks. Source-listed identities are not independently verified. Every Verified Catalogue record still requires evidence review and the protected publication workflow.
 
 ## Architecture
 
